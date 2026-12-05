@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #f6f5ee;
+  color: #17241f;
+  font-family: Cambria, Georgia, "Times New Roman", serif;
+}
+
+::selection {
+  background: #bddd8c;
+  color: #16372f;
+}
+
+.hero-backdrop {
+  background-image:
+    linear-gradient(90deg, rgba(10, 28, 22, 0.88) 0%, rgba(10, 28, 22, 0.58) 45%, rgba(10, 28, 22, 0.08) 100%),
+    url("/images/FirstPageSceneryImage.jpg.jpeg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+@media (max-width: 640px) {
+  .hero-backdrop {
+    background-position: 58% center;
+  }
+}
+.hide-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer */
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
+}
