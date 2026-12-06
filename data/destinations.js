@@ -6,7 +6,7 @@ const destinations = [
     description:
       "A famous Mumbai landmark, known for its history and beautiful architecture.",
     category: "Heritage",
-    visits: 10000,
+    visits: null,
   },
   {
     slug: "ajanta-caves",
@@ -15,7 +15,7 @@ const destinations = [
     description:
       "Ancient caves famous for their beautiful paintings and Buddhist artwork.",
     category: "Heritage",
-    visits: 9050,
+    visits: 484062,
   },
   {
     slug: "ellora-caves",
@@ -24,7 +24,7 @@ const destinations = [
     description:
       "A UNESCO World Heritage Site featuring amazing rock-cut temples and sculptures.",
     category: "Heritage",
-    visits: 10000,
+    visits: 1867736,
   },
   {
     slug: "lonavala",
@@ -33,7 +33,7 @@ const destinations = [
     description:
       "A beautiful hill station known for green valleys, waterfalls, and scenic views.",
     category: "Hill station",
-    visits: 105000,
+    visits: null,
   },
   {
     slug: "mahabaleshwar",
@@ -42,7 +42,7 @@ const destinations = [
     description:
       "A peaceful hill station famous for strawberry farms and breathtaking views.",
     category: "Hill station",
-    visits: 15500,
+    visits: null,
   },
   {
     slug: "shirdi",
@@ -51,7 +51,7 @@ const destinations = [
     description:
       "A famous spiritual destination known for the sacred Sai Baba Temple.",
     category: "Spiritual",
-    visits: 10000,
+    visits: null,
   },
   {
     slug: "raigad-fort",
@@ -60,7 +60,7 @@ const destinations = [
     description:
       "A historic hill fort connected to the legacy of Chhatrapati Shivaji Maharaj.",
     category: "Heritage",
-    visits: 10077,
+    visits: 339927,
   },
   {
     slug: "alibaug-beach",
@@ -69,7 +69,7 @@ const destinations = [
     description:
       "A beautiful coastal destination known for sandy beaches and sea views.",
     category: "Coast",
-    visits: 10000,
+    visits: null,
   },
   {
     slug: "tarkarli-beach",
@@ -78,7 +78,7 @@ const destinations = [
     description:
       "A stunning beach famous for clear waters and peaceful surroundings.",
     category: "Coast",
-    visits: 1800,
+    visits: null,
   },
   {
     slug: "panchgani",
@@ -87,7 +87,7 @@ const destinations = [
     description:
       "A charming hill station surrounded by green hills and scenic landscapes.",
     category: "Hill station",
-    visits: 10400,
+    visits: null,
   },
   {
     slug: "matheran",
@@ -96,7 +96,7 @@ const destinations = [
     description:
       "A pollution-free hill station known for beautiful viewpoints and greenery.",
     category: "Hill station",
-    visits: 10200,
+    visits: null,
   },
   {
     slug: "sinhagad-fort",
@@ -105,7 +105,7 @@ const destinations = [
     description:
       "A historic fort near Pune, famous for its mountain views and brave history.",
     category: "Heritage",
-    visits: 10000,
+    visits: null,
   },
   {
     slug: "lonar-lake",
@@ -114,11 +114,8 @@ const destinations = [
     description:
       "A unique lake formed by a meteorite impact, surrounded by natural beauty.",
     category: "Nature",
-    visits: 1050,
+    visits: null,
   },
-
-  // 7 New Beautiful Destinations
-
   {
     slug: "bhandardara",
     name: "Bhandardara",
@@ -126,7 +123,7 @@ const destinations = [
     description:
       "A peaceful hill destination famous for beautiful lakes, lush green mountains, and scenic waterfalls.",
     category: "Nature",
-    visits: 5000,
+    visits: null,
   },
   {
     slug: "devkund-waterfall",
@@ -135,7 +132,7 @@ const destinations = [
     description:
       "A spectacular waterfall surrounded by dense forests and beautiful natural landscapes.",
     category: "Waterfall",
-    visits: 8000,
+    visits: null,
   },
   {
     slug: "ganpatipule-beach",
@@ -144,7 +141,7 @@ const destinations = [
     description:
       "A stunning beach known for its golden sand, blue sea, and peaceful coastal atmosphere.",
     category: "Coast",
-    visits: 2000,
+    visits: null,
   },
   {
     slug: "harihareshwar",
@@ -153,7 +150,7 @@ const destinations = [
     description:
       "A beautiful coastal town featuring scenic beaches, green hills, and a peaceful atmosphere.",
     category: "Coast",
-    visits: 6000,
+    visits: null,
   },
   {
     slug: "amboli",
@@ -162,7 +159,7 @@ const destinations = [
     description:
       "A charming hill station famous for misty mountains, dense forests, and magnificent monsoon waterfalls.",
     category: "Hill station",
-    visits: 1030,
+    visits: null,
   },
   {
     slug: "thoseghar-waterfall",
@@ -171,7 +168,7 @@ const destinations = [
     description:
       "A breathtaking waterfall surrounded by green valleys and beautiful mountain scenery.",
     category: "Waterfall",
-    visits: 6000,
+    visits: null,
   },
   {
     slug: "pratapgad-fort",
@@ -180,7 +177,7 @@ const destinations = [
     description:
       "A magnificent historic fort surrounded by Sahyadri mountains and beautiful natural views.",
     category: "Heritage",
-    visits: 1000,
+    visits: null,
   },
 ];
 

@@ -9,9 +9,13 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@tilemaker-rs/node": "^0.1.0",
+    "esri-leaflet": "^3.0.19",
+    "leaflet": "^1.9.4",
     "next": "^16.5.0",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react-dom": "^19.1.1",
+    "react-leaflet": "^5.0.0"
   },
   "devDependencies": {
     "autoprefixer": "^10.4.22",
