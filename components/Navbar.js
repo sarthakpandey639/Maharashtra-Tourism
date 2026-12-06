@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useAuth } from "../context/AuthContext";
 
 const navigation = [
   { label: "Destinations", href: "/destinations" },
@@ -8,6 +11,8 @@ const navigation = [
 ];
 
 export default function Navbar() {
+  const { user } = useAuth();
+
   return (
     <header className="relative z-10 border-b border-white/20 bg-forest text-white">
       <nav
@@ -74,6 +79,7 @@ export default function Navbar() {
               <line x1="16" y1="16" x2="21" y2="21" />
             </svg>
           </form>
+
           <label htmlFor="language" className="sr-only">
             Language
           </label>
@@ -86,13 +92,26 @@ export default function Navbar() {
             <option value="hi">हिन्दी</option>
             <option value="mr">मराठी</option>
           </select>
-          <img
-            src="/images/avatar.gif"
-            alt="Profile"
-            width="40"
-            height="40"
-            className="h-10 w-10 p-1 rounded-full border border-white/40 object-cover"
-          />
+
+          <Link
+            href={user ? "/profile" : "/login"}
+            title={user ? `${user.name}'s Profile` : "Log in"}
+            className="relative shrink-0 rounded-full transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-leaf"
+          >
+            <img
+              src="/images/avatar.gif"
+              alt={user ? `${user.name} profile` : "Log in"}
+              width="40"
+              height="40"
+              className="h-10 w-10 rounded-full border border-white/40 object-cover p-1"
+            />
+            {user && (
+              <span
+                aria-label="Logged in"
+                className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-forest bg-leaf"
+              />
+            )}
+          </Link>
         </div>
       </nav>
     </header>
