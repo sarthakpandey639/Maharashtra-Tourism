@@ -259,7 +259,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl">
 
           <div className="mb-8">
-            <p className="mb-2 font-semibold uppercase tracking-widest text-leaf">
+            <p className="mb-2 font-semibold uppercase tracking-widest text-forest">
               Explore Maharashtra
             </p>
 

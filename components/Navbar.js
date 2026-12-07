@@ -44,7 +44,7 @@ export default function Navbar() {
             </Link>
           ))}
           <Link
-            href="/destinations"
+            href="/plan-my-trip"
             className="hidden whitespace-nowrap rounded-full bg-leaf px-4 py-2 font-semibold text-forest transition hover:bg-white sm:inline-flex"
           >
             Plan my trip
