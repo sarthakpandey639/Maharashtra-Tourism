@@ -11,7 +11,7 @@ const navigation = [
 ];
 
 export default function Navbar() {
-  const { user } = useAuth();
+  const { user, updateProfile } = useAuth();
 
   return (
     <header className="relative z-10 border-b border-white/20 bg-forest text-white">
@@ -52,7 +52,11 @@ export default function Navbar() {
         </div>
 
         <div className="order-2 flex items-center gap-3 md:order-3">
-          <form action="/destinations" role="search" className="relative hidden sm:block">
+          <form
+            action="/destinations"
+            role="search"
+            className="relative hidden sm:block"
+          >
             <label htmlFor="destination-search" className="sr-only">
               Search destinations
             </label>
@@ -85,7 +89,11 @@ export default function Navbar() {
           </label>
           <select
             id="language"
-            defaultValue="en"
+            value={user?.language || "en"}
+            onChange={(e) => {
+              document.documentElement.lang = e.target.value;
+              if (user) updateProfile({ language: e.target.value });
+            }}
             className="hidden h-10 rounded-full border border-white/35 bg-forest px-3 text-sm text-white outline-none focus:border-leaf md:block"
           >
             <option value="en">English</option>
@@ -99,11 +107,11 @@ export default function Navbar() {
             className="relative shrink-0 rounded-full transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-leaf"
           >
             <img
-              src="/images/avatar.gif"
+              src={user?.avatar || "/images/avatar.gif"}
               alt={user ? `${user.name} profile` : "Log in"}
               width="40"
               height="40"
-              className="h-10 w-10 rounded-full border border-white/40 object-cover p-1"
+              className="h-10 w-10 rounded-full border border-white/40 bg-forest object-cover p-1"
             />
             {user && (
               <span

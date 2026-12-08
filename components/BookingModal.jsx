@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function BookingModal({ isOpen, onClose, user, tripPlan, mode, onBooked }) {
     const [travelDate, setTravelDate] = useState(
@@ -9,6 +9,11 @@ export default function BookingModal({ isOpen, onClose, user, tripPlan, mode, on
     const [phone, setPhone] = useState(user?.phone || "");
     const [tier, setTier] = useState("Standard");
     const [confirmedBooking, setConfirmedBooking] = useState(null);
+    useEffect(() => {
+        if (isOpen && user?.phone) {
+            setPhone(user.phone);
+        }
+    }, [isOpen, user?.phone]);
 
     if (!isOpen || !mode || !tripPlan) return null;
 
@@ -24,8 +29,10 @@ export default function BookingModal({ isOpen, onClose, user, tripPlan, mode, on
             phone,
             from: tripPlan.origin.name,
             to: tripPlan.stopNamesChain,
+            destinationSlugs: tripPlan.destinations.map((d)=>d.slug),
             stopsCount: tripPlan.destinations.length,
             mode: mode.title,
+            modeId: mode.id,
             tier,
             travelDate,
             travelers: tripPlan.travelers,
@@ -130,8 +137,8 @@ export default function BookingModal({ isOpen, onClose, user, tripPlan, mode, on
                                             key={option}
                                             onClick={() => setTier(option)}
                                             className={`rounded-xl border py-2 text-xs font-semibold transition ${tier === option
-                                                    ? "border-forest bg-forest text-white"
-                                                    : "border-forest/20 bg-white text-forest hover:bg-forest/5"
+                                                ? "border-forest bg-forest text-white"
+                                                : "border-forest/20 bg-white text-forest hover:bg-forest/5"
                                                 }`}
                                         >
                                             {option}

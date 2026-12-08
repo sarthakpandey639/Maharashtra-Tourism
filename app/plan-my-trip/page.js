@@ -61,17 +61,69 @@ function PlanMyTripContent() {
       destinations.some((d) => d.slug === slug),
     );
 
-    if (validSlugs.length > 0) {
-      setSelectedSlugs(validSlugs);
-      setDays((prev) => Math.max(prev, validSlugs.length));
-      setConfirmedSelection(true);
+    if (validSlugs.length === 0) return;
+
+    setSelectedSlugs(validSlugs);
+    const parsedDays = Math.max(
+      Number(searchParams.get("days")) || validSlugs.length,
+      validSlugs.length,
+    );
+    const parsedTravelers = Math.max(
+      Number(searchParams.get("travelers")) || 2,
+      1,
+    );
+    const parsedRoundTrip = searchParams.get("roundTrip") !== "0";
+    const originParam = searchParams.get("origin");
+    const modeParam = searchParams.get("mode");
+
+    setDays(parsedDays);
+    setTravelers(parsedTravelers);
+    setRoundTrip(parsedRoundTrip);
+    if (originParam && ORIGIN_CITIES.some((c) => c.id === originParam)) {
+      setOriginMode("city");
+      setSelectedCityId(originParam);
+    }
+    if (modeParam) setActiveModeId(modeParam);
+    setConfirmedSelection(true);
+
+    if (searchParams.get("autoGenerate") === "1") {
+      const destObjs = validSlugs
+        .map((slug) => destinations.find((d) => d.slug === slug))
+        .filter(Boolean);
+      const originObj =
+        ORIGIN_CITIES.find((c) => c.id === originParam) || ORIGIN_CITIES[0];
+
+      const plan = generateMultiDestinationTripPlan({
+        origin: originObj,
+        destinationsList: destObjs,
+        travelers: parsedTravelers,
+        days: parsedDays,
+        roundTrip: parsedRoundTrip,
+        autoOptimize: false,
+      });
+      setTripPlan(plan);
+      setShowGrid(false);
+
+      if (window.location.hash) {
+        const targetId = window.location.hash.slice(1);
+        setTimeout(() => {
+          document
+            .getElementById(targetId)
+            ?.scrollIntoView({ behavior: "smooth" });
+        }, 250);
+      }
     }
   }, [searchParams]);
 
   useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem("vizitorz_bookings") || "[]");
-    setRecentBookings(saved);
-  }, []);
+    if (!user) return;
+    if (!searchParams.get("origin") && user.homeCity) {
+      setSelectedCityId(user.homeCity);
+    }
+    if (!searchParams.get("mode") && user.preferredTransport) {
+      setActiveModeId(user?.preferredTransport || "roadways");
+    }
+  }, [user, searchParams]);
 
   const categories = useMemo(
     () => ["All", ...Array.from(new Set(destinations.map((d) => d.category)))],
@@ -680,7 +732,10 @@ function PlanMyTripContent() {
             </section>
 
             {/* 3B. Leg-by-Leg Itinerary Breakdown */}
-            <section className="rounded-2xl border border-forest/15 bg-white p-6 shadow-sm">
+            <section
+              id="route-schedule"
+              className="scroll-mt-6 rounded-2xl border border-forest/15 bg-white p-6 shadow-sm"
+            >
               <h3 className="font-display text-xl font-bold text-forest">
                 Leg-by-Leg Route Schedule ({tripPlan.allLegs.length} Leg
                 {tripPlan.allLegs.length > 1 ? "s" : ""})
@@ -719,7 +774,10 @@ function PlanMyTripContent() {
             </section>
 
             {/* 3C. Multi-Stop Map & En-Route Food Stalls */}
-            <section className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+            <section
+              id="route-map"
+              className="scroll-mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5"
+            >
               <div className="rounded-2xl border border-forest/15 bg-white p-5 shadow-sm lg:col-span-3">
                 <h3 className="font-display text-xl font-bold text-forest">
                   Multi-Stop Route & Food-Stop Map ({activeMode?.title})
@@ -771,7 +829,10 @@ function PlanMyTripContent() {
 
             {/* 3D. Itemized Price Breakdown */}
             {activeMode && (
-              <section className="rounded-2xl border border-forest/15 bg-white p-6 shadow-sm">
+              <section
+                id="cost-breakdown"
+                className="scroll-mt-6 rounded-2xl border border-forest/15 bg-white p-6 shadow-sm"
+              >
                 <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                   <div>
                     <h3 className="font-display text-2xl font-bold text-forest">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import destinations from "../../data/destinations";
+import BookmarkButton from "../../components/BookmarkButton";
 
 export const metadata = {
   title: "Destinations",
@@ -92,6 +93,7 @@ export default async function DestinationsPage({ searchParams }) {
                   <span className="absolute left-4 top-4 rounded-full bg-forest/85 px-3 py-1 text-xs font-semibold tracking-wide text-white backdrop-blur">
                     {destination.category}
                   </span>
+                  <BookmarkButton slug={destination.slug} name={destination.name} />
                 </div>
                 <div className="p-5">
                   <h3 className="font-display text-2xl font-semibold text-forest">
