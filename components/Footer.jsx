@@ -200,6 +200,18 @@ export default function Footer() {
           </div>
         </div>
 
+        <div>
+            <h3 style={headingStyle}>
+            legal
+            </h3>
+            <Link href="/terms-and-conditions" style={linkStyle}>
+                Terms & Conditions
+            </Link>
+            <Link href="/privacy-policy" style={linkStyle}>
+            Privacy Policy
+            </Link>
+        </div>
+
         {/* COPYRIGHT */}
         <div
           style={{

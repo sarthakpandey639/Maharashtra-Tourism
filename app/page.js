@@ -4,7 +4,9 @@ import MaharashtraMapLoader from "../components/MaharashtraMapLoader";
 import Footer from "../components/Footer";
 
 export default function HomePage() {
-  const popularDestinations = [...destinations].sort((a, b) => b.visits - a.visits).slice(0, 6);
+  const popularDestinations = [...destinations]
+    .sort((a, b) => (b.visits ?? 0) - (a.visits ?? 0))
+    .slice(0, 6);
   return (
     <>
       <main>
@@ -50,11 +52,125 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="bg-cream px-6 py-16 sm:px-10 lg:px-20">
+        <section
+          className="relative overflow-hidden bg-cover bg-center bg-no-repeat px-6 py-14 sm:px-10 lg:px-20"
+
+          style={{
+            backgroundImage: "url('/images/main.png')",
+          }}
+        >
+          <div className="absolute inset-0 bg-black/70" />
+          <div className="relative z-10 mx-auto max-w-7xl">
+            <div className="mb-10 text-center">
+              <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-white">
+                Discover Maharashtra
+              </p>
+              <p className="mx-auto mt-3 max-w-2xl text-white">
+                A land of historic forts, beautiful coastlines, rich heritage
+                and diverse landscapes.
+              </p>
+            </div>
+
+            <div className="cursor-pointer grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+
+
+
+              <Link href="/?mapHighlight=state#maharashtra-map">
+                {/* Districts card */}
+                <div className="backdrop-blur-sm group rounded-2xl border border-white/10 bg-black/5  p-8 text-center transition duration-300 hover:-translate-y-2 hover:border-leaf/50 hover:bg-white/10">
+                  <div className="mb-4 text-4xl">
+                    🗺️
+                  </div>
+                  <h3 className="font-display text-4xl font-bold text-leaf">
+                    36
+                  </h3>
+
+                  <p className="mt-3 text-lg font-semibold text-white">
+                    Districts
+                  </p>
+
+                  <p className="mt-2 text-sm leading-6 text-white/60">
+                    Explore the diversity of Maharashtra across its districts.
+                  </p>
+                </div>
+
+              </Link>
+
+
+              <Link href="/destinations?type=forts">
+                {/* Historic Forts card */}
+                <div className="backdrop-blur-sm group rounded-2xl border border-white/10 bg-black/5  p-8 text-center transition duration-300 hover:-translate-y-2 hover:border-leaf/50 hover:bg-white/10">
+                  <div className="mb-4 text-4xl">
+                    🏰
+                  </div>
+                  <h3 className="font-display text-4xl font-bold text-leaf">
+                    350+
+                  </h3>
+
+                  <p className="mt-3 text-lg font-semibold text-white">
+                    Historic Forts
+                  </p>
+
+                  <p className="mt-2 text-sm leading-6 text-white/60">
+                    Discover the legacy of Maratha history and architecture.
+                  </p>
+                </div>
+              </Link>
+
+
+
+
+              <Link href="/destinations?type=unesco">
+                {/* UNESCO card */}
+                <div className="backdrop-blur-sm group rounded-2xl border border-white/10 bg-black/5  p-8 text-center transition duration-300 hover:-translate-y-2 hover:border-leaf/50 hover:bg-white/10">
+                  <div className="mb-4 text-4xl">
+                    🏛️
+                  </div>
+                  <h3 className="font-display text-4xl font-bold text-leaf">
+                    5
+                  </h3>
+
+                  <p className="mt-3 text-lg font-semibold text-white">
+                    UNESCO World Heritage Sites
+                  </p>
+
+                  <p className="mt-2 text-sm leading-6 text-white/60">
+                    Experience globally recognized cultural and natural heritage.
+                  </p>
+                </div>
+              </Link>
+
+              <Link href="/?mapHighlight=coast#maharashtra-map">
+                {/* Coastline card */}
+
+                <div className="backdrop-blur-sm group rounded-2xl border border-white/10 bg-black/5  p-8 text-center transition duration-300 hover:-translate-y-2 hover:border-leaf/50 hover:bg-white/10">
+                  <div className="mb-4 text-4xl">🌊</div>
+
+                  <h3 className="font-display text-4xl font-bold text-leaf">
+                    720+ km
+                  </h3>
+
+                  <p className="mt-3 text-lg font-semibold text-white">
+                    Coastline
+                  </p>
+
+                  <p className="mt-2 text-sm leading-6 text-white/60">
+                    Enjoy scenic beaches and beautiful Konkan coastal landscapes.
+                  </p>
+                </div>
+              </Link>
+
+
+
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-cream px-6 py-16 sm:px-10 lg:px-15">
           <div className="mx-auto max-w-7xl">
             <div className="mb-10">
               <p className="mb-2 ml-1 font-semibold uppercase tracking-widest text-forest">Explore the State</p>
-              <h2 className="font-display text-3xl font-bold text-forest sm:text-4xl">Maharashtra a Glance</h2>
+              <h2 className=" font-display text-3xl font-bold text-forest sm:text-4xl">Maharashtra a Glance</h2>
               <p className="mt-3 text-lg text-forest/70"></p>
             </div>
             <div className=" hide-scrollbar flex sanp-x snap-mandatory gap-5 overflow-x-auto pb-6">
@@ -159,7 +275,7 @@ export default function HomePage() {
               </Link>
 
               <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-                <img src="/images/Lonar Lake.png" alt="Big Cities" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <img src="/images/Lonar Lake.png" alt="Lonar Lake" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
                   <span className="mb-2 block text-sm font-semibold text-leaf">Lonar Lake</span>
@@ -168,7 +284,7 @@ export default function HomePage() {
               </Link>
 
               <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-                <img src="/images/Tarkarli Beach.png" alt="Big Cities" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <img src="/images/Tarkarli Beach.png" alt="Tarkarli Beach" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
                   <span className="mb-2 block text-sm font-semibold text-leaf">Tarkarli Beach</span>
@@ -177,7 +293,7 @@ export default function HomePage() {
               </Link>
 
               <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-                <img src="/images/Bhandardara.png" alt="Big Cities" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <img src="/images/Bhandardara.png" alt="Bhandardara" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
                   <span className="mb-2 block text-sm font-semibold text-leaf">Bhandardara</span>
@@ -186,11 +302,21 @@ export default function HomePage() {
               </Link>
 
               <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-                <img src="/images/Coastal.png" alt="Big Cities" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <img src="/images/Coastal.png" alt="Coastal" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
                   <span className="mb-2 block text-sm font-semibold text-leaf">Marine Lines</span>
                   <h3 className="font-display text-2xl font-bold text-white">Coastal Town</h3>
+                </div>
+              </Link>
+
+
+              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+                <img src="/images/museums.png" alt="museums" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-5">
+                  <span className="mb-2 block text-sm font-semibold text-leaf">Marine Lines</span>
+                  <h3 className="font-display text-2xl font-bold text-white">Museums</h3>
                 </div>
               </Link>
 
@@ -224,18 +350,18 @@ export default function HomePage() {
             </div>
 
             <Link href="/destinations" className="">
-              <div className=" grid grid-cols-1 gap-6 sm-grid-cols-2 lg:grid-cols-3">
+              <div className=" grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {popularDestinations.map((destination, index) => (
                   <article key={destination.slug}
                     className="group overflow-hidden rounded-2xl border border-forest/10 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl" >
                     <div className="relative h-64 overflow-hidden">
                       <img src={`/images/${encodeURIComponent(destination.image)}`} alt={destination.name}
-                        className="h-full w-ful object-cover transition duration-500 group-hover:scale-105"
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                         loading="lazy" />
                       <span className="absolute top-4 left-4 rounded-full bg-forest/85 px-3 py-1 text-xs font-semibold text-white backdrop:blur">
                         #{index + 1} popular
                       </span>
-                      <span className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-forest">
+                      <span className="absolute bottom-4 left-4 rounded-full bg-forest/90 px-3 py-1 text-xs font-semibold text-white">
                         {destination.category}
                       </span>
                     </div>
@@ -275,9 +401,9 @@ export default function HomePage() {
               </p>
             </div>
 
-            <section id="map">
+            <div id="maharashtra-map">
               <MaharashtraMapLoader />
-            </section>
+            </div>
 
           </div>
         </section>

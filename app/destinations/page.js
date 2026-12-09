@@ -12,6 +12,11 @@ export default async function DestinationsPage({ searchParams }) {
   // Read URL parameters
   const params = await searchParams;
 
+  const type =
+    typeof params?.type === "string"
+      ? params.type.trim().toLowerCase()
+      : "";
+
   const query =
     typeof params?.q === "string" ? params.q.trim() : "";
 
@@ -26,21 +31,28 @@ export default async function DestinationsPage({ searchParams }) {
   const matchingDestinations = destinations.filter((destination) => {
     const matchesCategory = selectedCategory
       ? destination.category?.toLowerCase() ===
-        selectedCategory.toLowerCase()
+      selectedCategory.toLowerCase()
       : true;
 
     const searchableText = `
-      ${destination.name}
-      ${destination.description}
-      ${destination.category}
-      ${destination.district || ""}
-    `.toLowerCase();
+    ${destination.name}
+    ${destination.description}
+    ${destination.category}
+    ${destination.district || ""}
+  `.toLowerCase();
 
     const matchesSearch = normalizedQuery
       ? searchableText.includes(normalizedQuery)
       : true;
 
-    return matchesCategory && matchesSearch;
+    const matchesType =
+      type === "forts"
+        ? /fort/i.test(searchableText)
+        : type === "unesco"
+          ? destination.unesco === true
+          : true;
+
+    return matchesCategory && matchesSearch && matchesType;
   });
 
   return (
@@ -100,11 +112,15 @@ export default async function DestinationsPage({ searchParams }) {
         <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-3xl font-semibold text-forest">
-              {selectedCategory
-                ? `${selectedCategory} Destinations`
-                : query
-                  ? `Results for “${query}”`
-                  : "Places to remember"}
+              {type === "forts"
+                ? "Historic Forts"
+                : type === "unesco"
+                  ? "UNESCO World Heritage Sites"
+                  : selectedCategory
+                    ? `${selectedCategory} Destinations`
+                    : query
+                      ? `Results for “${query}”`
+                      : "Places to remember"}
             </h2>
 
             <p className="mt-2 text-sm text-forest/65">

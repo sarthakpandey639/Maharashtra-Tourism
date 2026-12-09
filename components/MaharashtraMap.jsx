@@ -94,18 +94,20 @@ function isValidBoundary(geometry) {
 }
 
 // Map controller
-function MapController({ selectedPlace, boundaryData }) {
+function MapController({ selectedPlace, boundaryData, highlightData }) {
   const map = useMap();
 
   useEffect(() => {
-    if (boundaryData) {
-      const layer = L.geoJSON(boundaryData);
+    const dataToShow = boundaryData || highlightData;
+
+    if (dataToShow) {
+      const layer = L.geoJSON(dataToShow);
       const bounds = layer.getBounds();
 
       if (bounds.isValid()) {
         map.flyToBounds(bounds, {
           padding: [40, 40],
-          maxZoom: 13,
+          maxZoom: 10,
           duration: 1.5,
         });
 
@@ -120,7 +122,7 @@ function MapController({ selectedPlace, boundaryData }) {
         { duration: 1.5 }
       );
     }
-  }, [selectedPlace, boundaryData, map]);
+  }, [selectedPlace, boundaryData, highlightData, map]);
 
   return null;
 }
@@ -139,6 +141,9 @@ export default function MaharashtraMap() {
   const [searchError, setSearchError] = useState("");
 
   const [boundaryData, setBoundaryData] = useState(null);
+
+  const [highlightData, setHighlightData] = useState(null);
+  const [mapHighlight, setMapHighlight] = useState("");
 
   // Load Maharashtra districts
   useEffect(() => {
@@ -162,6 +167,34 @@ export default function MaharashtraMap() {
     }
 
     loadDistricts();
+  }, []);
+
+
+  useEffect(() => {
+    async function loadHighlight() {
+      const params = new URLSearchParams(window.location.search);
+      const highlight = params.get("mapHighlight");
+      setMapHighlight(highlight || "");
+      setHighlightData(null);
+      if (highlight === "state") {
+        const response = await fetch("/maps/maharashtra.geojson");
+
+        if (!response.ok) {
+          throw new Error("Maharashtra boundary file not found.");
+        }
+
+        const data = await response.json();
+        setHighlightData(data);
+      }
+      if (highlight === "coast") {
+        const response = await fetch("/data/maharashtra-coastline.geojson");
+        if (response.ok) {
+          const data = await response.json();
+          setHighlightData(data);
+        }
+      }
+    }
+    loadHighlight().catch(console.error);
   }, []);
 
   // Search API
@@ -463,6 +496,7 @@ export default function MaharashtraMap() {
             <MapController
               selectedPlace={selectedPlace}
               boundaryData={boundaryData}
+              highlightData={highlightData}
             />
 
             {/* District Boundaries */}
@@ -471,6 +505,20 @@ export default function MaharashtraMap() {
                 data={districtData}
                 style={districtStyle}
                 onEachFeature={onEachDistrict}
+              />
+            )}
+
+            {/* Maharashtra State / Coastline Highlight */}
+            {highlightData && (
+              <GeoJSON
+                key={mapHighlight}
+                data={highlightData}
+                style={{
+                  color: "#ff0000",
+                  weight: 5,
+                  opacity: 1,
+                  fillOpacity: 0,
+                }}
               />
             )}
 
