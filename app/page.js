@@ -1,282 +1,288 @@
 import Link from "next/link";
 import destinations from "../data/destinations";
 import MaharashtraMapLoader from "../components/MaharashtraMapLoader";
+import Footer from "../components/Footer";
 
 export default function HomePage() {
   const popularDestinations = [...destinations].sort((a, b) => b.visits - a.visits).slice(0, 6);
   return (
-    <main>
+    <>
+      <main>
 
-      <section className="hero-backdrop relative flex min-h-[calc(100svh-80px)] items-center text-white">
-        <div className="mx-auto w-full max-w-[1440px] px-6 py-20 sm:px-10 lg:px-16">
-          <div className="max-w-3xl">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm tracking-wide text-white/90 backdrop-blur">
-              <span className="h-2 w-2 rounded-full bg-leaf" />
-              A journey through India&apos;s heartland
+        <section className="hero-backdrop relative flex min-h-[calc(100svh-80px)] items-center text-white">
+          <div className="mx-auto w-full max-w-[1440px] px-6 py-20 sm:px-10 lg:px-16">
+            <div className="max-w-3xl">
+              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm tracking-wide text-white/90 backdrop-blur">
+                <span className="h-2 w-2 rounded-full bg-leaf" />
+                A journey through India&apos;s heartland
+              </p>
+              <h1 className="font-display text-5xl font-semibold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
+                Many worlds,
+                <br />
+                <span className="text-leaf">one Maharashtra.</span>
+              </h1>
+              <p className="mt-7 max-w-xl text-lg leading-8 text-white/85 sm:text-xl">
+                Start your unforgettable journey through diverse landscapes, rich
+                culture, and vibrant traditions. Find the places that stay with
+                you long after the journey ends.
+              </p>
+              <div className="mt-10 flex flex-wrap items-center gap-4">
+                <Link
+                  href="/destinations"
+                  className="rounded-full bg-leaf px-7 py-3.5 text-base font-semibold text-forest shadow-lg transition hover:-translate-y-0.5 hover:bg-white"
+                >
+                  Explore destinations
+                  <span aria-hidden="true" className="ml-2">
+                    &rarr;
+                  </span>
+                </Link>
+                <span className="text-sm text-white/75">
+                  Coastlines, forts, forests &amp; more
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="absolute bottom-8 right-8 hidden rounded-2xl border border-white/25 bg-black/20 px-5 py-4 text-right text-white backdrop-blur-sm lg:block">
+            <p className="text-xs uppercase tracking-[0.2em] text-white/70">
+              Discover
             </p>
-            <h1 className="font-display text-5xl font-semibold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
-              Many worlds,
-              <br />
-              <span className="text-leaf">one Maharashtra.</span>
-            </h1>
-            <p className="mt-7 max-w-xl text-lg leading-8 text-white/85 sm:text-xl">
-              Start your unforgettable journey through diverse landscapes, rich
-              culture, and vibrant traditions. Find the places that stay with
-              you long after the journey ends.
-            </p>
-            <div className="mt-10 flex flex-wrap items-center gap-4">
+            <p className="mt-1 text-xl">Maharashtra, your way</p>
+          </div>
+        </section>
+
+        <section className="bg-cream px-6 py-16 sm:px-10 lg:px-20">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-10">
+              <p className="mb-2 ml-1 font-semibold uppercase tracking-widest text-forest">Explore the State</p>
+              <h2 className="font-display text-3xl font-bold text-forest sm:text-4xl">Maharashtra a Glance</h2>
+              <p className="mt-3 text-lg text-forest/70"></p>
+            </div>
+            <div className=" hide-scrollbar flex sanp-x snap-mandatory gap-5 overflow-x-auto pb-6">
+
+              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+                <img src="/images/Pratapgad Fort.png" alt="Forts" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-5">
+                  <span className="mb-2 block text-sm font-semibold text-leaf">350+</span>
+                  <h3 className="font-display text-2xl font-bold text-white">Forts</h3>
+                </div>
+              </Link>
+
+              {/* Caves */}
+              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+                <img src="/images/caves.png" alt="Caves" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-5">
+                  <span className="mb-2 block text-sm font-semibold text-leaf">Ajanta & Ellora</span>
+                  <h3 className="font-display text-2xl font-bold text-white">Caves</h3>
+                </div>
+              </Link>
+
+              {/* Heritage */}
+              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+                <img src="/images/Heritage.png" alt="Heritage" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-5">
+                  <span className="mb-2 block text-sm font-semibold text-leaf">Historic Places</span>
+                  <h3 className="font-display text-2xl font-bold text-white">Heritage</h3>
+                </div>
+              </Link>
+
+              {/* Wildlife */}
+              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+                <img src="/images/Wildlife.png" alt="Wildlife" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-5">
+                  <span className="mb-2 block text-sm font-semibold text-leaf">National Parks</span>
+                  <h3 className="font-display text-2xl font-bold text-white">Wildlife</h3>
+                </div>
+              </Link>
+
+              {/* Hill Stations */}
+              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+                <img src="/images/Hill Stations.png" alt="Hill Stations" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-5">
+                  <span className="mb-2 block text-sm font-semibold text-leaf">Scenic Getaways</span>
+                  <h3 className="font-display text-2xl font-bold text-white">Hill Stations</h3>
+                </div>
+              </Link>
+
+              {/* Festivals */}
+              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+                <img src="/images/Festivals.png" alt="Festivals" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-5">
+                  <span className="mb-2 block text-sm font-semibold text-leaf">Colorful Celebrations</span>
+                  <h3 className="font-display text-2xl font-bold text-white">Festivals</h3>
+                </div>
+              </Link>
+
+              {/* Culture */}
+              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+                <img src="/images/Culture.png" alt="Culture" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-5">
+                  <span className="mb-2 block text-sm font-semibold text-leaf">Art & Traditions</span>
+                  <h3 className="font-display text-2xl font-bold text-white">Culture</h3>
+                </div>
+              </Link>
+
+              {/* Food */}
+              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+                <img src="/images/Food.png" alt="Food" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-5">
+                  <span className="mb-2 block text-sm font-semibold text-leaf">Local Flavours</span>
+                  <h3 className="font-display text-2xl font-bold text-white">Food</h3>
+                </div>
+              </Link>
+
+              {/* Spiritual */}
+              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+                <img src="/images/Shirdi.png" alt="Spiritual" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-5">
+                  <span className="mb-2 block text-sm font-semibold text-leaf">Sacred Places</span>
+                  <h3 className="font-display text-2xl font-bold text-white">Spiritual</h3>
+                </div>
+              </Link>
+
+              {/* Big Cities */}
+              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+                <img src="/images/Big Cities.png" alt="Big Cities" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-5">
+                  <span className="mb-2 block text-sm font-semibold text-leaf">Mumbai • Pune • Nagpur • Nashik</span>
+                  <h3 className="font-display text-2xl font-bold text-white">Big Cities</h3>
+                </div>
+              </Link>
+
+              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+                <img src="/images/Lonar Lake.png" alt="Big Cities" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-5">
+                  <span className="mb-2 block text-sm font-semibold text-leaf">Lonar Lake</span>
+                  <h3 className="font-display text-2xl font-bold text-white">Lakes</h3>
+                </div>
+              </Link>
+
+              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+                <img src="/images/Tarkarli Beach.png" alt="Big Cities" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-5">
+                  <span className="mb-2 block text-sm font-semibold text-leaf">Tarkarli Beach</span>
+                  <h3 className="font-display text-2xl font-bold text-white">Beaches</h3>
+                </div>
+              </Link>
+
+              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+                <img src="/images/Bhandardara.png" alt="Big Cities" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-5">
+                  <span className="mb-2 block text-sm font-semibold text-leaf">Bhandardara</span>
+                  <h3 className="font-display text-2xl font-bold text-white">Nature</h3>
+                </div>
+              </Link>
+
+              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+                <img src="/images/Coastal.png" alt="Big Cities" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-5">
+                  <span className="mb-2 block text-sm font-semibold text-leaf">Marine Lines</span>
+                  <h3 className="font-display text-2xl font-bold text-white">Coastal Town</h3>
+                </div>
+              </Link>
+
+
+            </div>
+          </div>
+
+        </section>
+
+
+        <section className="bg-cream px-5 py-5 sm:px-8 lg:px-16">
+          <div className="mx-auto max-w-[1440px]">
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="ml-1 text-sm font-semibold uppercase tracking-[0.2em] text-forest">
+                  Explore Maharashtra
+                </p>
+                <h2 className="text-3xl mt-3 font-display font-semibold text-forest sm:text-5xl">
+                  Most Visited Destinations
+                </h2>
+                <p className="mt-4 text-forest/65 max-w-xl">
+                  Discover the places travellers love the most, from beautiful hill stations to historic forts and peaceful beaches.
+                </p>
+              </div>
               <Link
                 href="/destinations"
-                className="rounded-full bg-leaf px-7 py-3.5 text-base font-semibold text-forest shadow-lg transition hover:-translate-y-0.5 hover:bg-white"
+                className="rounded-full border border-forest/20 px-5 py-2.5 text-sm font-semibold text-forest transition hover:bg-forest hover:text-white"
               >
-                Explore destinations
-                <span aria-hidden="true" className="ml-2">
-                  &rarr;
-                </span>
+                View All Destinations →
               </Link>
-              <span className="text-sm text-white/75">
-                Coastlines, forts, forests &amp; more
-              </span>
             </div>
+
+            <Link href="/destinations" className="">
+              <div className=" grid grid-cols-1 gap-6 sm-grid-cols-2 lg:grid-cols-3">
+                {popularDestinations.map((destination, index) => (
+                  <article key={destination.slug}
+                    className="group overflow-hidden rounded-2xl border border-forest/10 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl" >
+                    <div className="relative h-64 overflow-hidden">
+                      <img src={`/images/${encodeURIComponent(destination.image)}`} alt={destination.name}
+                        className="h-full w-ful object-cover transition duration-500 group-hover:scale-105"
+                        loading="lazy" />
+                      <span className="absolute top-4 left-4 rounded-full bg-forest/85 px-3 py-1 text-xs font-semibold text-white backdrop:blur">
+                        #{index + 1} popular
+                      </span>
+                      <span className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-forest">
+                        {destination.category}
+                      </span>
+                    </div>
+                    <div className="p-5">
+
+                      <h3 className="font-display text-2xl font-semibold text-forest">
+                        {destination.name}
+                      </h3>
+
+                      <p className="mt-2 text-sm leading-6 text-forest/70">
+                        {destination.description}
+                      </p>
+
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </Link>
           </div>
-        </div>
-        <div className="absolute bottom-8 right-8 hidden rounded-2xl border border-white/25 bg-black/20 px-5 py-4 text-right text-white backdrop-blur-sm lg:block">
-          <p className="text-xs uppercase tracking-[0.2em] text-white/70">
-            Discover
-          </p>
-          <p className="mt-1 text-xl">Maharashtra, your way</p>
-        </div>
-      </section>
+        </section>
 
-      <section className="bg-cream px-6 py-16 sm:px-10 lg:px-20">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-10">
-            <p className="mb-2 ml-1 font-semibold uppercase tracking-widest text-forest">Explore the State</p>
-            <h2 className="font-display text-3xl font-bold text-forest sm:text-4xl">Maharashtra a Glance</h2>
-            <p className="mt-3 text-lg text-forest/70"></p>
-          </div>
-          <div className=" hide-scrollbar flex sanp-x snap-mandatory gap-5 overflow-x-auto pb-6">
+        <section className="bg-cream px-6 py-16 sm:px-10 lg:px-20">
+          <div className="mx-auto max-w-7xl">
 
-            <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-              <img src="/images/Pratapgad Fort.png" alt="Forts" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-5">
-                <span className="mb-2 block text-sm font-semibold text-leaf">350+</span>
-                <h3 className="font-display text-2xl font-bold text-white">Forts</h3>
-              </div>
-            </Link>
-
-            {/* Caves */}
-            <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-              <img src="/images/caves.png" alt="Caves" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-5">
-                <span className="mb-2 block text-sm font-semibold text-leaf">Ajanta & Ellora</span>
-                <h3 className="font-display text-2xl font-bold text-white">Caves</h3>
-              </div>
-            </Link>
-
-            {/* Heritage */}
-            <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-              <img src="/images/Heritage.png" alt="Heritage" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-5">
-                <span className="mb-2 block text-sm font-semibold text-leaf">Historic Places</span>
-                <h3 className="font-display text-2xl font-bold text-white">Heritage</h3>
-              </div>
-            </Link>
-
-            {/* Wildlife */}
-            <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-              <img src="/images/Wildlife.png" alt="Wildlife" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-5">
-                <span className="mb-2 block text-sm font-semibold text-leaf">National Parks</span>
-                <h3 className="font-display text-2xl font-bold text-white">Wildlife</h3>
-              </div>
-            </Link>
-
-            {/* Hill Stations */}
-            <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-              <img src="/images/Hill Stations.png" alt="Hill Stations" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-5">
-                <span className="mb-2 block text-sm font-semibold text-leaf">Scenic Getaways</span>
-                <h3 className="font-display text-2xl font-bold text-white">Hill Stations</h3>
-              </div>
-            </Link>
-
-            {/* Festivals */}
-            <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-              <img src="/images/Festivals.png" alt="Festivals" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-5">
-                <span className="mb-2 block text-sm font-semibold text-leaf">Colorful Celebrations</span>
-                <h3 className="font-display text-2xl font-bold text-white">Festivals</h3>
-              </div>
-            </Link>
-
-            {/* Culture */}
-            <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-              <img src="/images/Culture.png" alt="Culture" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-5">
-                <span className="mb-2 block text-sm font-semibold text-leaf">Art & Traditions</span>
-                <h3 className="font-display text-2xl font-bold text-white">Culture</h3>
-              </div>
-            </Link>
-
-            {/* Food */}
-            <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-              <img src="/images/Food.png" alt="Food" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-5">
-                <span className="mb-2 block text-sm font-semibold text-leaf">Local Flavours</span>
-                <h3 className="font-display text-2xl font-bold text-white">Food</h3>
-              </div>
-            </Link>
-
-            {/* Spiritual */}
-            <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-              <img src="/images/Shirdi.png" alt="Spiritual" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-5">
-                <span className="mb-2 block text-sm font-semibold text-leaf">Sacred Places</span>
-                <h3 className="font-display text-2xl font-bold text-white">Spiritual</h3>
-              </div>
-            </Link>
-
-            {/* Big Cities */}
-            <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-              <img src="/images/Big Cities.png" alt="Big Cities" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-5">
-                <span className="mb-2 block text-sm font-semibold text-leaf">Mumbai • Pune • Nagpur • Nashik</span>
-                <h3 className="font-display text-2xl font-bold text-white">Big Cities</h3>
-              </div>
-            </Link>
-
-            <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-              <img src="/images/Lonar Lake.png" alt="Big Cities" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-5">
-                <span className="mb-2 block text-sm font-semibold text-leaf">Lonar Lake</span>
-                <h3 className="font-display text-2xl font-bold text-white">Lakes</h3>
-              </div>
-            </Link>
-
-            <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-              <img src="/images/Tarkarli Beach.png" alt="Big Cities" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-5">
-                <span className="mb-2 block text-sm font-semibold text-leaf">Tarkarli Beach</span>
-                <h3 className="font-display text-2xl font-bold text-white">Beaches</h3>
-              </div>
-            </Link>
-
-            <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-              <img src="/images/Bhandardara.png" alt="Big Cities" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-5">
-                <span className="mb-2 block text-sm font-semibold text-leaf">Bhandardara</span>
-                <h3 className="font-display text-2xl font-bold text-white">Nature</h3>
-              </div>
-            </Link>
-
-            <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
-              <img src="/images/Coastal.png" alt="Big Cities" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-5">
-                <span className="mb-2 block text-sm font-semibold text-leaf">Marine Lines</span>
-                <h3 className="font-display text-2xl font-bold text-white">Coastal Town</h3>
-              </div>
-            </Link>
-
-
-          </div>
-        </div>
-
-      </section>
-
-
-      <section className="bg-cream px-5 py-5 sm:px-8 lg:px-16">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="ml-1 text-sm font-semibold uppercase tracking-[0.2em] text-forest">
+            <div className="mb-8">
+              <p className="ml-1 mb-2 font-semibold uppercase tracking-widest text-forest">
                 Explore Maharashtra
               </p>
-              <h2 className="text-3xl mt-3 font-display font-semibold text-forest sm:text-5xl">
-                Most Visited Destinations
+
+              <h2 className="font-display text-3xl font-bold text-forest sm:text-4xl">
+                Explore Maharashtra on Map
               </h2>
-              <p className="mt-4 text-forest/65 max-w-xl">
-                Discover the places travellers love the most, from beautiful hill stations to historic forts and peaceful beaches.
+
+              <p className="mt-3 max-w-2xl text-gray-600">
+                Discover Maharashtra's destinations, cities, natural
+                attractions and cultural heritage.
               </p>
             </div>
-            <Link
-              href="/destinations"
-              className="rounded-full border border-forest/20 px-5 py-2.5 text-sm font-semibold text-forest transition hover:bg-forest hover:text-white"
-            >
-              View All Destinations →
-            </Link>
+
+            <section id="map">
+              <MaharashtraMapLoader />
+            </section>
+
           </div>
-
-          <Link href="/destinations" className="">
-            <div className=" grid grid-cols-1 gap-6 sm-grid-cols-2 lg:grid-cols-3">
-              {popularDestinations.map((destination, index) => (
-                <article key={destination.slug}
-                  className="group overflow-hidden rounded-2xl border border-forest/10 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl" >
-                  <div className="relative h-64 overflow-hidden">
-                    <img src={`/images/${encodeURIComponent(destination.image)}`} alt={destination.name}
-                      className="h-full w-ful object-cover transition duration-500 group-hover:scale-105"
-                      loading="lazy" />
-                    <span className="absolute top-4 left-4 rounded-full bg-forest/85 px-3 py-1 text-xs font-semibold text-white backdrop:blur">
-                      #{index + 1} popular
-                    </span>
-                    <span className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-forest">
-                      {destination.category}
-                    </span>
-                  </div>
-                  <div className="p-5">
-
-                    <h3 className="font-display text-2xl font-semibold text-forest">
-                      {destination.name}
-                    </h3>
-
-                    <p className="mt-2 text-sm leading-6 text-forest/70">
-                      {destination.description}
-                    </p>
-
-                  </div>
-                </article>
-              ))}
-            </div>
-          </Link>
-        </div>
-      </section>
-
-      <section className="bg-cream px-6 py-16 sm:px-10 lg:px-20">
-        <div className="mx-auto max-w-7xl">
-
-          <div className="mb-8">
-            <p className="mb-2 font-semibold uppercase tracking-widest text-forest">
-              Explore Maharashtra
-            </p>
-
-            <h2 className="font-display text-3xl font-bold text-forest sm:text-4xl">
-              Explore Maharashtra on Map
-            </h2>
-
-            <p className="mt-3 max-w-2xl text-gray-600">
-              Discover Maharashtra's destinations, cities, natural
-              attractions and cultural heritage.
-            </p>
-          </div>
-
-          <MaharashtraMapLoader />
-
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+      <Footer />
+    </>
   );
 }

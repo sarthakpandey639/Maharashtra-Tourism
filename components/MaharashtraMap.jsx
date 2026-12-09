@@ -300,288 +300,295 @@ export default function MaharashtraMap() {
   };
 
   return (
-  <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
 
-    {/* LEFT SIDE */}
-    <div className="w-full">
+      {/* LEFT SIDE */}
+      <div className="w-full">
 
-      {/* Search */}
-      <div className="relative z-[1000]">
+        {/* Search */}
+        <div className="relative z-[1000]">
 
-        <h2 className="mb-2 text-lg font-bold text-gray-800">
-          Explore Maharashtra
-        </h2>
+          <h2 className="mb-2 text-lg font-bold text-gray-800">
+            Explore Maharashtra
+          </h2>
 
-        <input
-          type="text"
-          value={searchText}
-          placeholder="Search any place..."
-          onChange={(event) => {
-            setSearchText(event.target.value);
-            setShowSuggestions(true);
-            setSelectedPlace(null);
-            setBoundaryData(null);
-          }}
-          onFocus={() => setShowSuggestions(true)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && filteredPlaces.length > 0) {
-              handleSelectPlace(filteredPlaces[0]);
-            }
+          <input
+            type="text"
+            value={searchText}
+            placeholder="Search any place..."
+            onChange={(event) => {
+              setSearchText(event.target.value);
+              setShowSuggestions(true);
+              setSelectedPlace(null);
+              setBoundaryData(null);
+            }}
+            onFocus={() => setShowSuggestions(true)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && filteredPlaces.length > 0) {
+                handleSelectPlace(filteredPlaces[0]);
+              }
 
-            if (event.key === "Escape") {
-              setShowSuggestions(false);
-            }
-          }}
-          className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-800 shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-        />
+              if (event.key === "Escape") {
+                setShowSuggestions(false);
+              }
+            }}
+            className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-800 shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+          />
 
-        {/* Suggestions */}
-        {showSuggestions && searchText.trim() !== "" && (
-          <div className="absolute left-0 right-0 top-full mt-1 max-h-64 overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-xl">
+          {/* Suggestions */}
+          {showSuggestions && searchText.trim() !== "" && (
+            <div className="absolute left-0 right-0 top-full mt-1 max-h-64 overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-xl">
 
-            {searchLoading && (
-              <p className="p-4 text-sm text-blue-600">
-                Searching Maharashtra...
-              </p>
-            )}
-
-            {!searchLoading && searchError && (
-              <p className="p-4 text-sm text-red-600">
-                {searchError}
-              </p>
-            )}
-
-            {!searchLoading &&
-              !searchError &&
-              filteredPlaces.length > 0 &&
-              filteredPlaces.slice(0, 8).map((place) => (
-                <button
-                  key={place.id}
-                  onClick={() => handleSelectPlace(place)}
-                  className="block w-full border-b border-gray-100 px-4 py-3 text-left hover:bg-blue-50"
-                >
-                  <span className="block font-semibold text-gray-800">
-                    {place.name}
-                  </span>
-
-                  <span className="text-sm text-gray-500">
-                    {place.category}
-                  </span>
-                </button>
-              ))}
-
-            {!searchLoading &&
-              !searchError &&
-              searchText.trim().length >= 2 &&
-              filteredPlaces.length === 0 && (
-                <p className="p-4 text-sm text-gray-500">
-                  No places found in Maharashtra.
+              {searchLoading && (
+                <p className="p-4 text-sm text-blue-600">
+                  Searching Maharashtra...
                 </p>
               )}
 
-          </div>
-        )}
-      </div>
-
-      {/* Error */}
-      {error && (
-        <p className="mt-3 text-sm text-red-600">
-          District loading error: {error}
-        </p>
-      )}
-
-      {/* Selected Place Details */}
-      {selectedPlace && (
-        <div className="mt-5 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-
-          <h3 className="font-bold text-gray-800">
-            📍 {selectedPlace.name}
-          </h3>
-
-          <p className="mt-2 text-sm text-gray-600">
-            {selectedPlace.description}
-          </p>
-
-          <div className="mt-3">
-
-            {boundaryData ? (
-              <p className="text-sm font-medium text-green-700">
-                ✓ Actual geographical boundary displayed in red.
-              </p>
-            ) : (
-              <div>
-                <p className="text-sm text-gray-600">
-                  Actual boundary is not available for this search result.
+              {!searchLoading && searchError && (
+                <p className="p-4 text-sm text-red-600">
+                  {searchError}
                 </p>
+              )}
+
+              {!searchLoading &&
+                !searchError &&
+                filteredPlaces.length > 0 &&
+                filteredPlaces.slice(0, 8).map((place) => (
+                  <button
+                    key={place.id}
+                    onClick={() => handleSelectPlace(place)}
+                    className="block w-full border-b border-gray-100 px-4 py-3 text-left hover:bg-blue-50"
+                  >
+                    <span className="block font-semibold text-gray-800">
+                      {place.name}
+                    </span>
+
+                    <span className="text-sm text-gray-500">
+                      {place.category}
+                    </span>
+                  </button>
+                ))}
+
+              {!searchLoading &&
+                !searchError &&
+                searchText.trim().length >= 2 &&
+                filteredPlaces.length === 0 && (
+                  <p className="p-4 text-sm text-gray-500">
+                    No places found in Maharashtra.
+                  </p>
+                )}
+
+            </div>
+          )}
+        </div>
+
+        {/* Error */}
+        {error && (
+          <p className="mt-3 text-sm text-red-600">
+            District loading error: {error}
+          </p>
+        )}
+
+        {/* Selected Place Details */}
+        {selectedPlace && (
+          <div className="mt-5 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+
+            <h3 className="font-bold text-gray-800">
+              📍 {selectedPlace.name}
+            </h3>
+
+            <p className="mt-2 text-sm text-gray-600">
+              {selectedPlace.description}
+            </p>
+
+            <div className="mt-3">
+
+              <div className="mt-3">
+
+                {boundaryData ? (
+                  <p className="text-sm font-medium text-green-700">
+                    ✓ Actual geographical boundary displayed in red.
+                  </p>
+                ) : (
+                  <p className="text-sm text-gray-600">
+                    Actual boundary is not available for this search result.
+                  </p>
+                )}
 
                 <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                    `${selectedPlace.latitude},${selectedPlace.longitude}`
-                  )}`}
-                  target="_blank"
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${selectedPlace.latitude},${selectedPlace.longitude}`)}`}
+                  target="\_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-block rounded-lg bg-lime-600 px-4 py-2 text-sm font-semibold text-white no-underline transition hover:bg-lime-700"
+                  className="mt-3 inline-block rounded-lg bg-lime-600 px-4 py-2 text-sm font-semibold text-white no-underline transition hover\:bg-lime-700"
+
                 >
-                  Open Google Maps ↗
-                </a>
+
+                  Open in Google Maps ↗
+
+
+                  &#x20;</a>
+
               </div>
-            )}
+
+
+            </div>
 
           </div>
+        )}
 
-        </div>
-      )}
+      </div>
 
-    </div>
+      {/* RIGHT SIDE MAP */}
+      <div className="w-full">
 
-    {/* RIGHT SIDE MAP */}
-    <div className="w-full">
+        <div className="h-[480px] w-full overflow-hidden rounded-2xl border border-gray-300 shadow-md lg:h-[520px]">
 
-      <div className="h-[480px] w-full overflow-hidden rounded-2xl border border-gray-300 shadow-md lg:h-[520px]">
+          <MapContainer
+            center={[19.7515, 75.7139]}
+            zoom={6}
+            minZoom={5}
+            maxZoom={18}
+            scrollWheelZoom={true}
+            zoomControl={false}
+            className="h-full w-full"
+          >
 
-        <MapContainer
-          center={[19.7515, 75.7139]}
-          zoom={6}
-          minZoom={5}
-          maxZoom={18}
-          scrollWheelZoom={true}
-          zoomControl={false}
-          className="h-full w-full"
-        >
-
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            maxZoom={19}
-          />
-
-          <MapController
-            selectedPlace={selectedPlace}
-            boundaryData={boundaryData}
-          />
-
-          {/* District Boundaries */}
-          {districtData && (
-            <GeoJSON
-              data={districtData}
-              style={districtStyle}
-              onEachFeature={onEachDistrict}
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              maxZoom={19}
             />
-          )}
 
-          {/* Selected Place Red Boundary Only */}
-          {boundaryData && (
-            <GeoJSON
-              key={selectedPlace?.id}
-              data={boundaryData}
-              style={{
-                color: "#ff0000",
-                weight: 4,
-                opacity: 1,
-                fillOpacity: 0,
-              }}
+            <MapController
+              selectedPlace={selectedPlace}
+              boundaryData={boundaryData}
             />
-          )}
 
-          {/* Saved Tourist Places */}
-          {tourismPlaces.map((place) => {
-            const isSelected = selectedPlace?.id === place.id;
-
-            return (
-              <Marker
-                key={place.id}
-                position={[
-                  place.latitude,
-                  place.longitude,
-                ]}
-                icon={createMarkerIcon(
-                  categoryColors[place.category] || "#2563eb",
-                  isSelected
-                )}
-                zIndexOffset={isSelected ? 1000 : 0}
-              >
-                <Popup>
-                  <div style={{ minWidth: "190px" }}>
-
-                    <h3 className="text-base font-bold">
-                      {place.name}
-                    </h3>
-
-                    <p
-                      className="mt-1 text-sm font-semibold"
-                      style={{
-                        color: categoryColors[place.category] || "#2563eb",
-                      }}
-                    >
-                      {place.category}
-                    </p>
-
-                    <p className="mt-2 text-sm text-gray-700">
-                      {place.description}
-                    </p>
-
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                        `${place.latitude},${place.longitude}`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        display: "block",
-                        marginTop: "12px",
-                        padding: "9px 12px",
-                        backgroundColor: "#65a30d",
-                        color: "#ffffff",
-                        textAlign: "center",
-                        borderRadius: "8px",
-                        fontWeight: "600",
-                        textDecoration: "none",
-                      }}
-                    >
-                      Open in Google Maps ↗
-                    </a>
-
-                  </div>
-                </Popup>
-              </Marker>
-            );
-          })}
-
-          {/* Selected API Marker */}
-          {selectedPlace &&
-            typeof selectedPlace.id === "string" &&
-            selectedPlace.id.startsWith("api-") && (
-              <Marker
-                position={[
-                  selectedPlace.latitude,
-                  selectedPlace.longitude,
-                ]}
-                icon={createRedMarkerIcon()}
-                zIndexOffset={2000}
-              >
-                <Popup>
-                  <div>
-                    <h3 className="font-bold">
-                      {selectedPlace.name}
-                    </h3>
-
-                    <p className="mt-2 text-sm text-gray-600">
-                      {selectedPlace.description}
-                    </p>
-                  </div>
-                </Popup>
-              </Marker>
+            {/* District Boundaries */}
+            {districtData && (
+              <GeoJSON
+                data={districtData}
+                style={districtStyle}
+                onEachFeature={onEachDistrict}
+              />
             )}
 
-          <ZoomControl position="bottomright" />
-          <ScaleControl position="bottomleft" />
+            {/* Selected Place Red Boundary Only */}
+            {boundaryData && (
+              <GeoJSON
+                key={selectedPlace?.id}
+                data={boundaryData}
+                style={{
+                  color: "#ff0000",
+                  weight: 4,
+                  opacity: 1,
+                  fillOpacity: 0,
+                }}
+              />
+            )}
 
-        </MapContainer>
+            {/* Saved Tourist Places */}
+            {tourismPlaces.map((place) => {
+              const isSelected = selectedPlace?.id === place.id;
+
+              return (
+                <Marker
+                  key={place.id}
+                  position={[
+                    place.latitude,
+                    place.longitude,
+                  ]}
+                  icon={createMarkerIcon(
+                    categoryColors[place.category] || "#2563eb",
+                    isSelected
+                  )}
+                  zIndexOffset={isSelected ? 1000 : 0}
+                >
+                  <Popup>
+                    <div style={{ minWidth: "190px" }}>
+
+                      <h3 className="text-base font-bold">
+                        {place.name}
+                      </h3>
+
+                      <p
+                        className="mt-1 text-sm font-semibold"
+                        style={{
+                          color: categoryColors[place.category] || "#2563eb",
+                        }}
+                      >
+                        {place.category}
+                      </p>
+
+                      <p className="mt-2 text-sm text-gray-700">
+                        {place.description}
+                      </p>
+
+                      {selectedPlace?.name && (
+                        <a
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                            `${place.latitude},${place.longitude}`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-3 inline-block rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white"
+                        >
+                          Open in Google Maps ↗
+                        </a>
+                      )}
+
+                    </div>
+                  </Popup>
+                </Marker>
+              );
+            })}
+
+            {/* Selected API Marker */}
+            {selectedPlace &&
+              typeof selectedPlace.id === "string" &&
+              selectedPlace.id.startsWith("api-") && (
+                <Marker
+                  position={[
+                    selectedPlace.latitude,
+                    selectedPlace.longitude,
+                  ]}
+                  icon={createRedMarkerIcon()}
+                  zIndexOffset={2000}
+                >
+                  <Popup>
+                    <div>
+                      <h3 className="font-bold">
+                        {selectedPlace.name}
+                      </h3>
+
+                      <p className="mt-2 text-sm text-gray-600">
+                        {selectedPlace.description}
+                      </p>
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                          `${selectedPlace.latitude},${selectedPlace.longitude}`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-block rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white"
+                      >
+                        Open in Google Maps ↗
+                      </a>
+                    </div>
+                  </Popup>
+                </Marker>
+              )}
+
+            <ZoomControl position="bottomright" />
+            <ScaleControl position="bottomleft" />
+
+          </MapContainer>
+
+        </div>
 
       </div>
 
     </div>
-
-  </div>
-);
+  );
 }
