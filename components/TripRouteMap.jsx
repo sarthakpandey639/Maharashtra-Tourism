@@ -40,23 +40,7 @@ export default function TripRouteMap({ tripPlan, selectedMode }) {
 
     const outboundCoords = [startPoint];
 
-    tripPlan.legs.forEach((leg, idx) => {
-      leg.foodStops.forEach((stop) => {
-        const stopPt = [stop.lat, stop.lng];
-        if (selectedMode !== "airways") outboundCoords.push(stopPt);
-
-        L.marker(stopPt, { icon: createBadge("Food Stop", "#d97706", "#ffffff") })
-          .addTo(map)
-          .bindPopup(
-            `<div style="min-width:180px">
-              <strong>${stop.name}</strong><br/>
-              <span style="font-size:12px;color:#555">Leg ${leg.legNumber}: ${stop.legLabel}</span><br/>
-              <span style="font-size:12px"><strong>Try:</strong> ${stop.specialty}</span><br/>
-              <span style="font-size:12px"><strong>Avg:</strong> ₹${stop.avgCost}/person</span>
-            </div>`
-          );
-      });
-
+    (tripPlan.legs || []).forEach((leg, idx) => {
       const meta = getDestinationTripMeta(leg.toSlug);
       if (meta) {
         const destPt = [meta.lat, meta.lng];
