@@ -11,6 +11,12 @@ import {
   generateMultiDestinationTripPlan,
 } from "../../data/tripPlannerData";
 import BookingModal from "../../components/BookingModal";
+import {
+  cancelBookingById,
+  findConflictBookings,
+  getConflictMap,
+  getUserBookings,
+} from "../../utils/bookings";
 
 const TripRouteMap = dynamic(() => import("../../components/TripRouteMap"), {
   ssr: false,
@@ -41,6 +47,10 @@ function PlanMyTripContent() {
   const [days, setDays] = useState(2);
   const [roundTrip, setRoundTrip] = useState(true);
   const [autoOptimize, setAutoOptimize] = useState(true);
+  const [travelDate, setTravelDate] = useState(
+    new Date(Date.now() + 3 * 86400000).toISOString().split("T")[0],
+  );
+  const [travelTime, setTravelTime] = useState("07:00");
 
   // Generated plan & booking
   const [tripPlan, setTripPlan] = useState(null);
@@ -123,6 +133,7 @@ function PlanMyTripContent() {
     if (!searchParams.get("mode") && user.preferredTransport) {
       setActiveModeId(user?.preferredTransport || "roadways");
     }
+    setRecentBookings(getUserBookings(user.email));
   }, [user, searchParams]);
 
   const categories = useMemo(
@@ -148,7 +159,21 @@ function PlanMyTripContent() {
         .filter(Boolean),
     [selectedSlugs],
   );
+  const plannerConflicts = useMemo(
+    () => findConflictingBookings(recentBookings, { travelDate, travelTime }),
+    [recentBookings, travelDate, travelTime],
+  );
 
+  const conflictMap = useMemo(
+    () => getConflictMap(recentBookings),
+    [recentBookings],
+  );
+
+  const handleCancelRecentBooking = (bookingId) => {
+    if (!user?.email) return;
+    cancelBookingById(bookingId);
+    setRecentBookings(getUserBookings(user.email));
+  };
   const toggleDestination = (slug) => {
     setTripPlan(null);
     setSelectedSlugs((prev) => {
@@ -637,7 +662,47 @@ function PlanMyTripContent() {
                 </label>
               </div>
             </div>
+            {/* Departure Date & Time with Live Conflict Check */}
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-forest">
+                  Planned Departure Date
+                </label>
+                <input
+                  type="date"
+                  value={travelDate}
+                  onChange={(e) => setTravelDate(e.target.value)}
+                  className="w-full rounded-xl border border-forest/25 bg-cream px-3 py-2 text-sm text-forest"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-forest">
+                  Planned Departure Time
+                </label>
+                <input
+                  type="time"
+                  value={travelTime}
+                  onChange={(e) => setTravelTime(e.target.value)}
+                  className="w-full rounded-xl border border-forest/25 bg-cream px-3 py-2 text-sm text-forest"
+                />
+              </div>
+            </div>
 
+            {plannerConflicts.length > 0 && (
+              <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+                <p className="font-bold">
+                  ⚠️ Schedule Conflict: You already have a trip on {travelDate}{" "}
+                  at {travelTime}
+                </p>
+                <p className="mt-1 text-amber-900">
+                  Conflicts with:{" "}
+                  {plannerConflicts
+                    .map((c) => `${c.id} (${c.from} → ${c.to})`)
+                    .join(", ")}
+                  . Choose a different date or time to avoid overlap.
+                </p>
+              </div>
+            )}
             <button
               type="button"
               onClick={handleGenerateTrip}
@@ -903,28 +968,25 @@ function PlanMyTripContent() {
               Your Recent Vizitorz Transport Bookings
             </h3>
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {/* Saved Vizitorz Bookings */}
+        {user && recentBookings.length > 0 && (
+          <section className="rounded-2xl border border-forest/15 bg-white p-6 shadow-sm">
+            <h3 className="font-display text-xl font-bold text-forest">
+              Your Recent Vizitorz Transport Bookings
+            </h3>
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {/* 👇 REPLACE THIS ENTIRE {recentBookings.slice(0, 6).map(...)} BLOCK WITH THE NEW CODE */}
               {recentBookings.slice(0, 6).map((b) => (
                 <div
                   key={b.id}
                   className="rounded-xl border border-forest/15 bg-cream/60 p-4 text-xs"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-forest">{b.id}</span>
-                    <span className="rounded-full bg-leaf px-2 py-0.5 font-semibold text-forest">
-                      {b.mode}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 font-semibold text-forest">
-                    {b.from} → {b.to}
-                  </p>
-                  <p className="mt-1 text-forest/75">
-                    {b.travelDate} · {b.travelers} Traveler(s) · {b.tier}
-                  </p>
-                  <p className="mt-1 font-bold text-forest">
-                    ₹{b.amountPaid.toLocaleString("en-IN")}
-                  </p>
+                  ...
                 </div>
               ))}
+            </div>
+          </section>
+        )}
             </div>
           </section>
         )}
@@ -936,9 +998,9 @@ function PlanMyTripContent() {
         user={user}
         tripPlan={tripPlan}
         mode={bookingMode}
-        onBooked={(newBooking) =>
-          setRecentBookings((prev) => [newBooking, ...prev])
-        }
+        initialDate={travelDate}
+        initialTime={travelTime}
+        onBooked={() => setRecentBookings(getUserBookings(user.email))}
       />
     </main>
   );
