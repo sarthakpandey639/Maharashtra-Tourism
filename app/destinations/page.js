@@ -31,15 +31,15 @@ export default async function DestinationsPage({ searchParams }) {
   const matchingDestinations = destinations.filter((destination) => {
     const matchesCategory = selectedCategory
       ? destination.category?.toLowerCase() ===
-      selectedCategory.toLowerCase()
+        selectedCategory.toLowerCase()
       : true;
 
     const searchableText = `
-    ${destination.name}
-    ${destination.description}
-    ${destination.category}
-    ${destination.district || ""}
-  `.toLowerCase();
+      ${destination.name}
+      ${destination.description}
+      ${destination.category}
+      ${destination.district || ""}
+    `.toLowerCase();
 
     const matchesSearch = normalizedQuery
       ? searchableText.includes(normalizedQuery)
@@ -131,7 +131,7 @@ export default async function DestinationsPage({ searchParams }) {
             </p>
           </div>
 
-          {(query || selectedCategory) && (
+          {(query || selectedCategory || type) && (
             <Link
               href="/destinations"
               className="text-sm font-semibold text-forest underline decoration-leaf decoration-2 underline-offset-4 hover:text-forest/70"
