@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -5,7 +6,7 @@ import { useAuth } from "../context/AuthContext";
 
 const navigation = [
   { label: "Destinations", href: "/destinations" },
-  { label: "Experiences", href: "/#experiences" },
+  { label: "Experiences", href: "/experiences" },
   { label: "Our Story", href: "/#our-story" },
   { label: "Travel Notes", href: "/#travel-notes" },
 ];
@@ -125,3 +126,4 @@ export default function Navbar() {
     </header>
   );
 }
+

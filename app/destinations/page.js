@@ -1,6 +1,7 @@
+
 import Link from "next/link";
 import destinations from "../../data/destinations";
-import BookmarkButton from "../../components/BookmarkButton";
+import DestinationsGrid from "../../components/DestinationsGrid";
 
 export const metadata = {
   title: "Destinations",
@@ -142,46 +143,9 @@ export default async function DestinationsPage({ searchParams }) {
         </div>
 
         {matchingDestinations.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {matchingDestinations.map((destination) => (
-              <article
-                key={destination.slug}
-                className="group overflow-hidden rounded-2xl border border-forest/10 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
-              >
-                <div className="relative h-56 overflow-hidden">
-                  <Link href={`/destinations/${destination.slug}`}>
-                    <img
-                      src={`/images/${encodeURIComponent(destination.image)}`}
-                      alt={destination.name}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                      loading="lazy"
-                    />
-                  </Link>
-
-                  <span className="absolute left-4 top-4 rounded-full bg-forest/85 px-3 py-1 text-xs font-semibold tracking-wide text-white backdrop-blur">
-                    {destination.category}
-                  </span>
-
-                  <BookmarkButton
-                    slug={destination.slug}
-                    name={destination.name}
-                  />
-                </div>
-
-                <div className="p-5">
-                  <Link href={`/destinations/${destination.slug}`}>
-                    <h3 className="font-display text-2xl font-semibold text-forest hover:text-leaf">
-                      {destination.name}
-                    </h3>
-                  </Link>
-
-                  <p className="mt-2 text-sm leading-6 text-forest/70">
-                    {destination.description}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
+          <DestinationsGrid
+            destinations={matchingDestinations}
+          />
         ) : (
           <div className="rounded-2xl border border-forest/10 bg-white px-6 py-14 text-center">
             <h3 className="font-display text-2xl font-semibold text-forest">

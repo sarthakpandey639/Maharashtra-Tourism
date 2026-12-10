@@ -8,6 +8,7 @@ import PasswordInput from "../../components/PasswordInput";
 import { useAuth } from "../../context/AuthContext";
 import destinations from "../../data/destinations";
 import { ORIGIN_CITIES } from "../../data/tripPlannerData";
+import MyReviews from "../../components/MyReviews";
 
 const LANDMARK_BANNERS = [
   { id: "default", label: "Forest Classic", src: "" },
@@ -872,6 +873,10 @@ function ProfileContent() {
                     </div>
                   )}
                 </section>
+
+                {/* My Reviews */}
+                <MyReviews userEmail={user.email} />
+
               </div>
             )}
           </div>
