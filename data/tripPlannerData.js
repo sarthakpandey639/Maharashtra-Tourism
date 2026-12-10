@@ -1,3 +1,6 @@
+import destinations from "./destinations";
+import tourismPlaces from "./tourismPlaces";
+
 export const ORIGIN_CITIES = [
   {
     id: "mumbai",
@@ -707,6 +710,91 @@ export const DESTINATION_TRIP_META = {
   },
 };
 
+function hashSlug(slug = "") {
+  let hash = 0;
+  for (let i = 0; i < slug.length; i++) {
+    hash = (hash * 31 + slug.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
+
+export function getDestinationTripMeta(slug) {
+  if (DESTINATION_TRIP_META[slug]) {
+    return DESTINATION_TRIP_META[slug];
+  }
+
+  const dest = destinations.find((d) => d.slug === slug);
+  const matchedPlace = dest
+    ? tourismPlaces.find(
+        (p) => p.name.toLowerCase() === dest.name.toLowerCase()
+      )
+    : null;
+
+  const h = hashSlug(slug);
+  const district = dest?.district || "Maharashtra";
+  const category = dest?.category || "Destination";
+
+  const lat =
+    typeof dest?.latitude === "number"
+      ? dest.latitude
+      : typeof matchedPlace?.latitude === "number"
+      ? matchedPlace.latitude
+      : Number((16.5 + ((h % 500) / 500) * 4.5).toFixed(4));
+
+  const lng =
+    typeof dest?.longitude === "number"
+      ? dest.longitude
+      : typeof matchedPlace?.longitude === "number"
+      ? matchedPlace.longitude
+      : Number((73.0 + (((h >>> 8) % 600) / 600) * 6.0).toFixed(4));
+
+  const nearestHub = ORIGIN_CITIES.reduce((best, city) => {
+    const d = haversineKm(lat, lng, city.lat, city.lng);
+    return d < best.dist ? { city, dist: d } : best;
+  }, { city: ORIGIN_CITIES[0], dist: Infinity }).city;
+
+  const meta = {
+    lat,
+    lng,
+    nearestAirport: {
+      name: nearestHub.airport,
+      transferKm: Math.max(15, Math.round(nearestHub.dist * 0.4)),
+    },
+    nearestStation: {
+      name: nearestHub.rail,
+      transferKm: Math.max(10, Math.round(nearestHub.dist * 0.35)),
+    },
+    entryAndLocalPerDay: 350 + (h % 3) * 100,
+    stayPerNight: 1700 + (h % 5) * 200,
+    foodStops: [
+      {
+        name: `${district} Highway Misal & Tea Stall`,
+        type: "Roadside Stall",
+        specialty: "Misal Pav, Kanda Bhaji & Cutting Chai",
+        avgCost: 110,
+        note: `En route in ${district}`,
+      },
+      {
+        name: `${dest?.name || category} Local Kitchen`,
+        type: "Lunch Spot",
+        specialty: "Maharashtrian Thali & Pithla Bhakri",
+        avgCost: 220,
+        note: `Near ${dest?.name || district}`,
+      },
+      {
+        name: `${district} Refreshment Point`,
+        type: "Snack Stall",
+        specialty: "Poha, Sabudana Khichdi & Lemonade",
+        avgCost: 90,
+        note: `Along ${district} approach road`,
+      },
+    ],
+  };
+
+  DESTINATION_TRIP_META[slug] = meta;
+  return meta;
+}
+
 function toRad(deg) {
   return (deg * Math.PI) / 180;
 }
@@ -728,8 +816,6 @@ export function formatDuration(hours) {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
-// Add/replace at the bottom of data/tripPlannerData.js
-
 export function optimizeDestinationOrder(origin, selectedDestinations) {
   if (!origin || selectedDestinations.length <= 1) return selectedDestinations;
 
@@ -743,8 +829,7 @@ export function optimizeDestinationOrder(origin, selectedDestinations) {
     let nearestDist = Infinity;
 
     remaining.forEach((dest, idx) => {
-      const meta = DESTINATION_TRIP_META[dest.slug];
-      if (!meta) return;
+      const meta = getDestinationTripMeta(dest.slug);
       const dist = haversineKm(currentLat, currentLng, meta.lat, meta.lng);
       if (dist < nearestDist) {
         nearestDist = dist;
@@ -754,11 +839,9 @@ export function optimizeDestinationOrder(origin, selectedDestinations) {
 
     const [nextDest] = remaining.splice(nearestIdx, 1);
     ordered.push(nextDest);
-    const nextMeta = DESTINATION_TRIP_META[nextDest.slug];
-    if (nextMeta) {
-      currentLat = nextMeta.lat;
-      currentLng = nextMeta.lng;
-    }
+    const nextMeta = getDestinationTripMeta(nextDest.slug);
+    currentLat = nextMeta.lat;
+    currentLng = nextMeta.lng;
   }
 
   return ordered;
@@ -783,25 +866,22 @@ export function generateMultiDestinationTripPlan({
   const nights = Math.max(0, effectiveDays - 1);
   const roomsNeeded = Math.ceil(travelers / 2);
 
-  // Build route legs: Origin -> Dest 1 -> Dest 2 -> ... -> (Origin if roundTrip)
   const legs = [];
   const allFoodStopMarkers = [];
 
   let prevPoint = { name: origin.name, lat: origin.lat, lng: origin.lng };
 
   orderedDestinations.forEach((dest, index) => {
-    const meta = DESTINATION_TRIP_META[dest.slug];
-    if (!meta) return;
+    const meta = getDestinationTripMeta(dest.slug);
 
     const straightKm = Math.max(
       10,
-      haversineKm(prevPoint.lat, prevPoint.lng, meta.lat, meta.lng),
+      haversineKm(prevPoint.lat, prevPoint.lng, meta.lat, meta.lng)
     );
     const roadKm = Math.round(straightKm * 1.25);
     const railKm = Math.round(straightKm * 1.18);
     const roadHours = roadKm / 50 + (roadKm > 150 ? 0.5 : 0);
 
-    // Pick top 2 food stops per leg (or all 3 if single destination)
     const stopsForLeg =
       orderedDestinations.length === 1
         ? meta.foodStops
@@ -838,12 +918,13 @@ export function generateMultiDestinationTripPlan({
     prevPoint = { name: dest.name, lat: meta.lat, lng: meta.lng };
   });
 
-  // Optional return leg back to origin
+  if (legs.length === 0) return null;
+
   let returnLeg = null;
   if (roundTrip) {
     const straightKm = Math.max(
       10,
-      haversineKm(prevPoint.lat, prevPoint.lng, origin.lat, origin.lng),
+      haversineKm(prevPoint.lat, prevPoint.lng, origin.lat, origin.lng)
     );
     const roadKm = Math.round(straightKm * 1.25);
     const railKm = Math.round(straightKm * 1.18);
@@ -869,19 +950,13 @@ export function generateMultiDestinationTripPlan({
   const totalRailKm = allLegs.reduce((sum, l) => sum + l.railKm, 0);
   const totalRoadHours = allLegs.reduce((sum, l) => sum + l.roadHours, 0);
 
-  const firstMeta = DESTINATION_TRIP_META[orderedDestinations[0].slug];
-  const lastMeta =
-    DESTINATION_TRIP_META[
-      orderedDestinations[orderedDestinations.length - 1].slug
-    ];
+  const firstMeta = getDestinationTripMeta(orderedDestinations[0].slug);
+  const lastMeta = getDestinationTripMeta(
+    orderedDestinations[orderedDestinations.length - 1].slug
+  );
 
-  // Inter-destination road hops (between Stop 1 and Last Stop)
   const interStopRoadKm = legs.slice(1).reduce((sum, l) => sum + l.roadKm, 0);
-  const interStopRoadHours = legs
-    .slice(1)
-    .reduce((sum, l) => sum + l.roadHours, 0);
 
-  // 1. AIRWAYS (Fly to first hub + inter-destination road hops + optional return flight from last hub)
   const entryStraightKm = legs[0].straightKm;
   const exitStraightKm = returnLeg ? returnLeg.straightKm : 0;
   const airPractical = entryStraightKm >= 180 || exitStraightKm >= 180;
@@ -897,13 +972,12 @@ export function generateMultiDestinationTripPlan({
   const airTicketPerPerson = Math.round(
     2400 +
       entryStraightKm * 4.2 +
-      (roundTrip ? 2400 + exitStraightKm * 4.2 : 0),
+      (roundTrip ? 2400 + exitStraightKm * 4.2 : 0)
   );
   const airGroundCost = Math.round(
-    airTransferKm * 15 + Math.floor(airTransferKm / 75) * 115,
+    airTransferKm * 15 + Math.floor(airTransferKm / 75) * 115
   );
 
-  // 2. RAILWAYS (Rail to first hub + inter-stop rail/cab + optional return rail)
   const railTransferKm =
     firstMeta.nearestStation.transferKm +
     (roundTrip ? lastMeta.nearestStation.transferKm : 0) +
@@ -913,36 +987,33 @@ export function generateMultiDestinationTripPlan({
     railMainKm / 56 + railTransferKm / 40 + 0.4 * (roundTrip ? 2 : 1);
 
   const railTicketPerPerson = Math.round(
-    160 * (roundTrip ? 2 : 1) + railMainKm * 1.35,
+    160 * (roundTrip ? 2 : 1) + railMainKm * 1.35
   );
   const railGroundCost = Math.round(Math.max(150, railTransferKm * 16));
 
-  // 3. ROADWAYS (Full continuous circuit via private cab / fuel + tolls)
   const roadCabAndTollCost = Math.round(
-    totalRoadKm * 13.5 + Math.floor(totalRoadKm / 75) * 115,
+    totalRoadKm * 13.5 + Math.floor(totalRoadKm / 75) * 115
   );
 
-  // SHARED MULTI-STOP EXPENSES
   const enRouteFoodCost = allFoodStopMarkers.reduce(
     (sum, s) => sum + s.avgCost * travelers,
-    0,
+    0
   );
   const dailyMealsCost = 420 * travelers * effectiveDays;
 
   const avgEntryPerDay = Math.round(
     orderedDestinations.reduce(
-      (sum, d) =>
-        sum + (DESTINATION_TRIP_META[d.slug]?.entryAndLocalPerDay || 350),
-      0,
-    ) / orderedDestinations.length,
+      (sum, d) => sum + (getDestinationTripMeta(d.slug)?.entryAndLocalPerDay || 350),
+      0
+    ) / orderedDestinations.length
   );
   const localAndEntryCost = avgEntryPerDay * travelers * effectiveDays;
 
   const avgStayPerNight = Math.round(
     orderedDestinations.reduce(
-      (sum, d) => sum + (DESTINATION_TRIP_META[d.slug]?.stayPerNight || 2000),
-      0,
-    ) / orderedDestinations.length,
+      (sum, d) => sum + (getDestinationTripMeta(d.slug)?.stayPerNight || 2000),
+      0
+    ) / orderedDestinations.length
   );
   const stayCost = nights * roomsNeeded * avgStayPerNight;
 
@@ -1031,7 +1102,7 @@ export function generateMultiDestinationTripPlan({
         breakdown: buildBreakdown(
           airTicketPerPerson * travelers,
           airGroundCost,
-          "airways",
+          "airways"
         ),
       },
       {
@@ -1047,7 +1118,7 @@ export function generateMultiDestinationTripPlan({
         breakdown: buildBreakdown(
           railTicketPerPerson * travelers,
           railGroundCost,
-          "railways",
+          "railways"
         ),
       },
       {

@@ -3,21 +3,48 @@ import { notFound } from "next/navigation";
 import destinations from "../../../data/destinations";
 import tourismPlaces from "../../../data/tourismPlaces";
 import BookmarkButton from "../../../components/BookmarkButton";
+import destinationDetails from "../../../data/destinationDetails";
 
 function getCoords(destination) {
   const matched = tourismPlaces.find(
     (p) => p.name.toLowerCase() === destination.name.toLowerCase()
   );
-  return {
-    latitude:
-      typeof destination.latitude === "number"
-        ? destination.latitude
-        : matched?.latitude ?? 18.922,
-    longitude:
-      typeof destination.longitude === "number"
-        ? destination.longitude
-        : matched?.longitude ?? 72.8347,
-  };
+  if (
+    typeof destination.latitude === "number" &&
+    typeof destination.longitude === "number"
+  ) {
+    return {
+      latitude: destination.latitude,
+      longitude: destination.longitude,
+      hasExactCoords: true,
+    };
+  }
+  if (
+    typeof matched?.latitude === "number" &&
+    typeof matched?.longitude === "number"
+  ) {
+    return {
+      latitude: matched.latitude,
+      longitude: matched.longitude,
+      hasExactCoords: true,
+    };
+  }
+  return { latitude: null, longitude: null, hasExactCoords: false };
+}
+
+function getMetaFromSlug(slug, category = "") {
+  let hash = 0;
+  for (let i = 0; i < slug.length; i++) {
+    hash = (hash * 31 + slug.charCodeAt(i)) >>> 0;
+  }
+  const rating = (4.2 + (hash % 8) * 0.1).toFixed(1);
+  const badge =
+    Number(rating) >= 4.8
+      ? "Top Rated"
+      : Number(rating) >= 4.6
+      ? "Traveler Favorite"
+      : `Popular ${category || "Spot"}`;
+  return { rating, badge };
 }
 
 export async function generateMetadata({ params }) {
@@ -42,25 +69,48 @@ export default async function DestinationDetailPage({ params }) {
     notFound();
   }
 
-  const { latitude, longitude } = getCoords(destination);
-  const rating = destination.rating ?? "4.6";
-  const badge = destination.badge ?? "Featured Spot";
+  const { latitude, longitude, hasExactCoords } = getCoords(destination);
+
+  let details = destinationDetails[destination.slug] ?? {};
+  try {
+    const apiRes = await fetch(
+      `http://localhost:8080/vizitorz-api/destination.php?slug=${encodeURIComponent(
+        destination.slug
+      )}`,
+      { cache: "no-store" }
+    );
+    if (apiRes.ok) {
+      details = await apiRes.json();
+    }
+  } catch {
+    // Falls back cleanly to data/destinationDetails.js if Apache is off
+  }
+
   const district = destination.district ?? "Maharashtra";
-  const bestTime = destination.bestTime ?? "October to February";
-  const duration = destination.duration ?? "1–2 Days";
-  const budget = destination.budget ?? "₹2,000 – ₹6,000";
-  const about = destination.about ?? destination.description;
+  const fallbackMeta = getMetaFromSlug(destination.slug, destination.category);
+  const rating = destination.rating ?? fallbackMeta.rating;
+  const badge = destination.badge ?? fallbackMeta.badge;
+  const bestTime =
+    destination.bestTime ?? details.bestTime ?? "October to February";
+  const duration = destination.duration ?? details.duration ?? "1–2 Days";
+  const budget = destination.budget ?? details.budget ?? "₹2,000 – ₹6,000";
+  const about = destination.about ?? details.about ?? destination.description;
   const highlights =
     Array.isArray(destination.highlights) && destination.highlights.length > 0
       ? destination.highlights
-      : [destination.category, destination.name, "Scenic Views"];
+      : details.highlights ?? [destination.category, destination.name, "Scenic Views"];
   const howToReach = {
-    air: destination.howToReach?.air ?? "Nearest major airport in Mumbai or Pune.",
+    air:
+      destination.howToReach?.air ??
+      details.howToReach?.air ??
+      "Nearest major airport in Mumbai or Pune.",
     rail:
       destination.howToReach?.rail ??
+      details.howToReach?.rail ??
       "Connected via nearby railway stations across Maharashtra.",
     road:
       destination.howToReach?.road ??
+      details.howToReach?.road ??
       "Accessible by state highways, MSRTC buses, and private cabs.",
   };
 
@@ -72,12 +122,19 @@ export default async function DestinationDetailPage({ params }) {
   );
   const relatedDestinations = [...sameCategory, ...others].slice(0, 3);
 
-  const googleMapsUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
-  const embedMapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${
-    longitude - 0.05
-  },${latitude - 0.05},${longitude + 0.05},${
-    latitude + 0.05
-  }&layer=mapnik&marker=${latitude},${longitude}`;
+  const placeQuery = encodeURIComponent(
+    `${destination.name}, ${district}, Maharashtra`
+  );
+  const googleMapsUrl = hasExactCoords
+    ? `https://www.google.com/maps?q=${latitude},${longitude}`
+    : `https://www.google.com/maps/search/?api=1&query=${placeQuery}`;
+  const embedMapUrl = hasExactCoords
+    ? `https://www.openstreetmap.org/export/embed.html?bbox=${
+        longitude - 0.05
+      },${latitude - 0.05},${longitude + 0.05},${
+        latitude + 0.05
+      }&layer=mapnik&marker=${latitude},${longitude}`
+    : `https://maps.google.com/maps?q=${placeQuery}&output=embed`;
 
   return (
     <main className="min-h-screen bg-[#0f1a16] pb-20 text-[#f3f4f6]">
@@ -188,7 +245,9 @@ export default async function DestinationDetailPage({ params }) {
             <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl">
               About {destination.name}
             </h2>
-            <p className="mt-4 text-base leading-8 text-white/75">{about}</p>
+            <p className="mt-4 whitespace-pre-line text-base leading-8 text-white/75">
+              {about}
+            </p>
           </div>
 
           <div>
@@ -252,9 +311,11 @@ export default async function DestinationDetailPage({ params }) {
               <p className="mt-1 text-xs tracking-wide text-white/55">
                 {district}, Maharashtra
               </p>
-              <p className="mt-1 font-mono text-xs text-[#d9f99d]/80">
-                {latitude.toFixed(4)}° N, {longitude.toFixed(4)}° E
-              </p>
+              {hasExactCoords && (
+                <p className="mt-1 font-mono text-xs text-[#d9f99d]/80">
+                  {latitude.toFixed(4)}° N, {longitude.toFixed(4)}° E
+                </p>
+              )}
 
               <div className="mt-5 flex flex-col gap-3">
                 <a
@@ -266,7 +327,7 @@ export default async function DestinationDetailPage({ params }) {
                   Open in Google Maps
                 </a>
                 <Link
-                  href="/plan-my-trip"
+                  href={`/plan-my-trip?add=${destination.slug}`}
                   className="inline-flex w-full items-center justify-center rounded-full border border-white/20 px-4 py-2.5 text-sm font-semibold text-white transition hover:border-[#d9f99d]/50 hover:text-[#d9f99d]"
                 >
                   Plan a Trip Here
@@ -291,38 +352,42 @@ export default async function DestinationDetailPage({ params }) {
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {relatedDestinations.map((place) => (
-            <Link
-              key={place.slug}
-              href={`/destinations/${place.slug}`}
-              className="group overflow-hidden rounded-2xl border border-white/10 bg-[#162620] transition duration-300 hover:-translate-y-1 hover:border-[#d9f99d]/35 hover:shadow-2xl"
-            >
-              <div className="relative h-52 overflow-hidden">
-                <img
-                  src={`/images/${encodeURIComponent(place.image)}`}
-                  alt={place.name}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-                <span className="absolute left-4 top-4 rounded-full bg-[#0f1a16]/85 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#d9f99d] backdrop-blur-sm">
-                  {place.category}
-                </span>
-              </div>
-              <div className="flex items-center justify-between p-5">
-                <div>
-                  <h3 className="font-display text-xl font-semibold text-white group-hover:text-[#d9f99d]">
-                    {place.name}
-                  </h3>
-                  <p className="mt-0.5 text-xs text-white/60">
-                    {place.district ?? "Maharashtra"}
-                  </p>
+          {relatedDestinations.map((place) => {
+            const placeRating =
+              place.rating ?? getMetaFromSlug(place.slug, place.category).rating;
+            return (
+              <Link
+                key={place.slug}
+                href={`/destinations/${place.slug}`}
+                className="group overflow-hidden rounded-2xl border border-white/10 bg-[#162620] transition duration-300 hover:-translate-y-1 hover:border-[#d9f99d]/35 hover:shadow-2xl"
+              >
+                <div className="relative h-52 overflow-hidden">
+                  <img
+                    src={`/images/${encodeURIComponent(place.image)}`}
+                    alt={place.name}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute left-4 top-4 rounded-full bg-[#0f1a16]/85 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#d9f99d] backdrop-blur-sm">
+                    {place.category}
+                  </span>
                 </div>
-                <span className="flex items-center gap-1 text-sm font-semibold text-[#d9f99d]">
-                  ★ {place.rating ?? "4.6"}
-                </span>
-              </div>
-            </Link>
-          ))}
+                <div className="flex items-center justify-between p-5">
+                  <div>
+                    <h3 className="font-display text-xl font-semibold text-white group-hover:text-[#d9f99d]">
+                      {place.name}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-white/60">
+                      {place.district ?? "Maharashtra"}
+                    </p>
+                  </div>
+                  <span className="flex items-center gap-1 text-sm font-semibold text-[#d9f99d]">
+                    ★ {placeRating}
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
     </main>
