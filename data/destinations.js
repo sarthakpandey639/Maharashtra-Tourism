@@ -8,6 +8,7 @@ const additionalDestinations = [
     description:
       "A famous Mumbai landmark, known for its history and beautiful architecture.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -18,6 +19,7 @@ const additionalDestinations = [
     description:
     "Ancient caves famous for their beautiful paintings and Buddhist artwork.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 484062,
     unesco: true,
   },
@@ -29,6 +31,7 @@ const additionalDestinations = [
     description:
       "A UNESCO World Heritage Site featuring amazing rock-cut temples and sculptures.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1867736,
     unesco: true,
   },
@@ -40,6 +43,7 @@ const additionalDestinations = [
     description:
     "A beautiful hill station known for green valleys, waterfalls, and scenic views.",
     category: "Hill station",
+    bestSeason: ["Monsoon"],
     visits: null,
   },
   {
@@ -50,6 +54,7 @@ const additionalDestinations = [
     description:
     "A peaceful hill station famous for strawberry farms and breathtaking views.",
     category: "Hill station",
+    bestSeason: ["Winter", "Monsoon"],
     visits: null,
   },
   {
@@ -60,6 +65,7 @@ const additionalDestinations = [
     description:
     "A famous spiritual destination known for the sacred Sai Baba Temple.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: null,
   },
   {
@@ -70,6 +76,7 @@ const additionalDestinations = [
     description:
     "A historic hill fort connected to the legacy of Chhatrapati Shivaji Maharaj.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 339927,
   },
   {
@@ -80,6 +87,7 @@ const additionalDestinations = [
     description:
     "A beautiful coastal destination known for sandy beaches and sea views.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -90,6 +98,7 @@ const additionalDestinations = [
     description:
     "A stunning beach famous for clear waters and peaceful surroundings.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -100,6 +109,7 @@ const additionalDestinations = [
     description:
     "A charming hill station surrounded by green hills and scenic landscapes.",
     category: "Hill station",
+    bestSeason: ["Winter", "Monsoon"],
     visits: null,
   },
   {
@@ -110,6 +120,7 @@ const additionalDestinations = [
     description:
     "A pollution-free hill station known for beautiful viewpoints and greenery.",
     category: "Hill station",
+    bestSeason: ["Winter", "Monsoon"],
     visits: null,
   },
   {
@@ -120,6 +131,7 @@ const additionalDestinations = [
     description:
     "A historic fort near Pune, famous for its mountain views and brave history.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -130,6 +142,7 @@ const additionalDestinations = [
     description:
     "A unique lake formed by a meteorite impact, surrounded by natural beauty.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: null,
   },
   {
@@ -140,6 +153,7 @@ const additionalDestinations = [
     description:
     "A peaceful hill destination famous for beautiful lakes, lush green mountains, and scenic waterfalls.",
     category: "Nature",
+    bestSeason: ["Monsoon"],
     visits: null,
   },
   {
@@ -150,6 +164,7 @@ const additionalDestinations = [
     description:
     "A spectacular waterfall surrounded by dense forests and beautiful natural landscapes.",
     category: "Waterfall",
+    bestSeason: ["Monsoon"],
     visits: null,
   },
   {
@@ -160,6 +175,7 @@ const additionalDestinations = [
     description:
     "A stunning beach known for its golden sand, blue sea, and peaceful coastal atmosphere.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -170,6 +186,7 @@ const additionalDestinations = [
     description:
     "A beautiful coastal town featuring scenic beaches, green hills, and a peaceful atmosphere.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -180,6 +197,7 @@ const additionalDestinations = [
     description:
     "A charming hill station famous for misty mountains, dense forests, and magnificent monsoon waterfalls.",
     category: "Hill station",
+    bestSeason: ["Monsoon"],
     visits: null,
   },
   {
@@ -190,6 +208,7 @@ const additionalDestinations = [
     description:
     "A breathtaking waterfall surrounded by green valleys and beautiful mountain scenery.",
     category: "Waterfall",
+    bestSeason: ["Monsoon"],
     visits: null,
   },
   {
@@ -200,6 +219,7 @@ const additionalDestinations = [
     description:
       "A magnificent historic fort surrounded by Sahyadri mountains and beautiful natural views.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -209,6 +229,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A historic Peshwa-era fortification and an important landmark of Maratha history.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 71731,
   },
   {
@@ -218,6 +239,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A historic palace associated with the Indian freedom movement and Mahatma Gandhi.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 79650,
   },
   {
@@ -227,6 +249,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A historic site associated with the early life of Chhatrapati Shivaji Maharaj.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 87569,
   },
   {
@@ -236,6 +259,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A hill fort near Junnar traditionally recognised as the birthplace of Chhatrapati Shivaji Maharaj.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 95488,
   },
   {
@@ -245,6 +269,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A major Maratha hill fort that served as an important capital of Shivaji Maharaj.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 103407,
   },
   {
@@ -254,6 +279,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A historically significant Sahyadri fort associated with the early Maratha kingdom.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 111326,
   },
   {
@@ -263,6 +289,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A historic hill fort known for its strategic role in Deccan and Maratha history.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 119245,
   },
   {
@@ -272,15 +299,17 @@ const additionalDestinations = [
     district: "Pune",
     description: "A hill fort near Lonavala known for its historic fortifications and scenic surroundings.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 127164,
   },
   {
     slug: "visapur-fort",
     name: "Visapur Fort",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Visapur Fort.png",
     district: "Pune",
     description: "A hilltop fort near Lohagad with extensive fortification remains.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 135083,
   },
   {
@@ -290,87 +319,97 @@ const additionalDestinations = [
     district: "Pune",
     description: "A historic hill fort associated with the Battle of Sinhagad and Maratha history.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 143002,
   },
   {
     slug: "karla-caves",
     name: "Karla Caves",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "karla cave.png",
     district: "Pune",
     description: "Ancient Buddhist rock-cut caves noted for their large chaitya hall.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 150921,
   },
   {
     slug: "bhaja-caves",
     name: "Bhaja Caves",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Bhaja Caves.png",
     district: "Pune",
     description: "An ancient Buddhist cave complex featuring stupas and rock-cut architecture.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 158840,
   },
   {
     slug: "bedse-caves",
     name: "Bedse Caves",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Bedse Caves.png",
     district: "Pune",
     description: "Ancient Buddhist caves known for their chaitya and sculpted pillars.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 166759,
   },
   {
     slug: "lenyadri-caves",
     name: "Lenyadri Caves",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Lenyadri Caves.png",
     district: "Pune",
     description: "A group of Buddhist rock-cut caves that also houses the Girijatmaj Ashtavinayak shrine.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 174678,
   },
   {
     slug: "dagdusheth-ganpati",
     name: "Dagdusheth Halwai Ganapati Temple",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Dagdusheth Halwai Ganapati Temple.png",
     district: "Pune",
     description: "A prominent Pune temple dedicated to Lord Ganesha.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 182597,
   },
   {
     slug: "theur-chintamani",
     name: "Chintamani Temple, Theur",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Chintamani Temple, Theur.png",
     district: "Pune",
     description: "One of the Ashtavinayak temples dedicated to Lord Ganesha.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 190516,
   },
   {
     slug: "morgaon-mayureshwar",
     name: "Mayureshwar Temple, Morgaon",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Mayureshwar Temple, Morgaon.png",
     district: "Pune",
     description: "The traditional starting and ending point of the Ashtavinayak pilgrimage.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 198435,
   },
   {
     slug: "ranjangaon-mahaganapati",
     name: "Mahaganapati Temple, Ranjangaon",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Mahaganapati Temple, Ranjangaon.png",
     district: "Pune",
     description: "One of the eight revered Ashtavinayak Ganesha temples.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 206354,
   },
   {
     slug: "ozar-vighneshwar",
     name: "Vighneshwar Temple, Ozar",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Vighneshwar Temple, Ozar.png",
     district: "Pune",
     description: "An Ashtavinayak temple dedicated to Lord Vighneshwar.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 214273,
   },
   {
@@ -380,6 +419,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A reservoir and scenic area in the Sahyadri hills near Pune.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 222192,
   },
   {
@@ -389,6 +429,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A reservoir near Lonavala surrounded by hills and open landscapes.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 230111,
   },
   {
@@ -398,6 +439,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A wetland area on Ujani backwaters known for migratory birds, including flamingos.",
     category: "Nature",
+    bestSeason: ["Winter"],
     visits: 238030,
   },
   {
@@ -407,6 +449,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A rural eco-tourism destination known for peacocks and traditional village surroundings.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 245949,
   },
   {
@@ -416,6 +459,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "An ancient mountain pass with historic inscriptions and trade-route significance.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 253868,
   },
   {
@@ -425,6 +469,7 @@ const additionalDestinations = [
     district: "Mumbai City",
     description: "A UNESCO World Heritage railway terminus celebrated for Victorian Gothic architecture.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 261787,
     unesco: true,
 
@@ -436,6 +481,7 @@ const additionalDestinations = [
     district: "Mumbai City",
     description: "A UNESCO World Heritage Site featuring rock-cut cave temples on Elephanta Island.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 269706,
     unesco: true,
   },
@@ -446,6 +492,7 @@ const additionalDestinations = [
     district: "Mumbai City",
     description: "A well-known mosque and dargah located on an islet off the Mumbai coast.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 277625,
   },
   {
@@ -455,6 +502,7 @@ const additionalDestinations = [
     district: "Mumbai City",
     description: "A prominent Mumbai temple dedicated to Lord Ganesha.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 285544,
   },
   {
@@ -464,6 +512,7 @@ const additionalDestinations = [
     district: "Mumbai City",
     description: "A famous seaside boulevard overlooking the Arabian Sea.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: 293463,
   },
   {
@@ -473,6 +522,7 @@ const additionalDestinations = [
     district: "Mumbai City",
     description: "A popular urban beach along Mumbai's Back Bay.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: 301382,
   },
   {
@@ -482,6 +532,7 @@ const additionalDestinations = [
     district: "Mumbai City",
     description: "A historic institution housed in the Town Hall, known for its library and architecture.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 309301,
   },
   {
@@ -491,6 +542,7 @@ const additionalDestinations = [
     district: "Mumbai City",
     description: "A museum and memorial associated with Mahatma Gandhi's work in Mumbai.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 317220,
   },
   {
@@ -500,6 +552,7 @@ const additionalDestinations = [
     district: "Mumbai Suburban",
     description: "A large meditation monument and Vipassana centre near Gorai.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 325139,
   },
   {
@@ -509,6 +562,7 @@ const additionalDestinations = [
     district: "Mumbai Suburban",
     description: "A well-known Mumbai beach popular for its broad shoreline and seaside atmosphere.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: 333058,
   },
   {
@@ -518,6 +572,7 @@ const additionalDestinations = [
     district: "Mumbai Suburban",
     description: "An extensive Buddhist cave complex within Sanjay Gandhi National Park.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 340977,
   },
   {
@@ -527,6 +582,7 @@ const additionalDestinations = [
     district: "Mumbai Suburban",
     description: "A large protected green space in Mumbai with forests, lakes and wildlife.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 348896,
   },
   {
@@ -536,6 +592,7 @@ const additionalDestinations = [
     district: "Palghar",
     description: "A coastal fort complex containing Portuguese-era ruins and historic churches.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 356815,
   },
   {
@@ -545,6 +602,7 @@ const additionalDestinations = [
     district: "Palghar",
     description: "A historic island fort located off the Arnala coast.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 364734,
   },
   {
@@ -554,6 +612,7 @@ const additionalDestinations = [
     district: "Palghar",
     description: "A long sandy beach on the Palghar coast.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: 372653,
   },
   {
@@ -563,6 +622,7 @@ const additionalDestinations = [
     district: "Palghar",
     description: "A quiet coastal destination known for its beach and chikoo orchards.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: 380572,
   },
   {
@@ -572,6 +632,7 @@ const additionalDestinations = [
     district: "Palghar",
     description: "A coastal stretch known for its shoreline and nearby chikoo-growing region.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: 388491,
   },
   {
@@ -581,6 +642,7 @@ const additionalDestinations = [
     district: "Palghar",
     description: "A former royal residence associated with the princely state of Jawhar.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 396410,
   },
   {
@@ -590,6 +652,7 @@ const additionalDestinations = [
     district: "Palghar",
     description: "A notable waterfall near Jawhar in the Sahyadri region.",
     category: "Waterfall",
+    bestSeason: ["Monsoon"],
     visits: 404329,
   },
   {
@@ -599,6 +662,7 @@ const additionalDestinations = [
     district: "Thane",
     description: "A forested hill area on the edge of Thane, known for green surroundings.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 412248,
   },
   {
@@ -608,6 +672,7 @@ const additionalDestinations = [
     district: "Thane",
     description: "A popular lake and recreation area in Thane.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 420167,
   },
   {
@@ -617,6 +682,7 @@ const additionalDestinations = [
     district: "Thane",
     description: "A protected forest landscape around the Tansa reservoir.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 428086,
   },
   {
@@ -626,6 +692,7 @@ const additionalDestinations = [
     district: "Satara",
     description: "An ancient Shiva temple in the hill station of Mahabaleshwar.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 436005,
   },
   {
@@ -635,6 +702,7 @@ const additionalDestinations = [
     district: "Satara",
     description: "A UNESCO-listed plateau known for seasonal wildflowers and biodiversity.",
     category: "Nature",
+    bestSeason: ["Monsoon"],
     visits: 443924,
     unesco: true,
   },
@@ -645,6 +713,7 @@ const additionalDestinations = [
     district: "Satara",
     description: "A hilltop fort and memorial associated with Samarth Ramdas.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 451843,
   },
   {
@@ -654,6 +723,7 @@ const additionalDestinations = [
     district: "Satara",
     description: "A hill fort overlooking Satara city.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 459762,
   },
   {
@@ -663,6 +733,7 @@ const additionalDestinations = [
     district: "Satara",
     description: "A forest-surrounded fort in the Koyna region.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 467681,
   },
   {
@@ -672,6 +743,7 @@ const additionalDestinations = [
     district: "Satara",
     description: "A major dam and reservoir set amid the Western Ghats.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 475600,
   },
   {
@@ -681,6 +753,7 @@ const additionalDestinations = [
     district: "Sangli",
     description: "A protected forest landscape forming part of the Sahyadri tiger reserve region.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 483519,
   },
   {
@@ -690,6 +763,7 @@ const additionalDestinations = [
     district: "Sangli",
     description: "A protected area known for dry deciduous forest and wildlife.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 491438,
   },
   {
@@ -699,6 +773,7 @@ const additionalDestinations = [
     district: "Sangli",
     description: "A pilgrimage site on the Krishna River associated with Lord Dattatreya.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 499357,
   },
   {
@@ -708,6 +783,7 @@ const additionalDestinations = [
     district: "Kolhapur",
     description: "A large historic fort associated with Maratha history.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 507276,
   },
   {
@@ -717,6 +793,7 @@ const additionalDestinations = [
     district: "Kolhapur",
     description: "A hilltop temple complex dedicated to Jyotiba near Kolhapur.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 515195,
   },
   {
@@ -726,6 +803,7 @@ const additionalDestinations = [
     district: "Kolhapur",
     description: "A royal palace housing a museum of the Kolhapur royal family.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 523114,
   },
   {
@@ -735,6 +813,7 @@ const additionalDestinations = [
     district: "Kolhapur",
     description: "A historic lake and popular public attraction in Kolhapur.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 531033,
   },
   {
@@ -744,6 +823,7 @@ const additionalDestinations = [
     district: "Kolhapur",
     description: "A forest reserve in the Western Ghats known for gaur and rich biodiversity.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 538952,
   },
   {
@@ -753,6 +833,7 @@ const additionalDestinations = [
     district: "Kolhapur",
     description: "A forest and wildlife destination known for Indian bison.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 546871,
   },
   {
@@ -762,6 +843,7 @@ const additionalDestinations = [
     district: "Raigad",
     description: "A renowned island sea fort off the Murud coast.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 554790,
   },
   {
@@ -771,6 +853,7 @@ const additionalDestinations = [
     district: "Raigad",
     description: "A historic sea fort near Alibaug associated with Maratha naval history.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 562709,
   },
   {
@@ -780,6 +863,7 @@ const additionalDestinations = [
     district: "Raigad",
     description: "A forest sanctuary known for birdlife and the nearby Karnala Fort.",
     category: "Nature",
+    bestSeason: ["Winter"],
     visits: 570628,
   },
   {
@@ -789,6 +873,7 @@ const additionalDestinations = [
     district: "Raigad",
     description: "A popular sandy beach on the Konkan coast.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: 578547,
   },
   {
@@ -798,6 +883,7 @@ const additionalDestinations = [
     district: "Raigad",
     description: "A coastal destination known for its sandy shoreline and village setting.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: 586466,
   },
   {
@@ -807,6 +893,7 @@ const additionalDestinations = [
     district: "Raigad",
     description: "A coastal temple dedicated to Lord Shiva, near the Harihareshwar beach.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 594385,
   },
   {
@@ -816,6 +903,7 @@ const additionalDestinations = [
     district: "Raigad",
     description: "One of the Ashtavinayak temples dedicated to Lord Ganesha.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 602304,
   },
   {
@@ -825,6 +913,7 @@ const additionalDestinations = [
     district: "Raigad",
     description: "A white marble temple complex near the coastal town of Revdanda.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 610223,
   },
   {
@@ -834,6 +923,7 @@ const additionalDestinations = [
     district: "Ratnagiri",
     description: "A coastal fort overlooking the Arabian Sea and Ratnagiri harbour.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 618142,
   },
   {
@@ -843,6 +933,7 @@ const additionalDestinations = [
     district: "Ratnagiri",
     description: "A palace built for the exiled Burmese king Thibaw Min.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 626061,
   },
   {
@@ -852,6 +943,7 @@ const additionalDestinations = [
     district: "Ratnagiri",
     description: "A long and relatively quiet beach on the Konkan coast.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: 633980,
   },
   {
@@ -861,6 +953,7 @@ const additionalDestinations = [
     district: "Ratnagiri",
     description: "A scenic beach near a historic Shiva temple.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: 641899,
   },
   {
@@ -870,6 +963,7 @@ const additionalDestinations = [
     district: "Ratnagiri",
     description: "A coastal fort overlooking the entrance to the Shastri River.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 649818,
   },
   {
@@ -879,6 +973,7 @@ const additionalDestinations = [
     district: "Ratnagiri",
     description: "A famous coastal temple dedicated to Lord Ganesha.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 657737,
   },
   {
@@ -888,6 +983,7 @@ const additionalDestinations = [
     district: "Ratnagiri",
     description: "A cave shrine dedicated to Lord Shiva in a forested mountain setting.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 665656,
   },
   {
@@ -897,6 +993,7 @@ const additionalDestinations = [
     district: "Ratnagiri",
     description: "A small coastal fort near the mouth of the Muchkundi River.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 673575,
   },
   {
@@ -906,6 +1003,7 @@ const additionalDestinations = [
     district: "Sindhudurg",
     description: "A sea fort built on an island off the Malvan coast.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 681494,
   },
   {
@@ -915,6 +1013,7 @@ const additionalDestinations = [
     district: "Sindhudurg",
     description: "A historic coastal fort known for its strategic maritime position.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 689413,
   },
   {
@@ -924,6 +1023,7 @@ const additionalDestinations = [
     district: "Sindhudurg",
     description: "A Konkan beach known for clear water and coastal scenery.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: 697332,
   },
   {
@@ -933,6 +1033,7 @@ const additionalDestinations = [
     district: "Sindhudurg",
     description: "A coastal destination near the Karli River estuary and Arabian Sea.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: 705251,
   },
   {
@@ -942,6 +1043,7 @@ const additionalDestinations = [
     district: "Sindhudurg",
     description: "A scenic and relatively quiet beach near the southern Konkan coast.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: 713170,
   },
   {
@@ -951,6 +1053,7 @@ const additionalDestinations = [
     district: "Sindhudurg",
     description: "A historic Shiva temple located close to the Arabian Sea.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 721089,
   },
   {
@@ -960,6 +1063,7 @@ const additionalDestinations = [
     district: "Sindhudurg",
     description: "A royal palace associated with Sawantwadi's history and traditional arts.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 729008,
   },
   {
@@ -969,6 +1073,7 @@ const additionalDestinations = [
     district: "Sindhudurg",
     description: "A biodiversity-rich mountain pass known for monsoon scenery.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 736927,
   },
   {
@@ -978,6 +1083,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "One of the twelve Jyotirlinga shrines of Lord Shiva.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 744846,
   },
   {
@@ -987,6 +1093,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A major hill shrine dedicated to Goddess Saptashrungi.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 752765,
   },
   {
@@ -996,6 +1103,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A historic temple dedicated to Lord Rama in Panchavati.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 760684,
   },
   {
@@ -1005,6 +1113,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A sacred bathing tank on the Godavari River in Panchavati.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 768603,
   },
   {
@@ -1014,6 +1123,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "Ancient Buddhist rock-cut caves overlooking Nashik.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 776522,
   },
   {
@@ -1023,6 +1133,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A hill range known for trekking routes, temples and natural scenery.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 784441,
   },
   {
@@ -1032,6 +1143,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A reservoir on the Godavari River near Nashik.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 792360,
   },
   {
@@ -1041,6 +1153,7 @@ const additionalDestinations = [
     district: "Ahilyanagar",
     description: "A well-known pilgrimage village associated with Lord Shani.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 800279,
   },
   {
@@ -1050,6 +1163,7 @@ const additionalDestinations = [
     district: "Ahilyanagar",
     description: "One of the Ashtavinayak temples dedicated to Lord Ganesha.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 808198,
   },
   {
@@ -1059,6 +1173,7 @@ const additionalDestinations = [
     district: "Ahilyanagar",
     description: "A spiritual site associated with Meher Baba near Ahmednagar.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 816117,
   },
   {
@@ -1068,6 +1183,7 @@ const additionalDestinations = [
     district: "Ahilyanagar",
     description: "A historic fort known for its role in Deccan history and India's freedom movement.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 824036,
   },
   {
@@ -1077,6 +1193,7 @@ const additionalDestinations = [
     district: "Ahilyanagar",
     description: "A waterfall on the Pravara River near Bhandardara.",
     category: "Waterfall",
+    bestSeason: ["Monsoon"],
     visits: 831955,
   },
   {
@@ -1086,6 +1203,7 @@ const additionalDestinations = [
     district: "Ahilyanagar",
     description: "The highest peak in Maharashtra, located in the Sahyadri range.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 839874,
   },
   {
@@ -1095,6 +1213,7 @@ const additionalDestinations = [
     district: "Ahilyanagar",
     description: "A historic hill fort overlooking the Bhandardara region.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 847793,
   },
   {
@@ -1104,6 +1223,7 @@ const additionalDestinations = [
     district: "Ahilyanagar",
     description: "A historic hill fort known for its temples, caves and Konkan Kada cliff.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 855712,
   },
   {
@@ -1113,6 +1233,7 @@ const additionalDestinations = [
     district: "Chhatrapati Sambhajinagar",
     description: "A formidable medieval hill fortress near Chhatrapati Sambhajinagar.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 863631,
   },
   {
@@ -1122,6 +1243,7 @@ const additionalDestinations = [
     district: "Chhatrapati Sambhajinagar",
     description: "A Mughal-era mausoleum admired for its gardens and architecture.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 871550,
   },
   {
@@ -1131,6 +1253,7 @@ const additionalDestinations = [
     district: "Chhatrapati Sambhajinagar",
     description: "One of the twelve Jyotirlinga temples of Lord Shiva, near Ellora.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 879469,
   },
   {
@@ -1140,6 +1263,7 @@ const additionalDestinations = [
     district: "Chhatrapati Sambhajinagar",
     description: "An ancient Buddhist rock-cut cave complex in the Satmala range.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 887388,
   },
   {
@@ -1149,6 +1273,7 @@ const additionalDestinations = [
     district: "Chhatrapati Sambhajinagar",
     description: "A major reservoir on the Godavari River near Paithan.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 895307,
   },
   {
@@ -1158,6 +1283,7 @@ const additionalDestinations = [
     district: "Chhatrapati Sambhajinagar",
     description: "A pilgrimage site associated with the Marathi saint Sant Eknath.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 903226,
   },
   {
@@ -1167,6 +1293,7 @@ const additionalDestinations = [
     district: "Buldhana",
     description: "A meteorite-impact crater lake and a site of geological and ecological importance.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 911145,
   },
   {
@@ -1176,6 +1303,7 @@ const additionalDestinations = [
     district: "Buldhana",
     description: "A historic town associated with Jijabai, mother of Chhatrapati Shivaji Maharaj.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 919064,
   },
   {
@@ -1185,6 +1313,7 @@ const additionalDestinations = [
     district: "Buldhana",
     description: "A major pilgrimage centre dedicated to Sant Gajanan Maharaj.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 926983,
   },
   {
@@ -1194,6 +1323,7 @@ const additionalDestinations = [
     district: "Akola",
     description: "A historic hill fort complex in the Satpura range.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 934902,
   },
   {
@@ -1203,6 +1333,7 @@ const additionalDestinations = [
     district: "Akola",
     description: "A historic fort known for its distinctive architecture.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 942821,
   },
   {
@@ -1212,6 +1343,7 @@ const additionalDestinations = [
     district: "Akola",
     description: "A protected forest and wildlife habitat in Akola district.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 950740,
   },
   {
@@ -1221,6 +1353,7 @@ const additionalDestinations = [
     district: "Amravati",
     description: "A historic hill fort in the Melghat region.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 958659,
   },
   {
@@ -1230,6 +1363,7 @@ const additionalDestinations = [
     district: "Amravati",
     description: "A hill station in the Satpura range known for forested valleys and viewpoints.",
     category: "Hill station",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 966578,
   },
   {
@@ -1239,6 +1373,7 @@ const additionalDestinations = [
     district: "Amravati",
     description: "A major tiger reserve in the Satpura hills with rich forest biodiversity.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 974497,
   },
   {
@@ -1248,6 +1383,7 @@ const additionalDestinations = [
     district: "Amravati",
     description: "A prominent temple dedicated to Goddess Ambadevi in Amravati.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 982416,
   },
   {
@@ -1257,6 +1393,7 @@ const additionalDestinations = [
     district: "Nagpur",
     description: "A historic hilltop temple complex associated with Lord Rama.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 990335,
   },
   {
@@ -1266,6 +1403,7 @@ const additionalDestinations = [
     district: "Nagpur",
     description: "A large lake near Ramtek surrounded by green hills.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 998254,
   },
   {
@@ -1275,6 +1413,7 @@ const additionalDestinations = [
     district: "Nagpur",
     description: "A major Buddhist monument associated with Dr. B. R. Ambedkar's conversion to Buddhism.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1006173,
   },
   {
@@ -1284,6 +1423,7 @@ const additionalDestinations = [
     district: "Nagpur",
     description: "A historic survey marker in Nagpur dating to the Great Trigonometrical Survey.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1014092,
   },
   {
@@ -1293,6 +1433,7 @@ const additionalDestinations = [
     district: "Chandrapur",
     description: "A major tiger reserve known for its forests and wildlife.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 1022011,
   },
   {
@@ -1302,6 +1443,7 @@ const additionalDestinations = [
     district: "Chandrapur",
     description: "An important temple dedicated to Goddess Mahakali in Chandrapur.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1029930,
   },
   {
@@ -1311,6 +1453,7 @@ const additionalDestinations = [
     district: "Chandrapur",
     description: "A group of historic Jain temples in Bhadrawati.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1037849,
   },
   {
@@ -1320,6 +1463,7 @@ const additionalDestinations = [
     district: "Gondia",
     description: "A national park known for its lake, forests and birdlife.",
     category: "Nature",
+    bestSeason: ["Winter"],
     visits: 1045768,
   },
   {
@@ -1329,6 +1473,7 @@ const additionalDestinations = [
     district: "Gondia",
     description: "A protected forest landscape with diverse wildlife.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 1053687,
   },
   {
@@ -1338,6 +1483,7 @@ const additionalDestinations = [
     district: "Wardha",
     description: "A protected forest and wildlife habitat near the Bor reservoir.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 1061606,
   },
   {
@@ -1347,6 +1493,7 @@ const additionalDestinations = [
     district: "Wardha",
     description: "Mahatma Gandhi's historic ashram and an important site in India's freedom movement.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1069525,
   },
   {
@@ -1356,6 +1503,7 @@ const additionalDestinations = [
     district: "Wardha",
     description: "An ashram established by Acharya Vinoba Bhave on the Dham River.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1077444,
   },
   {
@@ -1365,6 +1513,7 @@ const additionalDestinations = [
     district: "Yavatmal",
     description: "A protected forest area known for wildlife and tiger habitat.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 1085363,
   },
   {
@@ -1374,6 +1523,7 @@ const additionalDestinations = [
     district: "Yavatmal",
     description: "A forest sanctuary along the Painganga River.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 1093282,
   },
   {
@@ -1383,6 +1533,7 @@ const additionalDestinations = [
     district: "Amravati",
     description: "A historic fort and viewpoint in the Melghat hill region.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1101201,
   },
   {
@@ -1392,6 +1543,7 @@ const additionalDestinations = [
     district: "Gondia",
     description: "A lake and forest destination associated with Navegaon National Park.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 1109120,
   },
   {
@@ -1401,6 +1553,7 @@ const additionalDestinations = [
     district: "Nagpur",
     description: "A historic fort near Ramtek associated with the regional dynasties.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1117039,
   },
   {
@@ -1410,6 +1563,7 @@ const additionalDestinations = [
     district: "Gadchiroli",
     description: "A historic temple complex on the Wainganga River known for its stone architecture.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1124958,
   },
   {
@@ -1419,6 +1573,7 @@ const additionalDestinations = [
     district: "Gadchiroli",
     description: "A protected forest area with varied wildlife and riverine habitats.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 1132877,
   },
   {
@@ -1428,6 +1583,7 @@ const additionalDestinations = [
     district: "Nanded",
     description: "A major Shakti pilgrimage site located on a hill at Mahur.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1140796,
   },
   {
@@ -1437,6 +1593,7 @@ const additionalDestinations = [
     district: "Nanded",
     description: "One of Sikhism's five Takhts and a major Sikh pilgrimage destination.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1148715,
   },
   {
@@ -1446,6 +1603,7 @@ const additionalDestinations = [
     district: "Hingoli",
     description: "A revered Shiva temple traditionally counted among the twelve Jyotirlingas.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1156634,
   },
   {
@@ -1455,6 +1613,7 @@ const additionalDestinations = [
     district: "Beed",
     description: "A major Shiva pilgrimage destination traditionally counted among the twelve Jyotirlingas.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1164553,
   },
   {
@@ -1464,6 +1623,7 @@ const additionalDestinations = [
     district: "Beed",
     description: "A historic temple dedicated to Goddess Yogeshwari in Ambajogai.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1172472,
   },
   {
@@ -1473,6 +1633,7 @@ const additionalDestinations = [
     district: "Dharashiv",
     description: "A major Shakti shrine dedicated to Goddess Bhavani.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1180391,
   },
   {
@@ -1482,6 +1643,7 @@ const additionalDestinations = [
     district: "Dharashiv",
     description: "A large historic fort known for its stone walls and water structures.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1188310,
   },
   {
@@ -1491,6 +1653,7 @@ const additionalDestinations = [
     district: "Dharashiv",
     description: "Ancient rock-cut caves with Buddhist and Jain associations.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1196229,
   },
   {
@@ -1500,6 +1663,7 @@ const additionalDestinations = [
     district: "Latur",
     description: "A historic fort known for its defensive structures and underground passages.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1204148,
   },
   {
@@ -1509,6 +1673,7 @@ const additionalDestinations = [
     district: "Latur",
     description: "A historic Deccan fort surrounded by fortified walls.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1212067,
   },
   {
@@ -1518,6 +1683,7 @@ const additionalDestinations = [
     district: "Solapur",
     description: "A major pilgrimage temple dedicated to Lord Vitthal and Goddess Rukmini.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1219986,
   },
   {
@@ -1527,6 +1693,7 @@ const additionalDestinations = [
     district: "Solapur",
     description: "A major pilgrimage destination associated with Shri Swami Samarth.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1227905,
   },
   {
@@ -1536,6 +1703,7 @@ const additionalDestinations = [
     district: "Solapur",
     description: "A temple complex situated beside a lake in Solapur.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1235824,
   },
   {
@@ -1545,6 +1713,7 @@ const additionalDestinations = [
     district: "Solapur",
     description: "A historic land fort in the city of Solapur.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1243743,
   },
   {
@@ -1554,6 +1723,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A historic twin-fort complex in the Sahyadri mountains near Lonavala.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1251662,
   },
   {
@@ -1563,6 +1733,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A hill fort overlooking Pawna Lake and the surrounding Maval region.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1259581,
   },
   {
@@ -1572,6 +1743,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A small hill fort overlooking Pawna Lake.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1267500,
   },
   {
@@ -1581,6 +1753,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A hill fort near Saswad, among the later forts built during the Maratha period.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1275419,
   },
   {
@@ -1590,6 +1763,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A historic Shiva temple surrounded by a forested area near Nasrapur.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1283338,
   },
   {
@@ -1599,6 +1773,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A revered Ashtavinayak temple near Pune.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1291257,
   },
   {
@@ -1608,6 +1783,7 @@ const additionalDestinations = [
     district: "Satara",
     description: "A historic riverside Ganesha temple in Wai.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1299176,
   },
   {
@@ -1617,6 +1793,7 @@ const additionalDestinations = [
     district: "Satara",
     description: "A historic riverside ghat and wada complex near Wai.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1307095,
   },
   {
@@ -1626,6 +1803,7 @@ const additionalDestinations = [
     district: "Satara",
     description: "A seasonal waterfall near Mahabaleshwar.",
     category: "Waterfall",
+    bestSeason: ["Monsoon"],
     visits: 1315014,
   },
   {
@@ -1635,6 +1813,7 @@ const additionalDestinations = [
     district: "Satara",
     description: "A tall waterfall near Bhambavli in the Sahyadri region.",
     category: "Waterfall",
+    bestSeason: ["Monsoon"],
     visits: 1322933,
   },
   {
@@ -1644,6 +1823,7 @@ const additionalDestinations = [
     district: "Satara",
     description: "A viewpoint overlooking the Thoseghar waterfall system.",
     category: "Waterfall",
+    bestSeason: ["Monsoon"],
     visits: 1330852,
   },
   {
@@ -1653,6 +1833,7 @@ const additionalDestinations = [
     district: "Kolhapur",
     description: "A historic hill fort associated with Maratha history.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1338771,
   },
   {
@@ -1662,6 +1843,7 @@ const additionalDestinations = [
     district: "Sangli",
     description: "A hill fort in Sangli district with historical and scenic significance.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1346690,
   },
   {
@@ -1671,6 +1853,7 @@ const additionalDestinations = [
     district: "Kolhapur",
     description: "A Jain pilgrimage site with a prominent statue and temple complex.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1354609,
   },
   {
@@ -1680,6 +1863,7 @@ const additionalDestinations = [
     district: "Nanded",
     description: "A historic fort with substantial medieval fortifications.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1362528,
   },
   {
@@ -1689,6 +1873,7 @@ const additionalDestinations = [
     district: "Dhule",
     description: "A hill fort near Dhule with remains of historic fortifications.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1370447,
   },
   {
@@ -1698,6 +1883,7 @@ const additionalDestinations = [
     district: "Dhule",
     description: "A hill fort known for its strategic location and historic remains.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1378366,
   },
   {
@@ -1707,6 +1893,7 @@ const additionalDestinations = [
     district: "Nandurbar",
     description: "A hill station in the Satpura range known for lakes, forests and viewpoints.",
     category: "Hill station",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 1386285,
   },
   {
@@ -1716,6 +1903,7 @@ const additionalDestinations = [
     district: "Nandurbar",
     description: "A lake in the Toranmal hill region.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 1394204,
   },
   {
@@ -1725,6 +1913,7 @@ const additionalDestinations = [
     district: "Nandurbar",
     description: "A pilgrimage area on the Tapi River known for ancient temples.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1402123,
   },
   {
@@ -1734,6 +1923,7 @@ const additionalDestinations = [
     district: "Jalgaon",
     description: "A natural hot spring site in Jalgaon district.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 1410042,
   },
   {
@@ -1743,6 +1933,7 @@ const additionalDestinations = [
     district: "Jalgaon",
     description: "A temple complex near the Gautala forest region.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1417961,
   },
   {
@@ -1752,6 +1943,7 @@ const additionalDestinations = [
     district: "Jalgaon",
     description: "A historic fort associated with the region's Maratha-era history.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1425880,
   },
   {
@@ -1761,6 +1953,7 @@ const additionalDestinations = [
     district: "Chhatrapati Sambhajinagar",
     description: "A hill area near the city known for its temples and scenic surroundings.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 1433799,
   },
   {
@@ -1770,6 +1963,7 @@ const additionalDestinations = [
     district: "Chhatrapati Sambhajinagar",
     description: "An ancient town on the Godavari River known for its history and Paithani textiles.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 1441718,
   },
   {
@@ -1779,6 +1973,7 @@ const additionalDestinations = [
     district: "Washim",
     description: "A historic temple and pilgrimage destination in Washim.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1449637,
   },
   {
@@ -1788,6 +1983,7 @@ const additionalDestinations = [
     district: "Washim",
     description: "An important pilgrimage centre associated with the Banjara community.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1457556,
   },
   {
@@ -1797,6 +1993,7 @@ const additionalDestinations = [
     district: "Jalna",
     description: "A well-known Ganesha pilgrimage site in Jalna district.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 1465475,
   },
   {
@@ -1806,6 +2003,7 @@ const additionalDestinations = [
     district: "Jalna",
     description: "A hilltop temple dedicated to Goddess Matsyodari near Ambad.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 23394,
   },
   {
@@ -1815,6 +2013,7 @@ const additionalDestinations = [
     district: "Buldhana",
     description: "A regional pilgrimage destination near Buldhana.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 31313,
   },
   {
@@ -1824,6 +2023,7 @@ const additionalDestinations = [
     district: "Chhatrapati Sambhajinagar",
     description: "A protected forest and wildlife area in the Satmala hill range.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 39232,
   },
   {
@@ -1833,6 +2033,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A wetland sanctuary known for migratory and resident bird species.",
     category: "Nature",
+    bestSeason: ["Winter"],
     visits: 47151,
   },
   {
@@ -1842,6 +2043,7 @@ const additionalDestinations = [
     district: "Ahilyanagar",
     description: "A grassland sanctuary established to protect blackbuck.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 55070,
   },
   {
@@ -1851,6 +2053,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A forest sanctuary in the Western Ghats known for biodiversity and the Indian giant squirrel.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 62989,
   },
   {
@@ -1860,6 +2063,7 @@ const additionalDestinations = [
     district: "Satara",
     description: "A protected Western Ghats forest that forms part of the Sahyadri tiger landscape.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 70908,
   },
   {
@@ -1869,6 +2073,7 @@ const additionalDestinations = [
     district: "Nagpur",
     description: "A tiger reserve known for teak forests and diverse wildlife.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 78827,
   },
   {
@@ -1878,6 +2083,7 @@ const additionalDestinations = [
     district: "Yavatmal",
     description: "A protected forest landscape along the Painganga River.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 86746,
   },
   {
@@ -1887,6 +2093,7 @@ const additionalDestinations = [
     district: "Akola",
     description: "A forest and hill landscape associated with the Satpura region.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: 94665,
   },
   {
@@ -1896,6 +2103,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A Jyotirlinga temple located in the forested Sahyadri hills.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 102584,
   },
   {
@@ -1905,6 +2113,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "An important Ashtavinayak temple dedicated to Lord Ganesha.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 110503,
   },
   {
@@ -1914,6 +2123,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "An Ashtavinayak shrine near Junnar.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 118422,
   },
   {
@@ -1923,6 +2133,7 @@ const additionalDestinations = [
     district: "Ahilyanagar",
     description: "An Ashtavinayak temple on the banks of the Bhima River.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 126341,
   },
   {
@@ -1932,6 +2143,7 @@ const additionalDestinations = [
     district: "Nanded",
     description: "A hilltop pilgrimage shrine associated with Lord Dattatreya.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 134260,
   },
   {
@@ -1941,6 +2153,7 @@ const additionalDestinations = [
     district: "Beed",
     description: "A historic temple and pilgrimage centre in Ambajogai.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: 142179,
   },
   {
@@ -1950,6 +2163,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "The historic Peshwa-era precinct in central Pune.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: 150098,
   },
     // Additional Maharashtra Destinations
@@ -1961,6 +2175,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A historic palace associated with Mahatma Gandhi and India's freedom movement.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -1970,6 +2185,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A popular zoological park and wildlife conservation centre in Pune.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: null,
   },
   {
@@ -1979,6 +2195,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "An urban lake known for birdwatching and peaceful natural surroundings.",
     category: "Nature",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -1988,6 +2205,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A historic hilltop temple complex offering panoramic views of Pune.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: null,
   },
   {
@@ -1997,6 +2215,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "An ancient rock-cut Shiva temple located in the heart of Pune.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2006,6 +2225,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A historic temple dedicated to Lord Shiva on the banks of the Mutha River.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: null,
   },
   {
@@ -2015,6 +2235,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A scenic reservoir surrounded by the green Sahyadri mountains.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: null,
   },
   {
@@ -2024,6 +2245,7 @@ const additionalDestinations = [
     district: "Pune",
     description: "A beautiful mountain pass famous for monsoon waterfalls and lush greenery.",
     category: "Nature",
+    bestSeason: ["Monsoon"],
     visits: null,
   },
   {
@@ -2033,6 +2255,7 @@ const additionalDestinations = [
     district: "Chhatrapati Sambhajinagar",
     description: "A historic hill fortress known for its impressive medieval defence system.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2042,6 +2265,7 @@ const additionalDestinations = [
     district: "Chhatrapati Sambhajinagar",
     description: "A popular garden and recreational destination in the city.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: null,
   },
   {
@@ -2051,6 +2275,7 @@ const additionalDestinations = [
     district: "Chhatrapati Sambhajinagar",
     description: "A historic Mughal-style garden featuring beautiful landscaping and architecture.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: null,
   },
   {
@@ -2060,6 +2285,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A well-known vineyard destination surrounded by scenic landscapes.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: null,
   },
   {
@@ -2069,6 +2295,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A seasonal waterfall near the Someshwar Temple.",
     category: "Waterfall",
+    bestSeason: ["Monsoon"],
     visits: null,
   },
   {
@@ -2078,6 +2305,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A scenic monsoon waterfall surrounded by forest and hills.",
     category: "Waterfall",
+    bestSeason: ["Monsoon"],
     visits: null,
   },
   {
@@ -2087,6 +2315,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A historic hill fort known for trekking trails and panoramic mountain views.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2096,6 +2325,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A historic hill fort famous for its distinctive mountain-top location.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2105,6 +2335,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A mountain range near Trimbakeshwar associated with the origin of the Godavari River.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: null,
   },
   {
@@ -2114,6 +2345,7 @@ const additionalDestinations = [
     district: "Palghar",
     description: "A beautiful seasonal waterfall surrounded by green forest landscapes.",
     category: "Waterfall",
+    bestSeason: ["Monsoon"],
     visits: null,
   },
   {
@@ -2123,6 +2355,7 @@ const additionalDestinations = [
     district: "Palghar",
     description: "A peaceful coastal destination known for its sandy shoreline.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2132,6 +2365,7 @@ const additionalDestinations = [
     district: "Thane",
     description: "A famous temple dedicated to Lord Ganesha and an important pilgrimage destination.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: null,
   },
   {
@@ -2141,6 +2375,7 @@ const additionalDestinations = [
     district: "Thane",
     description: "An ancient stone temple known for its remarkable architectural carvings.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2150,6 +2385,7 @@ const additionalDestinations = [
     district: "Thane",
     description: "A historic fort located in Kalyan with cultural and historical significance.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2159,6 +2395,7 @@ const additionalDestinations = [
     district: "Thane",
     description: "A historic hill fort surrounded by forested mountain landscapes.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2168,6 +2405,7 @@ const additionalDestinations = [
     district: "Raigad",
     description: "A distinctive mountain fort known for its natural rock formations.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2177,6 +2415,7 @@ const additionalDestinations = [
     district: "Raigad",
     description: "A historic hill fort surrounded by the Sahyadri mountain range.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2186,6 +2425,7 @@ const additionalDestinations = [
     district: "Raigad",
     description: "A hill fort near Pali known for its historic remains and mountain views.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2195,6 +2435,7 @@ const additionalDestinations = [
     district: "Raigad",
     description: "A peaceful Konkan beach near the historic Revdanda Fort.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2204,6 +2445,7 @@ const additionalDestinations = [
     district: "Raigad",
     description: "An ancient Buddhist cave complex featuring rock-cut architecture.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2213,6 +2455,7 @@ const additionalDestinations = [
     district: "Raigad",
     description: "A scenic beach known for its coastal views and nearby historic attractions.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2222,6 +2465,7 @@ const additionalDestinations = [
     district: "Ratnagiri",
     description: "A quiet beach surrounded by coconut trees and beautiful coastal scenery.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2231,6 +2475,7 @@ const additionalDestinations = [
     district: "Ratnagiri",
     description: "A scenic coastal stretch famous for its winding road and sea views.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2240,6 +2485,7 @@ const additionalDestinations = [
     district: "Ratnagiri",
     description: "A spiritual destination associated with Swami Swaroopanand.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: null,
   },
   {
@@ -2249,6 +2495,7 @@ const additionalDestinations = [
     district: "Ratnagiri",
     description: "A coastal landmark offering beautiful views of the Arabian Sea.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2258,6 +2505,7 @@ const additionalDestinations = [
     district: "Sindhudurg",
     description: "A beautiful Konkan beach known for its clean shoreline and coastal scenery.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2267,6 +2515,7 @@ const additionalDestinations = [
     district: "Sindhudurg",
     description: "A historic coastal fort near the Maharashtra-Goa border.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2276,6 +2525,7 @@ const additionalDestinations = [
     district: "Sindhudurg",
     description: "A coastal lighthouse overlooking the Arabian Sea.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2285,6 +2535,7 @@ const additionalDestinations = [
     district: "Sindhudurg",
     description: "A quiet beach destination known for its natural coastal beauty.",
     category: "Coast",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2294,6 +2545,7 @@ const additionalDestinations = [
     district: "Sindhudurg",
     description: "A temple near the scenic source region of the Hiranyakeshi River.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: null,
   },
   {
@@ -2303,6 +2555,7 @@ const additionalDestinations = [
     district: "Kolhapur",
     description: "An ancient Shiva temple famous for its intricate stone architecture.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2312,6 +2565,7 @@ const additionalDestinations = [
     district: "Kolhapur",
     description: "A major pilgrimage destination on the banks of the Krishna River.",
     category: "Spiritual",
+    bestSeason: ["Year-round"],
     visits: null,
   },
   {
@@ -2321,6 +2575,7 @@ const additionalDestinations = [
     district: "Kolhapur",
     description: "A historically significant mountain pass associated with Baji Prabhu Deshpande.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2330,6 +2585,7 @@ const additionalDestinations = [
     district: "Ahilyanagar",
     description: "An ancient Shiva temple known for its beautiful stone architecture.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2339,6 +2595,7 @@ const additionalDestinations = [
     district: "Ahilyanagar",
     description: "A historic village near Bhandardara known for the Amruteshwar Temple.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2348,6 +2605,7 @@ const additionalDestinations = [
     district: "Ahilyanagar",
     description: "A dramatic cliff viewpoint at Harishchandragad overlooking the Konkan region.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: null,
   },
   {
@@ -2357,6 +2615,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A historic Hemadpanthi-style temple complex in Sinnar.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2366,6 +2625,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A historic hill fort known for its resistance during the Mughal-Maratha conflicts.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2375,6 +2635,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A prominent Sahyadri fort known for its historical importance and mountain views.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2384,6 +2645,7 @@ const additionalDestinations = [
     district: "Nashik",
     description: "A historic hill fort in the Baglan region of Maharashtra.",
     category: "Heritage",
+    bestSeason: ["Winter"],
     visits: null,
   },
   {
@@ -2393,6 +2655,7 @@ const additionalDestinations = [
     district: "Jalgaon",
     description: "A forest landscape known for its biodiversity and natural surroundings.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: null,
   },
   {
@@ -2402,6 +2665,7 @@ const additionalDestinations = [
     district: "Yavatmal",
     description: "A forest region known for its wildlife and natural landscapes.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: null,
   },
   {
@@ -2411,6 +2675,7 @@ const additionalDestinations = [
     district: "Yavatmal",
     description: "A scenic waterfall on the Painganga River near the Maharashtra-Telangana border.",
     category: "Waterfall",
+    bestSeason: ["Monsoon"],
     visits: null,
   },
   {
@@ -2420,6 +2685,7 @@ const additionalDestinations = [
     district: "Amravati",
     description: "A forest sanctuary forming part of the Melghat landscape.",
     category: "Nature",
+    bestSeason: ["Winter", "Monsoon"],
     visits: null,
   }
 ];

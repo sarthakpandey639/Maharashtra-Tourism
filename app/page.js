@@ -4,7 +4,9 @@ import MaharashtraMapLoader from "../components/MaharashtraMapLoader";
 import Footer from "../components/Footer";
 
 export default function HomePage() {
-  const popularDestinations = [...destinations]
+  const popularDestinations = [...destinations].filter(
+    (destination) => destination?.name && destination?.slug && destination?.image
+  )
     .sort((a, b) => (b.visits ?? 0) - (a.visits ?? 0))
     .slice(0, 6);
   return (
@@ -75,12 +77,16 @@ export default function HomePage() {
 
 
 
-              <Link href="/?mapHighlight=state#maharashtra-map">
-                {/* Districts card */}
-                <div className="backdrop-blur-sm group rounded-2xl border border-white/10 bg-black/5  p-8 text-center transition duration-300 hover:-translate-y-2 hover:border-leaf/50 hover:bg-white/10">
+              <a
+                href="/?mapHighlight=districts#maharashtra-map"
+                className="block cursor-pointer"
+              >
+                <div className="backdrop-blur-sm group rounded-2xl border border-white/10 bg-black/5 p-8 text-center transition duration-300 hover:-translate-y-2 hover:border-leaf/50 hover:bg-white/10">
+
                   <div className="mb-4 text-4xl">
                     🗺️
                   </div>
+
                   <h3 className="font-display text-4xl font-bold text-leaf">
                     36
                   </h3>
@@ -92,9 +98,9 @@ export default function HomePage() {
                   <p className="mt-2 text-sm leading-6 text-white/60">
                     Explore the diversity of Maharashtra across its districts.
                   </p>
-                </div>
 
-              </Link>
+                </div>
+              </a>
 
 
               <Link href="/destinations?type=forts">
@@ -130,7 +136,7 @@ export default function HomePage() {
                     5
                   </h3>
 
-                  <p className="mt-3 text-lg font-semibold text-white">
+                  <p className="mt-3 text-[17.5px] font-semibold text-white">
                     UNESCO World Heritage Sites
                   </p>
 
@@ -175,7 +181,7 @@ export default function HomePage() {
             </div>
             <div className=" hide-scrollbar flex sanp-x snap-mandatory gap-5 overflow-x-auto pb-6">
 
-              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="/destinations?category=Forts" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/Pratapgad Fort.png" alt="Forts" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -185,7 +191,7 @@ export default function HomePage() {
               </Link>
 
               {/* Caves */}
-              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="/destinations?category=Caves" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/caves.png" alt="Caves" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -195,7 +201,7 @@ export default function HomePage() {
               </Link>
 
               {/* Heritage */}
-              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="	/destinations?category=Heritage" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/Heritage.png" alt="Heritage" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -205,7 +211,7 @@ export default function HomePage() {
               </Link>
 
               {/* Wildlife */}
-              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="/destinations?category=Wildlife" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/Wildlife.png" alt="Wildlife" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -215,7 +221,7 @@ export default function HomePage() {
               </Link>
 
               {/* Hill Stations */}
-              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="/destinations?category=Hill%20Stations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/Hill Stations.png" alt="Hill Stations" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -225,7 +231,7 @@ export default function HomePage() {
               </Link>
 
               {/* Festivals */}
-              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="/destinations?category=Festivals" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/Festivals.png" alt="Festivals" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -235,7 +241,7 @@ export default function HomePage() {
               </Link>
 
               {/* Culture */}
-              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="destinations?category=Culture" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/Culture.png" alt="Culture" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -245,7 +251,7 @@ export default function HomePage() {
               </Link>
 
               {/* Food */}
-              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="/destinations?category=Food" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/Food.png" alt="Food" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -255,7 +261,7 @@ export default function HomePage() {
               </Link>
 
               {/* Spiritual */}
-              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="/destinations?category=Spiritual" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/Shirdi.png" alt="Spiritual" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -265,7 +271,7 @@ export default function HomePage() {
               </Link>
 
               {/* Big Cities */}
-              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="/destinations?category=Big%20Cities" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/Big Cities.png" alt="Big Cities" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -274,7 +280,7 @@ export default function HomePage() {
                 </div>
               </Link>
 
-              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="/destinations?category=Lakes" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/Lonar Lake.png" alt="Lonar Lake" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -283,7 +289,7 @@ export default function HomePage() {
                 </div>
               </Link>
 
-              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="/destinations?category=Beaches" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/Tarkarli Beach.png" alt="Tarkarli Beach" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -292,7 +298,7 @@ export default function HomePage() {
                 </div>
               </Link>
 
-              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="/destinations?category=Nature" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/Bhandardara.png" alt="Bhandardara" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -301,7 +307,7 @@ export default function HomePage() {
                 </div>
               </Link>
 
-              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="/destinations?category=Coastal%20Town" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/Coastal.png" alt="Coastal" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -311,7 +317,7 @@ export default function HomePage() {
               </Link>
 
 
-              <Link href="/destinations" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="/destinations?category=Museums" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/museums.png" alt="museums" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -325,7 +331,6 @@ export default function HomePage() {
           </div>
 
         </section>
-
 
         <section className="bg-cream px-5 py-5 sm:px-8 lg:px-16">
           <div className="mx-auto max-w-[1440px]">
@@ -349,24 +354,33 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <Link href="/destinations" className="">
-              <div className=" grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {popularDestinations.map((destination, index) => (
-                  <article key={destination.slug}
-                    className="group overflow-hidden rounded-2xl border border-forest/10 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl" >
+
+            <div className=" grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {popularDestinations.map((destination, index) => (
+                <Link
+                  key={destination.slug}
+                  href={`/destinations/${encodeURIComponent(destination.slug)}`}
+                  className="group block overflow-hidden rounded-2xl border border-forest/10 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                >
+                  <article>
                     <div className="relative h-64 overflow-hidden">
-                      <img src={`/images/${encodeURIComponent(destination.image)}`} alt={destination.name}
+                      <img
+                        src={`/images/${encodeURIComponent(destination.image)}`}
+                        alt={destination.name}
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                        loading="lazy" />
-                      <span className="absolute top-4 left-4 rounded-full bg-forest/85 px-3 py-1 text-xs font-semibold text-white backdrop:blur">
+                        loading="lazy"
+                      />
+
+                      <span className="absolute top-4 left-4 rounded-full bg-forest/85 px-3 py-1 text-xs font-semibold text-white">
                         #{index + 1} popular
                       </span>
+
                       <span className="absolute bottom-4 left-4 rounded-full bg-forest/90 px-3 py-1 text-xs font-semibold text-white">
                         {destination.category}
                       </span>
                     </div>
-                    <div className="p-5">
 
+                    <div className="p-5">
                       <h3 className="font-display text-2xl font-semibold text-forest">
                         {destination.name}
                       </h3>
@@ -374,12 +388,11 @@ export default function HomePage() {
                       <p className="mt-2 text-sm leading-6 text-forest/70">
                         {destination.description}
                       </p>
-
                     </div>
                   </article>
-                ))}
-              </div>
-            </Link>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
 

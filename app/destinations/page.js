@@ -2,6 +2,7 @@
 import Link from "next/link";
 import destinations from "../../data/destinations";
 import DestinationsGrid from "../../components/DestinationsGrid";
+import DestinationFilters from "../../components/DestinationFilters";
 
 export const metadata = {
   title: "Destinations",
@@ -12,6 +13,16 @@ export const metadata = {
 export default async function DestinationsPage({ searchParams }) {
   // Read URL parameters
   const params = await searchParams;
+
+  const destinationType =
+    typeof params?.destinationType === "string"
+      ? params.destinationType.trim().toLowerCase()
+      : "";
+
+  const season =
+    typeof params?.season === "string"
+      ? params.season.trim().toLowerCase()
+      : "";
 
   const type =
     typeof params?.type === "string"
@@ -28,24 +39,69 @@ export default async function DestinationsPage({ searchParams }) {
 
   const normalizedQuery = query.toLowerCase();
 
-  // Filter destinations by category and search
+  // Filter destinations
   const matchingDestinations = destinations.filter((destination) => {
-    const matchesCategory = selectedCategory
-      ? destination.category?.toLowerCase() ===
-        selectedCategory.toLowerCase()
-      : true;
+    const category = selectedCategory.toLowerCase().trim();
 
-    const searchableText = `
+    const destinationName = destination.name.toLowerCase();
+
+    const destinationCategory =
+      destination.category?.toLowerCase().trim() || "";
+
+    const destinationText = `
       ${destination.name}
       ${destination.description}
       ${destination.category}
-      ${destination.district || ""}
     `.toLowerCase();
 
-    const matchesSearch = normalizedQuery
-      ? searchableText.includes(normalizedQuery)
+    // Existing category filters
+    const categoryRules = {
+      forts: () =>
+        destinationCategory === "heritage" &&
+        destinationName.includes("fort"),
+
+      caves: () =>
+        destinationCategory === "heritage" &&
+        destinationName.includes("cave"),
+
+      heritage: () => destinationCategory === "heritage",
+
+      "hill stations": () => destinationCategory === "hill station",
+      "hill station": () => destinationCategory === "hill station",
+
+      wildlife: () =>
+        destinationCategory === "nature" &&
+        /wildlife|sanctuary|national park|tiger reserve|bird sanctuary|bison sanctuary/i.test(
+          destinationText
+        ),
+
+      lakes: () =>
+        destinationCategory === "nature" &&
+        /lake|dam|reservoir/i.test(destinationText),
+
+      beaches: () => destinationCategory === "coast",
+
+      "coastal town": () => destinationCategory === "coast",
+
+      nature: () =>
+        destinationCategory === "nature" ||
+        destinationCategory === "waterfall",
+
+      spiritual: () => destinationCategory === "spiritual",
+    };
+
+    const matchesCategory = category
+      ? categoryRules[category]
+        ? categoryRules[category]()
+        : destinationCategory === category
       : true;
 
+    // Search filter
+    // Search ONLY by destination name
+const matchesSearch = normalizedQuery
+  ? destination.name.toLowerCase().trim().includes(normalizedQuery)
+  : true;
+    // Forts and UNESCO filters
     const matchesType =
       type === "forts"
         ? /fort/i.test(searchableText)
@@ -53,101 +109,115 @@ export default async function DestinationsPage({ searchParams }) {
           ? destination.unesco === true
           : true;
 
-    return matchesCategory && matchesSearch && matchesType;
+    // Destination Type filter
+    const matchesDestinationType =
+      !destinationType ||
+      destinationType === "all" ||
+      destinationCategory === destinationType;
+
+    // Best Season filter
+    const seasonValue =
+      destination.bestSeason ?? destination.season ?? [];
+
+    const seasonList = Array.isArray(seasonValue)
+      ? seasonValue
+      : [seasonValue];
+
+    const normalizeSeason = (value) =>
+      typeof value === "string"
+        ? value.trim().toLowerCase().replace(/\s+/g, "-")
+        : "";
+
+    const matchesSeason =
+      !season ||
+      season === "all" ||
+      seasonList.some(
+        (item) => normalizeSeason(item) === normalizeSeason(season)
+      );
+
+    return (
+      matchesCategory &&
+      matchesSearch &&
+      matchesType &&
+      matchesDestinationType &&
+      matchesSeason
+    );
   });
+
+  // Check active filters
+  const hasActiveFilters = Boolean(
+    query ||
+    selectedCategory ||
+    type ||
+    (destinationType && destinationType !== "all") ||
+    (season && season !== "all")
+  );
 
   return (
     <main className="min-h-screen bg-cream">
-      <section className="bg-forest px-5 py-14 text-white sm:px-8 sm:py-20">
-        <div className="mx-auto max-w-[1440px]">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-leaf">
-            Find your next escape
-          </p>
 
-          <h1 className="mt-3 font-display text-4xl font-semibold sm:text-6xl">
-            Explore Maharashtra
-          </h1>
-
-          <p className="mt-4 max-w-2xl text-lg leading-7 text-white/75">
-            From ancient caves and hilltop forts to peaceful beaches and green
-            hill stations, discover a destination for every kind of traveller.
-          </p>
-
-          <form
-            action="/destinations"
-            role="search"
-            className="relative mt-8 max-w-lg sm:hidden"
-          >
-            {selectedCategory && (
-              <input
-                type="hidden"
-                name="category"
-                value={selectedCategory}
-              />
-            )}
-
-            <label htmlFor="mobile-destination-search" className="sr-only">
-              Search destinations
-            </label>
-
-            <input
-              id="mobile-destination-search"
-              name="q"
-              type="search"
-              defaultValue={query}
-              placeholder="Search destinations..."
-              className="h-12 w-full rounded-full border border-white/30 bg-white/10 px-5 pr-16 text-white outline-none placeholder:text-white/65 focus:border-leaf"
-            />
-
-            <button
-              type="submit"
-              className="absolute right-1 top-1 h-10 rounded-full bg-leaf px-4 font-semibold text-forest"
-            >
-              Search
-            </button>
-          </form>
-        </div>
+      {/* Hero Section */}
+      <section className="h-[480px] w-full sm:h-[650px]">
+        <img
+          src="/images/mumbai.png"
+          alt="Mumbai"
+          className="block h-full w-full object-cover object-top"
+        />
       </section>
 
       <section className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-14">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="font-display text-3xl font-semibold text-forest">
-              {type === "forts"
-                ? "Historic Forts"
-                : type === "unesco"
-                  ? "UNESCO World Heritage Sites"
-                  : selectedCategory
-                    ? `${selectedCategory} Destinations`
-                    : query
-                      ? `Results for “${query}”`
-                      : "Places to remember"}
-            </h2>
 
-            <p className="mt-2 text-sm text-forest/65">
-              {matchingDestinations.length}{" "}
-              {matchingDestinations.length === 1
-                ? "destination"
-                : "destinations"}
-            </p>
-          </div>
+        {/* Centered Heading */}
+        <div className="mb-8 text-center">
+          <h2 className="font-display text-3xl font-semibold text-forest">
+            {type === "forts"
+              ? "Historic Forts"
+              : type === "unesco"
+                ? "UNESCO World Heritage Sites"
+                : selectedCategory
+                  ? `${selectedCategory} Destinations`
+                  : query
+                    ? `Results for “${query}”`
+                    : "Places to remember"}
+          </h2>
 
-          {(query || selectedCategory || type) && (
-            <Link
-              href="/destinations"
-              className="text-sm font-semibold text-forest underline decoration-leaf decoration-2 underline-offset-4 hover:text-forest/70"
-            >
-              View all destinations
-            </Link>
-          )}
+          <p className="mt-2 text-sm text-forest/60">
+            Discover beautiful places across Maharashtra.
+          </p>
         </div>
 
+        {/* Full Width Destination Filters */}
+        <div className="mb-10 w-full">
+
+          <DestinationFilters
+            initialDestinationType={params?.destinationType || "All"}
+            initialSeason={params?.season || "All"}
+            initialQuery={query}
+          />
+
+          {/* Reset Filters */}
+          {hasActiveFilters && (
+            <div className="mt-4 text-center">
+              <Link
+                href="/destinations"
+                scroll={false}
+                className="text-sm font-semibold text-leaf underline underline-offset-4 hover:text-forest"
+              >
+                View all destinations
+              </Link>
+            </div>
+          )}
+
+        </div>
+
+        {/* Destination Results */}
         {matchingDestinations.length > 0 ? (
           <DestinationsGrid
             destinations={matchingDestinations}
           />
         ) : (
           <div className="rounded-2xl border border-forest/10 bg-white px-6 py-14 text-center">
+
             <h3 className="font-display text-2xl font-semibold text-forest">
               No destinations found
             </h3>
@@ -158,12 +228,15 @@ export default async function DestinationsPage({ searchParams }) {
 
             <Link
               href="/destinations"
+              scroll={false}
               className="mt-6 inline-flex rounded-full bg-forest px-5 py-2.5 font-semibold text-white transition hover:bg-forest/85"
             >
               View all destinations
             </Link>
+
           </div>
         )}
+
       </section>
     </main>
   );

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { useSearchParams } from "next/navigation";
 
 import {
   MapContainer,
@@ -94,35 +95,68 @@ function isValidBoundary(geometry) {
 }
 
 // Map controller
-function MapController({ selectedPlace, boundaryData, highlightData }) {
+function MapController({
+  selectedPlace,
+  boundaryData,
+  districtData,
+  mapHighlight,
+}) {
   const map = useMap();
 
-  useEffect(() => {
-    const dataToShow = boundaryData || highlightData;
+  const lastSelectedId = useRef(null);
+  const districtsZoomed = useRef(false);
 
-    if (dataToShow) {
-      const layer = L.geoJSON(dataToShow);
-      const bounds = layer.getBounds();
+  // Zoom to Maharashtra districts only once when district mode loads
+  useEffect(() => {
+    if (
+      mapHighlight === "districts" &&
+      districtData &&
+      !districtsZoomed.current
+    ) {
+      const bounds = L.geoJSON(districtData).getBounds();
+
+      if (bounds.isValid()) {
+        districtsZoomed.current = true;
+
+        map.fitBounds(bounds, {
+          padding: [25, 25],
+          maxZoom: 7,
+          animate: false,
+        });
+      }
+    }
+  }, [map, mapHighlight, districtData]);
+
+  // Move only when a NEW place is selected
+  useEffect(() => {
+    if (!selectedPlace) {
+      lastSelectedId.current = null;
+      return;
+    }
+
+    if (lastSelectedId.current === selectedPlace.id) return;
+
+    lastSelectedId.current = selectedPlace.id;
+
+    if (boundaryData) {
+      const bounds = L.geoJSON(boundaryData).getBounds();
 
       if (bounds.isValid()) {
         map.flyToBounds(bounds, {
           padding: [40, 40],
-          maxZoom: 10,
-          duration: 1.5,
+          maxZoom: 12,
+          duration: 1.2,
         });
-
         return;
       }
     }
 
-    if (selectedPlace) {
-      map.flyTo(
-        [selectedPlace.latitude, selectedPlace.longitude],
-        12,
-        { duration: 1.5 }
-      );
-    }
-  }, [selectedPlace, boundaryData, highlightData, map]);
+    map.flyTo(
+      [selectedPlace.latitude, selectedPlace.longitude],
+      12,
+      { duration: 1.2 }
+    );
+  }, [map, selectedPlace, boundaryData]);
 
   return null;
 }
@@ -143,12 +177,38 @@ export default function MaharashtraMap() {
   const [boundaryData, setBoundaryData] = useState(null);
 
   const [highlightData, setHighlightData] = useState(null);
-  const [mapHighlight, setMapHighlight] = useState("");
+  const searchParams = useSearchParams();
+
+  const [maharashtraBoundary, setMaharashtraBoundary] = useState(null);
+
+  const mapHighlight = searchParams.get("mapHighlight") || "";
+
+  useEffect(() => {
+    async function loadMaharashtraBoundary() {
+      try {
+        const response = await fetch("/maps/maharashtra.geojson");
+
+        if (!response.ok) {
+          throw new Error("Maharashtra boundary file not found");
+        }
+
+        const data = await response.json();
+        setMaharashtraBoundary(data);
+      } catch (error) {
+        console.error("Maharashtra boundary loading error:", error);
+      }
+    }
+
+    loadMaharashtraBoundary();
+  }, []);
 
   // Load Maharashtra districts
   useEffect(() => {
+
     async function loadDistricts() {
+
       try {
+
         const response = await fetch(
           "/data/maharashtra-districts-36.geojson"
         );
@@ -158,44 +218,67 @@ export default function MaharashtraMap() {
         }
 
         const data = await response.json();
+
+        if (
+          !data.features ||
+          data.features.length !== 36
+        ) {
+          throw new Error("Expected 36 district boundaries.");
+        }
+
+        console.log(
+          "Maharashtra districts loaded:",
+          data.features.length
+        );
+
         setDistrictData(data);
 
       } catch (error) {
-        console.error(error);
+
+        console.error("District loading error:", error);
+
         setError(error.message);
+
       }
+
     }
 
     loadDistricts();
+
   }, []);
 
 
   useEffect(() => {
     async function loadHighlight() {
-      const params = new URLSearchParams(window.location.search);
-      const highlight = params.get("mapHighlight");
-      setMapHighlight(highlight || "");
-      setHighlightData(null);
-      if (highlight === "state") {
-        const response = await fetch("/maps/maharashtra.geojson");
+      try {
+        setHighlightData(null);
 
-        if (!response.ok) {
-          throw new Error("Maharashtra boundary file not found.");
+        if (mapHighlight === "state") {
+          const response = await fetch("/maps/maharashtra.geojson");
+
+          if (!response.ok) {
+            throw new Error("Maharashtra boundary file not found.");
+          }
+
+          setHighlightData(await response.json());
         }
 
-        const data = await response.json();
-        setHighlightData(data);
-      }
-      if (highlight === "coast") {
-        const response = await fetch("/data/maharashtra-coastline.geojson");
-        if (response.ok) {
-          const data = await response.json();
-          setHighlightData(data);
+        if (mapHighlight === "coast") {
+          const response = await fetch(
+            "/data/maharashtra-coastline.geojson"
+          );
+
+          if (response.ok) {
+            setHighlightData(await response.json());
+          }
         }
+      } catch (error) {
+        console.error("Highlight loading error:", error);
       }
     }
-    loadHighlight().catch(console.error);
-  }, []);
+
+    loadHighlight();
+  }, [mapHighlight]);
 
   // Search API
   useEffect(() => {
@@ -297,14 +380,15 @@ export default function MaharashtraMap() {
   }
 
   // District style
-  const districtStyle = {
-    color: "#1e40af",
-    weight: 1.5,
-    opacity: 0.9,
-    fillColor: "#60a5fa",
-    fillOpacity: 0.12,
-  };
-
+  const districtStyle = () => ({
+    color: mapHighlight === "districts" ? "#ff0000" : "#1e40af",
+    weight: mapHighlight === "districts" ? 1.8 : 1.2,
+    opacity: 1,
+    fillColor: "#ff0000",
+    fillOpacity: 0,
+    lineCap: "round",
+    lineJoin: "round",
+  });
   // District popup
   const onEachDistrict = (feature, layer) => {
     const districtName =
@@ -320,9 +404,9 @@ export default function MaharashtraMap() {
     layer.on({
       mouseover: (event) => {
         event.target.setStyle({
-          weight: 3,
-          color: "#1d4ed8",
-          fillOpacity: 0.35,
+          weight: mapHighlight === "districts" ? 2 : 2.5,
+          color: mapHighlight === "districts" ? "#b91c1c" : "#1d4ed8",
+          fillOpacity: mapHighlight === "districts" ? 0.04 : 0.25,
         });
       },
 
@@ -350,10 +434,19 @@ export default function MaharashtraMap() {
             value={searchText}
             placeholder="Search any place..."
             onChange={(event) => {
-              setSearchText(event.target.value);
+              const value = event.target.value;
+
+              setSearchText(value);
               setShowSuggestions(true);
-              setSelectedPlace(null);
-              setBoundaryData(null);
+
+              if (value.trim() === "") {
+                setSelectedPlace(null);
+                setBoundaryData(null);
+                setApiPlaces([]);
+              } else {
+                setSelectedPlace(null);
+                setBoundaryData(null);
+              }
             }}
             onFocus={() => setShowSuggestions(true)}
             onKeyDown={(event) => {
@@ -478,10 +571,15 @@ export default function MaharashtraMap() {
         <div className="h-[480px] w-full overflow-hidden rounded-2xl border border-gray-300 shadow-md lg:h-[520px]">
 
           <MapContainer
-            center={[19.7515, 75.7139]}
-            zoom={6}
-            minZoom={5}
+            center={[19.7515, 76.5]}
+            zoom={6.5}
+            minZoom={6}
             maxZoom={18}
+            maxBounds={[
+              [14.8, 71.8],
+              [22.8, 81.8],
+            ]}
+            maxBoundsViscosity={1.0}
             scrollWheelZoom={true}
             zoomControl={false}
             className="h-full w-full"
@@ -496,12 +594,15 @@ export default function MaharashtraMap() {
             <MapController
               selectedPlace={selectedPlace}
               boundaryData={boundaryData}
-              highlightData={highlightData}
+              districtData={districtData}
+              mapHighlight={mapHighlight}
             />
 
-            {/* District Boundaries */}
+            {/* Maharashtra District Boundaries */}
+
             {districtData && (
               <GeoJSON
+                key={`districts-${mapHighlight}`}
                 data={districtData}
                 style={districtStyle}
                 onEachFeature={onEachDistrict}
@@ -514,11 +615,25 @@ export default function MaharashtraMap() {
                 key={mapHighlight}
                 data={highlightData}
                 style={{
-                  color: "#ff0000",
-                  weight: 5,
-                  opacity: 1,
+                  color: "#dc2626",
+                  weight: 1.8,
+                  opacity: 0.95,
                   fillOpacity: 0,
                 }}
+              />
+            )}
+
+            {maharashtraBoundary && (
+              <GeoJSON
+                data={maharashtraBoundary}
+                style={() => ({
+                  color: "#d97979",
+                  weight: 2.5,
+                  opacity: 0.85,
+                  fillOpacity: 0,
+                })}
+                ca
+                interactive={false}
               />
             )}
 

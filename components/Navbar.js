@@ -1,6 +1,6 @@
 
 "use client";
-
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
 
@@ -13,16 +13,24 @@ const navigation = [
 
 export default function Navbar() {
   const { user, updateProfile } = useAuth();
+  const pathname = usePathname();
+  const isDestinationsPage = pathname === "/destinations";
 
   return (
-    <header className="relative z-10 border-b border-white/20 bg-forest text-white">
+    <header
+      className={`${isDestinationsPage
+        ? "absolute top-0 left-0 z-50 w-full bg-transparent"
+        : "relative bg-forest"
+        }`}
+    >
       <nav
         aria-label="Main navigation"
         className="mx-auto flex min-h-20 max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-3 lg:px-10"
       >
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2 text-3xl font-semibold tracking-wide text-white no-underline"
+          className={`flex shrink-0 items-center gap-2 text-3xl font-extrabold tracking-wide no-underline drop-shadow-[0_2px_3px_rgba(0,0,0,0.9)] ${isDestinationsPage ? "text-white" : "text-white"
+            }`}
         >
           <img
             src="/images/logo1.gif"
@@ -39,7 +47,10 @@ export default function Navbar() {
             <Link
               key={item.label}
               href={item.href}
-              className="whitespace-nowrap text-white/85 transition hover:text-leaf"
+              className={`whitespace-nowrap font-bold drop-shadow-[0_2px_3px_rgba(0,0,0,0.9)] transition ${isDestinationsPage
+                  ? "text-white hover:text-yellow-300"
+                  : "text-white/85 hover:text-leaf"
+                }`}
             >
               {item.label}
             </Link>
