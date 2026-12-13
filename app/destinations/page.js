@@ -1,7 +1,9 @@
+
 import Link from "next/link";
 import destinations from "../../data/destinations";
 import DestinationsGrid from "../../components/DestinationsGrid";
 import DestinationFilters from "../../components/DestinationFilters";
+import ScrollToPlaces from "../../components/ScrollToPlaces";
 
 export const metadata = {
   title: "Destinations",
@@ -12,6 +14,13 @@ export const metadata = {
 export default async function DestinationsPage({ searchParams }) {
   // Read URL parameters
   const params = await searchParams;
+  const shouldScroll = Boolean(
+    params?.q ||
+    params?.category ||
+    params?.type ||
+    params?.destinationType ||
+    params?.season
+  );
 
   const destinationType =
     typeof params?.destinationType === "string"
@@ -24,12 +33,17 @@ export default async function DestinationsPage({ searchParams }) {
       : "";
 
   const type =
-    typeof params?.type === "string" ? params.type.trim().toLowerCase() : "";
+    typeof params?.type === "string"
+      ? params.type.trim().toLowerCase()
+      : "";
 
-  const query = typeof params?.q === "string" ? params.q.trim() : "";
+  const query =
+    typeof params?.q === "string" ? params.q.trim() : "";
 
   const selectedCategory =
-    typeof params?.category === "string" ? params.category.trim() : "";
+    typeof params?.category === "string"
+      ? params.category.trim()
+      : "";
 
   const normalizedQuery = query.toLowerCase();
 
@@ -51,10 +65,12 @@ export default async function DestinationsPage({ searchParams }) {
     // Existing category filters
     const categoryRules = {
       forts: () =>
-        destinationCategory === "heritage" && destinationName.includes("fort"),
+        destinationCategory === "heritage" &&
+        destinationName.includes("fort"),
 
       caves: () =>
-        destinationCategory === "heritage" && destinationName.includes("cave"),
+        destinationCategory === "heritage" &&
+        destinationName.includes("cave"),
 
       heritage: () => destinationCategory === "heritage",
 
@@ -64,7 +80,7 @@ export default async function DestinationsPage({ searchParams }) {
       wildlife: () =>
         destinationCategory === "nature" &&
         /wildlife|sanctuary|national park|tiger reserve|bird sanctuary|bison sanctuary/i.test(
-          destinationText,
+          destinationText
         ),
 
       lakes: () =>
@@ -76,31 +92,10 @@ export default async function DestinationsPage({ searchParams }) {
       "coastal town": () => destinationCategory === "coast",
 
       nature: () =>
-        destinationCategory === "nature" || destinationCategory === "waterfall",
+        destinationCategory === "nature" ||
+        destinationCategory === "waterfall",
 
       spiritual: () => destinationCategory === "spiritual",
-
-      festivals: () =>
-        destinationCategory === "spiritual" ||
-        destinationCategory === "heritage",
-
-      culture: () =>
-        destinationCategory === "heritage" ||
-        destinationCategory === "spiritual",
-
-      food: () =>
-        /mumbai|pune|kolhapur|nashik|nagpur|malvan|alibaug|konkan/i.test(
-          destinationText,
-        ),
-
-      "big cities": () =>
-        /mumbai|pune|nagpur|nashik|aurangabad|thane|kolhapur/i.test(
-          destinationName,
-        ),
-
-      museums: () =>
-        destinationCategory === "heritage" ||
-        /museum|palace|cave|gallery|monument/i.test(destinationText),
     };
 
     const matchesCategory = category
@@ -117,7 +112,7 @@ export default async function DestinationsPage({ searchParams }) {
     // Forts and UNESCO filters
     const matchesType =
       type === "forts"
-        ? /fort/i.test(destinationText)
+        ? /fort/i.test(destination.name)
         : type === "unesco"
           ? destination.unesco === true
           : true;
@@ -129,9 +124,12 @@ export default async function DestinationsPage({ searchParams }) {
       destinationCategory === destinationType;
 
     // Best Season filter
-    const seasonValue = destination.bestSeason ?? destination.season ?? [];
+    const seasonValue =
+      destination.bestSeason ?? destination.season ?? [];
 
-    const seasonList = Array.isArray(seasonValue) ? seasonValue : [seasonValue];
+    const seasonList = Array.isArray(seasonValue)
+      ? seasonValue
+      : [seasonValue];
 
     const normalizeSeason = (value) =>
       typeof value === "string"
@@ -142,7 +140,7 @@ export default async function DestinationsPage({ searchParams }) {
       !season ||
       season === "all" ||
       seasonList.some(
-        (item) => normalizeSeason(item) === normalizeSeason(season),
+        (item) => normalizeSeason(item) === normalizeSeason(season)
       );
 
     return (
@@ -160,11 +158,13 @@ export default async function DestinationsPage({ searchParams }) {
     selectedCategory ||
     type ||
     (destinationType && destinationType !== "all") ||
-    (season && season !== "all"),
+    (season && season !== "all")
   );
 
   return (
     <main className="min-h-screen bg-cream">
+      <ScrollToPlaces shouldScroll={shouldScroll} />
+
       {/* Hero Section */}
       <section className="h-[480px] w-full sm:h-[650px]">
         <img
@@ -172,23 +172,22 @@ export default async function DestinationsPage({ searchParams }) {
           alt="Mumbai"
           className="block h-full w-full object-cover object-top"
         />
+        <div className="absolute h-[650px] inset-0 bg-black/20" />
       </section>
 
-      <section id="destination-results" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-10 sm:px-8 sm:py-14">
+      <section className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-14">
         {/* Centered Heading */}
         <div className="mb-8 text-center">
-          <h2 className="font-display text-3xl font-semibold text-forest">
-            {type === "forts"
-              ? "Historic Forts"
-              : type === "unesco"
-                ? "UNESCO World Heritage Sites"
-                : selectedCategory
-                  ? `${selectedCategory} Destinations`
-                  : query
-                    ? `Results for “${query}”`
-                    : "Places to remember"}
+          <h2
+            id="places-to-remember"
+            className="font-display text-3xl font-semibold text-forest"
+          >
+            {hasActiveFilters
+              ? `Showing ${matchingDestinations.length} destinations`
+              : query
+                ? `Results for “${query}”`
+                : "Places to remember"}
           </h2>
-
           <p className="mt-2 text-sm text-forest/60">
             Discover beautiful places across Maharashtra.
           </p>
@@ -196,6 +195,7 @@ export default async function DestinationsPage({ searchParams }) {
 
         {/* Full Width Destination Filters */}
         <div className="mb-10 w-full">
+
           <DestinationFilters
             initialDestinationType={params?.destinationType || "All"}
             initialSeason={params?.season || "All"}
@@ -208,19 +208,23 @@ export default async function DestinationsPage({ searchParams }) {
               <Link
                 href="/destinations"
                 scroll={false}
-                className="text-sm font-semibold text-leaf underline underline-offset-4 hover:text-forest"
+                className="text-sm font-semibold text-forest underline underline-offset-4 hover:text-forest"
               >
                 View all destinations
               </Link>
             </div>
           )}
+
         </div>
 
         {/* Destination Results */}
         {matchingDestinations.length > 0 ? (
-          <DestinationsGrid destinations={matchingDestinations} />
+          <DestinationsGrid
+            destinations={matchingDestinations}
+          />
         ) : (
           <div className="rounded-2xl border border-forest/10 bg-white px-6 py-14 text-center">
+
             <h3 className="font-display text-2xl font-semibold text-forest">
               No destinations found
             </h3>
@@ -236,8 +240,10 @@ export default async function DestinationsPage({ searchParams }) {
             >
               View all destinations
             </Link>
+            <div className="absolute h-[650px] inset-0 bg-black/20" />
           </div>
         )}
+
       </section>
     </main>
   );
