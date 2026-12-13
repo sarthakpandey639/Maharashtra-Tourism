@@ -75,11 +75,11 @@ export default function BookingModal({
       phone: isForOther ? guestPhone.trim() : phone.trim(),
       guestDetails: isForOther
         ? {
-            name: guestName.trim(),
-            phone: guestPhone.trim(),
-            email: guestEmail.trim(),
-            relation: guestRelation,
-          }
+          name: guestName.trim(),
+          phone: guestPhone.trim(),
+          email: guestEmail.trim(),
+          relation: guestRelation,
+        }
         : null,
       from: tripPlan.origin.name,
       originId: tripPlan.origin.id,
@@ -213,22 +213,20 @@ export default function BookingModal({
                   <button
                     type="button"
                     onClick={() => setBookingFor("self")}
-                    className={`rounded-xl border py-2 text-xs font-semibold transition ${
-                      bookingFor === "self"
-                        ? "border-forest bg-forest text-white"
-                        : "border-forest/20 bg-white text-forest hover:bg-forest/5"
-                    }`}
+                    className={`rounded-xl border py-2 text-xs font-semibold transition ${bookingFor === "self"
+                      ? "border-forest bg-forest text-white"
+                      : "border-forest/20 bg-white text-forest hover:bg-forest/5"
+                      }`}
                   >
                     For Myself
                   </button>
                   <button
                     type="button"
                     onClick={() => setBookingFor("other")}
-                    className={`rounded-xl border py-2 text-xs font-semibold transition ${
-                      bookingFor === "other"
-                        ? "border-forest bg-forest text-white"
-                        : "border-forest/20 bg-white text-forest hover:bg-forest/5"
-                    }`}
+                    className={`rounded-xl border py-2 text-xs font-semibold transition ${bookingFor === "other"
+                      ? "border-forest bg-forest text-white"
+                      : "border-forest/20 bg-white text-forest hover:bg-forest/5"
+                      }`}
                   >
                     For Someone Else
                   </button>
@@ -261,7 +259,10 @@ export default function BookingModal({
                       </label>
                       <input
                         type="tel"
+                        inputMode="tel"
                         required
+                        pattern="^\+?[0-9\s\-]{10,15}$"
+                        title="Enter a valid 10–15 digit phone number"
                         placeholder="+91 98XXXXXXXX"
                         value={guestPhone}
                         onChange={(e) => setGuestPhone(e.target.value)}
@@ -312,6 +313,7 @@ export default function BookingModal({
                   <input
                     type="date"
                     required
+                    min={new Date().toISOString().split("T")[0]}
                     value={travelDate}
                     onChange={(e) => {
                       setTravelDate(e.target.value);
@@ -344,7 +346,10 @@ export default function BookingModal({
                   </label>
                   <input
                     type="tel"
+                    inputMode="tel"
                     required
+                    pattern="^\+?[0-9\s\-]{10,15}$"
+                    title="Enter a valid 10–15 digit phone number"
                     placeholder="+91 98XXXXXXXX"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
@@ -391,11 +396,10 @@ export default function BookingModal({
                       type="button"
                       key={option}
                       onClick={() => setTier(option)}
-                      className={`rounded-xl border py-2 text-xs font-semibold transition ${
-                        tier === option
-                          ? "border-forest bg-forest text-white"
-                          : "border-forest/20 bg-white text-forest hover:bg-forest/5"
-                      }`}
+                      className={`rounded-xl border py-2 text-xs font-semibold transition ${tier === option
+                        ? "border-forest bg-forest text-white"
+                        : "border-forest/20 bg-white text-forest hover:bg-forest/5"
+                        }`}
                     >
                       {option}
                     </button>

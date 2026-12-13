@@ -1017,16 +1017,6 @@ const additionalDestinations = [
     visits: 689413,
   },
   {
-    slug: "tarkarli-beach",
-    name: "Tarkarli Beach",
-    image: "FirstPageSceneryImage.jpg.jpeg",
-    district: "Sindhudurg",
-    description: "A Konkan beach known for clear water and coastal scenery.",
-    category: "Coast",
-    bestSeason: ["Winter"],
-    visits: 697332,
-  },
-  {
     slug: "devbag-beach",
     name: "Devbag Beach",
     image: "FirstPageSceneryImage.jpg.jpeg",

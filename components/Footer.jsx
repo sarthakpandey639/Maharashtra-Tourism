@@ -12,12 +12,12 @@ const popularDestinations = [
 ];
 
 const categories = [
-  "Heritage",
-  "Hill station",
-  "Spiritual",
-  "Coast",
-  "Nature",
-  "Waterfall",
+  { label: "Heritage", value: "Heritage" },
+  { label: "Hill station", value: "Hill station" },
+  { label: "Spiritual", value: "Spiritual" },
+  { label: "Coastline", value: "Coast" },
+  { label: "Nature", value: "Nature" },
+  { label: "Waterfall", value: "Waterfall" },
 ];
 
 const linkStyle = {
@@ -166,7 +166,7 @@ export default function Footer() {
 
             <Link href="/" style={linkStyle}>Home</Link>
             <Link href="/destinations" style={linkStyle}>All Destinations</Link>
-            <Link href="/#map" style={linkStyle}>Explore Map</Link>
+            <Link href="/#maharashtra-map" style={linkStyle}>Explore Map</Link>
           </div>
 
           {/* POPULAR DESTINATIONS */}
@@ -190,26 +190,26 @@ export default function Footer() {
 
             {categories.map((category) => (
               <Link
-                key={category}
-                href={`/destinations?category=${encodeURIComponent(category)}`}
+                key={category.value}
+                href={`/destinations?category=${encodeURIComponent(category)}#destination-results`}
                 style={linkStyle}
               >
-                {category}
+                {category.label}
               </Link>
             ))}
           </div>
         </div>
 
         <div>
-            <h3 style={headingStyle}>
+          <h3 style={headingStyle}>
             legal
-            </h3>
-            <Link href="/terms-and-conditions" style={linkStyle}>
-                Terms & Conditions
-            </Link>
-            <Link href="/privacy-policy" style={linkStyle}>
+          </h3>
+          <Link href="/terms-and-conditions" style={linkStyle}>
+            Terms & Conditions
+          </Link>
+          <Link href="/privacy-policy" style={linkStyle}>
             Privacy Policy
-            </Link>
+          </Link>
         </div>
 
         {/* COPYRIGHT */}

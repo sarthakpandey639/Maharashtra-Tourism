@@ -1,6 +1,6 @@
-
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export default function DestinationFilters({
@@ -11,19 +11,38 @@ export default function DestinationFilters({
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  const [destinationType, setDestinationType] = useState(initialDestinationType);
+  const [season, setSeason] = useState(initialSeason);
+  const [query, setQuery] = useState(initialQuery);
+
+  useEffect(() => {
+    setDestinationType(initialDestinationType);
+    setSeason(initialSeason);
+    setQuery(initialQuery);
+  }, [initialDestinationType, initialSeason, initialQuery]);
+
+  useEffect(() => {
+    const hasFilter =
+      searchParams.get("category") ||
+      searchParams.get("type") ||
+      searchParams.get("destinationType") ||
+      searchParams.get("q");
+    if (hasFilter) {
+      document
+        .getElementById("destination-results")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [searchParams]);
+  
   function handleSubmit(event) {
     event.preventDefault();
 
-    const formData = new FormData(event.currentTarget);
-
     const params = new URLSearchParams(searchParams.toString());
-
-    const destinationType = formData.get("destinationType");
-    const season = formData.get("season");
-    const query = formData.get("q");
 
     if (destinationType && destinationType !== "All") {
       params.set("destinationType", destinationType);
+      params.delete("category");
+      params.delete("type");
     } else {
       params.delete("destinationType");
     }
@@ -34,14 +53,13 @@ export default function DestinationFilters({
       params.delete("season");
     }
 
-    if (query?.trim()) {
+    if (query.trim()) {
       params.set("q", query.trim());
     } else {
       params.delete("q");
     }
 
     const queryString = params.toString();
-
     router.push(
       queryString ? `/destinations?${queryString}` : "/destinations",
       { scroll: false }
@@ -73,7 +91,8 @@ export default function DestinationFilters({
 
           <select
             name="destinationType"
-            defaultValue={initialDestinationType}
+            value={destinationType}
+            onChange={(e) => setDestinationType(e.target.value)}
             className="h-12 w-full rounded-xl border border-forest/15 bg-cream/40 px-4 text-sm text-forest outline-none focus:border-leaf"
           >
             <option value="All">All Destinations</option>
@@ -94,7 +113,8 @@ export default function DestinationFilters({
 
           <select
             name="season"
-            defaultValue={initialSeason}
+            value={season}
+            onChange={(e) => setSeason(e.target.value)}
             className="h-12 w-full rounded-xl border border-forest/15 bg-cream/40 px-4 text-sm text-forest outline-none focus:border-leaf"
           >
             <option value="All">Any Season</option>
@@ -114,7 +134,8 @@ export default function DestinationFilters({
           <input
             type="search"
             name="q"
-            defaultValue={initialQuery}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder="Search places..."
             className="h-12 w-full rounded-xl border border-forest/15 bg-cream/40 px-4 text-sm text-forest outline-none placeholder:text-forest/40 focus:border-leaf"
           />

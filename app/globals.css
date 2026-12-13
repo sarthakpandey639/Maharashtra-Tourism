@@ -76,3 +76,14 @@ body {
 .leaflet-container .leaflet-tile {
   visibility: visible;
 }
+
+.goog-te-banner-frame.skiptranslate,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+#goog-gt-tt,
+.goog-te-balloon-frame {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}

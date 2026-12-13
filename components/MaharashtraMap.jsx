@@ -31,6 +31,45 @@ const categoryColors = {
   Other: "#2563eb",
 };
 
+const MAHARASHTRA_COASTLINE_GEOJSON = {
+  type: "FeatureCollection",
+  features: [
+    {
+      type: "Feature",
+      properties: { name: "Maharashtra Konkan Coastline (720+ km)" },
+      geometry: {
+        type: "LineString",
+        coordinates: [
+          [72.735, 20.13],   // Bordi / Dahanu (Palghar)
+          [72.725, 19.97],   // Dahanu
+          [72.685, 19.79],   // Tarapur / Chinchani
+          [72.71, 19.62],    // Kelva / Palghar coast
+          [72.76, 19.45],    // Arnala / Virar
+          [72.79, 19.28],    // Vasai / Gorai
+          [72.81, 19.07],    // Mumbai (Juhu / Bandra)
+          [72.815, 18.91],   // Colaba / Marine Drive
+          [72.87, 18.65],    // Alibaug (Raigad)
+          [72.92, 18.45],    // Kashid
+          [72.96, 18.3],     // Murud-Janjira
+          [73.01, 18.04],    // Shrivardhan
+          [73.025, 17.99],   // Harihareshwar
+          [73.11, 17.76],    // Dapoli / Harnai (Ratnagiri)
+          [73.19, 17.48],    // Guhagar
+          [73.265, 17.145],  // Ganpatipule
+          [73.285, 16.99],   // Ratnagiri
+          [73.32, 16.75],    // Purnagad / Rajapur coast
+          [73.335, 16.56],   // Vijaydurg (Sindhudurg)
+          [73.375, 16.38],   // Devgad
+          [73.46, 16.06],    // Malvan
+          [73.49, 16.0],     // Tarkarli
+          [73.63, 15.86],    // Vengurla
+          [73.665, 15.74],   // Redi / Terekhol (Goa border)
+        ],
+      },
+    },
+  ],
+};
+
 // Marker icon
 function createMarkerIcon(color, selected = false) {
   const size = selected ? 28 : 18;
@@ -87,10 +126,7 @@ function createRedMarkerIcon() {
 function isValidBoundary(geometry) {
   return (
     geometry &&
-    (
-      geometry.type === "Polygon" ||
-      geometry.type === "MultiPolygon"
-    )
+    (geometry.type === "Polygon" || geometry.type === "MultiPolygon")
   );
 }
 
@@ -99,6 +135,7 @@ function MapController({
   selectedPlace,
   boundaryData,
   districtData,
+  highlightData,
   mapHighlight,
 }) {
   const map = useMap();
@@ -127,6 +164,20 @@ function MapController({
     }
   }, [map, mapHighlight, districtData]);
 
+  // Zoom to coastline when coast highlight mode is active
+  useEffect(() => {
+    if (mapHighlight === "coast" && highlightData) {
+      const bounds = L.geoJSON(highlightData).getBounds();
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, {
+          padding: [35, 35],
+          maxZoom: 8,
+          animate: true,
+        });
+      }
+    }
+  }, [map, mapHighlight, highlightData]);
+
   // Move only when a NEW place is selected
   useEffect(() => {
     if (!selectedPlace) {
@@ -151,11 +202,9 @@ function MapController({
       }
     }
 
-    map.flyTo(
-      [selectedPlace.latitude, selectedPlace.longitude],
-      12,
-      { duration: 1.2 }
-    );
+    map.flyTo([selectedPlace.latitude, selectedPlace.longitude], 12, {
+      duration: 1.2,
+    });
   }, [map, selectedPlace, boundaryData]);
 
   return null;
@@ -204,11 +253,8 @@ export default function MaharashtraMap() {
 
   // Load Maharashtra districts
   useEffect(() => {
-
     async function loadDistricts() {
-
       try {
-
         const response = await fetch(
           "/data/maharashtra-districts-36.geojson"
         );
@@ -219,34 +265,21 @@ export default function MaharashtraMap() {
 
         const data = await response.json();
 
-        if (
-          !data.features ||
-          data.features.length !== 36
-        ) {
+        if (!data.features || data.features.length !== 36) {
           throw new Error("Expected 36 district boundaries.");
         }
 
-        console.log(
-          "Maharashtra districts loaded:",
-          data.features.length
-        );
+        console.log("Maharashtra districts loaded:", data.features.length);
 
         setDistrictData(data);
-
       } catch (error) {
-
         console.error("District loading error:", error);
-
         setError(error.message);
-
       }
-
     }
 
     loadDistricts();
-
   }, []);
-
 
   useEffect(() => {
     async function loadHighlight() {
@@ -264,13 +297,7 @@ export default function MaharashtraMap() {
         }
 
         if (mapHighlight === "coast") {
-          const response = await fetch(
-            "/data/maharashtra-coastline.geojson"
-          );
-
-          if (response.ok) {
-            setHighlightData(await response.json());
-          }
+          setHighlightData(MAHARASHTRA_COASTLINE_GEOJSON);
         }
       } catch (error) {
         console.error("Highlight loading error:", error);
@@ -308,7 +335,6 @@ export default function MaharashtraMap() {
         }
 
         setApiPlaces(Array.isArray(data) ? data : []);
-
       } catch (error) {
         if (error.name !== "AbortError") {
           console.error(error);
@@ -326,7 +352,6 @@ export default function MaharashtraMap() {
       clearTimeout(timer);
       controller.abort();
     };
-
   }, [searchText, showSuggestions]);
 
   // Local tourist places
@@ -342,8 +367,7 @@ export default function MaharashtraMap() {
         place.lon &&
         !localPlaces.some(
           (local) =>
-            local.name.toLowerCase() ===
-            (place.name || "").toLowerCase()
+            local.name.toLowerCase() === (place.name || "").toLowerCase()
         )
       );
     })
@@ -354,16 +378,11 @@ export default function MaharashtraMap() {
       longitude: Number(place.lon),
       description: place.display_name,
       category: "Other",
-      geojson: isValidBoundary(place.geojson)
-        ? place.geojson
-        : null,
+      geojson: isValidBoundary(place.geojson) ? place.geojson : null,
     }));
 
   // Combined results
-  const filteredPlaces = [
-    ...localPlaces,
-    ...convertedApiPlaces,
-  ];
+  const filteredPlaces = [...localPlaces, ...convertedApiPlaces];
 
   // Select place
   function handleSelectPlace(place) {
@@ -373,9 +392,7 @@ export default function MaharashtraMap() {
     setApiPlaces([]);
 
     setBoundaryData(
-      isValidBoundary(place.geojson)
-        ? place.geojson
-        : null
+      isValidBoundary(place.geojson) ? place.geojson : null
     );
   }
 
@@ -389,6 +406,7 @@ export default function MaharashtraMap() {
     lineCap: "round",
     lineJoin: "round",
   });
+
   // District popup
   const onEachDistrict = (feature, layer) => {
     const districtName =
@@ -411,20 +429,17 @@ export default function MaharashtraMap() {
       },
 
       mouseout: (event) => {
-        event.target.setStyle(districtStyle);
+        event.target.setStyle(districtStyle());
       },
     });
   };
 
   return (
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
-
       {/* LEFT SIDE */}
       <div className="w-full">
-
         {/* Search */}
         <div className="relative z-[1000]">
-
           <h2 className="mb-2 text-lg font-bold text-gray-800">
             Explore Maharashtra
           </h2>
@@ -464,7 +479,6 @@ export default function MaharashtraMap() {
           {/* Suggestions */}
           {showSuggestions && searchText.trim() !== "" && (
             <div className="absolute left-0 right-0 top-full mt-1 max-h-64 overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-xl">
-
               {searchLoading && (
                 <p className="p-4 text-sm text-blue-600">
                   Searching Maharashtra...
@@ -472,9 +486,7 @@ export default function MaharashtraMap() {
               )}
 
               {!searchLoading && searchError && (
-                <p className="p-4 text-sm text-red-600">
-                  {searchError}
-                </p>
+                <p className="p-4 text-sm text-red-600">{searchError}</p>
               )}
 
               {!searchLoading &&
@@ -504,7 +516,6 @@ export default function MaharashtraMap() {
                     No places found in Maharashtra.
                   </p>
                 )}
-
             </div>
           )}
         </div>
@@ -519,7 +530,6 @@ export default function MaharashtraMap() {
         {/* Selected Place Details */}
         {selectedPlace && (
           <div className="mt-5 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-
             <h3 className="font-bold text-gray-800">
               📍 {selectedPlace.name}
             </h3>
@@ -529,9 +539,7 @@ export default function MaharashtraMap() {
             </p>
 
             <div className="mt-3">
-
               <div className="mt-3">
-
                 {boundaryData ? (
                   <p className="text-sm font-medium text-green-700">
                     ✓ Actual geographical boundary displayed in red.
@@ -543,33 +551,24 @@ export default function MaharashtraMap() {
                 )}
 
                 <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${selectedPlace.latitude},${selectedPlace.longitude}`)}`}
-                  target="\_blank"
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                    `${selectedPlace.latitude},${selectedPlace.longitude}`
+                  )}`}
+                  target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-block rounded-lg bg-lime-600 px-4 py-2 text-sm font-semibold text-white no-underline transition hover\:bg-lime-700"
-
+                  className="mt-3 inline-block rounded-lg bg-lime-600 px-4 py-2 text-sm font-semibold text-white no-underline transition hover:bg-lime-700"
                 >
-
                   Open in Google Maps ↗
-
-
-                  &#x20;</a>
-
+                </a>
               </div>
-
-
             </div>
-
           </div>
         )}
-
       </div>
 
       {/* RIGHT SIDE MAP */}
       <div className="w-full">
-
         <div className="h-[480px] w-full overflow-hidden rounded-2xl border border-gray-300 shadow-md lg:h-[520px]">
-
           <MapContainer
             center={[19.7515, 76.5]}
             zoom={6.5}
@@ -584,9 +583,8 @@ export default function MaharashtraMap() {
             zoomControl={false}
             className="h-full w-full"
           >
-
             <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              attribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               maxZoom={19}
             />
@@ -595,11 +593,11 @@ export default function MaharashtraMap() {
               selectedPlace={selectedPlace}
               boundaryData={boundaryData}
               districtData={districtData}
+              highlightData={highlightData}
               mapHighlight={mapHighlight}
             />
 
             {/* Maharashtra District Boundaries */}
-
             {districtData && (
               <GeoJSON
                 key={`districts-${mapHighlight}`}
@@ -609,20 +607,7 @@ export default function MaharashtraMap() {
               />
             )}
 
-            {/* Maharashtra State / Coastline Highlight */}
-            {highlightData && (
-              <GeoJSON
-                key={mapHighlight}
-                data={highlightData}
-                style={{
-                  color: "#dc2626",
-                  weight: 1.8,
-                  opacity: 0.95,
-                  fillOpacity: 0,
-                }}
-              />
-            )}
-
+            {/* Maharashtra State Outer Boundary */}
             {maharashtraBoundary && (
               <GeoJSON
                 data={maharashtraBoundary}
@@ -632,8 +617,31 @@ export default function MaharashtraMap() {
                   opacity: 0.85,
                   fillOpacity: 0,
                 })}
-                ca
                 interactive={false}
+              />
+            )}
+
+            {/* Maharashtra State / Coastline Highlight (rendered ABOVE maharashtraBoundary in blue) */}
+            {highlightData && (
+              <GeoJSON
+                key={`${mapHighlight}-${highlightData.features?.length || 0}`}
+                data={highlightData}
+                style={
+                  mapHighlight === "coast"
+                    ? {
+                      color: "#0284c7",
+                      weight: 5,
+                      opacity: 1,
+                      lineCap: "round",
+                      lineJoin: "round",
+                    }
+                    : {
+                      color: "#dc2626",
+                      weight: 1.8,
+                      opacity: 0.95,
+                      fillOpacity: 0,
+                    }
+                }
               />
             )}
 
@@ -658,10 +666,7 @@ export default function MaharashtraMap() {
               return (
                 <Marker
                   key={place.id}
-                  position={[
-                    place.latitude,
-                    place.longitude,
-                  ]}
+                  position={[place.latitude, place.longitude]}
                   icon={createMarkerIcon(
                     categoryColors[place.category] || "#2563eb",
                     isSelected
@@ -670,10 +675,7 @@ export default function MaharashtraMap() {
                 >
                   <Popup>
                     <div style={{ minWidth: "190px" }}>
-
-                      <h3 className="text-base font-bold">
-                        {place.name}
-                      </h3>
+                      <h3 className="text-base font-bold">{place.name}</h3>
 
                       <p
                         className="mt-1 text-sm font-semibold"
@@ -688,19 +690,16 @@ export default function MaharashtraMap() {
                         {place.description}
                       </p>
 
-                      {selectedPlace?.name && (
-                        <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                            `${place.latitude},${place.longitude}`
-                          )}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-3 inline-block rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white"
-                        >
-                          Open in Google Maps ↗
-                        </a>
-                      )}
-
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                          `${place.latitude},${place.longitude}`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-block rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white"
+                      >
+                        Open in Google Maps ↗
+                      </a>
                     </div>
                   </Popup>
                 </Marker>
@@ -721,9 +720,7 @@ export default function MaharashtraMap() {
                 >
                   <Popup>
                     <div>
-                      <h3 className="font-bold">
-                        {selectedPlace.name}
-                      </h3>
+                      <h3 className="font-bold">{selectedPlace.name}</h3>
 
                       <p className="mt-2 text-sm text-gray-600">
                         {selectedPlace.description}
@@ -745,13 +742,9 @@ export default function MaharashtraMap() {
 
             <ZoomControl position="bottomright" />
             <ScaleControl position="bottomleft" />
-
           </MapContainer>
-
         </div>
-
       </div>
-
     </div>
   );
 }

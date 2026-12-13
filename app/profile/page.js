@@ -9,6 +9,7 @@ import { useAuth } from "../../context/AuthContext";
 import destinations from "../../data/destinations";
 import { ORIGIN_CITIES } from "../../data/tripPlannerData";
 import MyReviews from "../../components/MyReviews";
+import { triggerGoogleTranslate } from "../../components/GoogleTranslate";
 
 const LANDMARK_BANNERS = [
   { id: "default", label: "Forest Classic", src: "" },
@@ -138,6 +139,7 @@ function ProfileContent() {
     const visitedSlugs = new Set();
 
     bookings.forEach((trip) => {
+      if (trip.status === "cancelled") return;
       if (trip.travelDate && trip.travelDate < today) {
         past.push(trip);
         (trip.destinationSlugs || []).forEach((s) => visitedSlugs.add(s));
@@ -183,6 +185,7 @@ function ProfileContent() {
 
   const handleSaveProfile = (e) => {
     e.preventDefault();
+    const prevLang = user.language || "en";
     updateProfile({
       name,
       bio,
@@ -193,10 +196,24 @@ function ProfileContent() {
       phone,
       language,
     });
-    document.documentElement.lang = language;
+    localStorage.setItem("vizitorz_lang", language);
+    if (language !== prevLang) {
+      triggerGoogleTranslate(language);
+    }
     setEditing(false);
   };
 
+  <select
+    id="edit-language"
+    translate="no"
+    value={language}
+    onChange={(e) => setLanguage(e.target.value)}
+    className="notranslate mt-1.5 h-11 w-full rounded-xl border border-forest/20 bg-cream/40 px-3 text-sm text-forest outline-none focus:border-forest"
+  >
+    <option value="en">English</option>
+    <option value="hi">हिन्दी</option>
+    <option value="mr">मराठी</option>
+  </select>;
   const handlePasswordSubmit = (e) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
@@ -876,7 +893,6 @@ function ProfileContent() {
 
                 {/* My Reviews */}
                 <MyReviews userEmail={user.email} />
-
               </div>
             )}
           </div>

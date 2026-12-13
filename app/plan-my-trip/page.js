@@ -321,7 +321,11 @@ function PlanMyTripContent() {
     });
 
     setTripPlan(plan);
-    setActiveModeId("roadways");
+    const preferred = activeModeId || user?.preferredTransport || "roadways";
+    const validMode = plan.modes.some((m) => m.id === preferred)
+      ? preferred
+      : "roadways";
+    setActiveModeId(validMode);
   };
 
   const handleCopyShareLink = () => {
@@ -627,7 +631,9 @@ function PlanMyTripContent() {
                     Log in to Continue
                   </button>
                   <Link
-                    href="/register"
+                    href={`/register?redirect=${encodeURIComponent(
+                      `/plan-my-trip?destinations=${selectedSlugs.join(",")}`,
+                    )}`}
                     className="whitespace-nowrap rounded-full border border-white/35 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
                   >
                     Register
@@ -775,6 +781,7 @@ function PlanMyTripContent() {
                 </label>
                 <input
                   type="date"
+                  min={new Date().toISOString().split("T")[0]}
                   value={travelDate}
                   onChange={(e) => setTravelDate(e.target.value)}
                   className="w-full rounded-xl border border-forest/25 bg-cream px-3 py-2 text-sm text-forest"
@@ -1024,7 +1031,9 @@ function PlanMyTripContent() {
               </h3>
               <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {tripPlan.allLegs.map((leg) => {
-                  const stopInfo = leg.toSlug ? dbDetailsBySlug[leg.toSlug] : null;
+                  const stopInfo = leg.toSlug
+                    ? dbDetailsBySlug[leg.toSlug]
+                    : null;
                   return (
                     <div
                       key={`${leg.legNumber}-${leg.toName}`}
@@ -1162,7 +1171,8 @@ function PlanMyTripContent() {
               {recentBookings.slice(0, 6).map((b) => {
                 const isCancelled = b.status === "cancelled";
                 const hasTripConflict =
-                  !isCancelled && (conflictMap.has(b.id) || b.bookedWithConflict);
+                  !isCancelled &&
+                  (conflictMap.has(b.id) || b.bookedWithConflict);
 
                 return (
                   <div

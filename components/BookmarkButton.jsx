@@ -1,18 +1,23 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
 
 export default function BookmarkButton({ slug, name }) {
     const { user, toggleBookmark } = useAuth();
     const router = useRouter();
+    const pathname = usePathname();
     const isSaved = Boolean(user?.bookmarks?.includes(slug));
 
     const handleClick = (e) => {
         e.preventDefault();
         e.stopPropagation();
         if (!user) {
-            router.push("/login?redirect=/destinations");
+            const currentPath =
+                typeof window !== "undefined"
+                    ? `${window.location.pathname}${window.location.search}`
+                    : pathname;
+            router.push(`/login?redirect=${encodeURIComponent(currentPath)}`);
             return;
         }
         toggleBookmark(slug);
@@ -24,8 +29,8 @@ export default function BookmarkButton({ slug, name }) {
             aria-label={isSaved ? `Remove ${name} from bookmarks` : `Bookmark ${name}`}
             title={isSaved ? "Saved to bookmarks" : "Bookmark this place"}
             className={`absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full backdrop-blur transition ${isSaved
-                    ? "bg-leaf text-forest shadow"
-                    : "bg-forest/75 text-white hover:bg-forest"
+                ? "bg-leaf text-forest shadow"
+                : "bg-forest/75 text-white hover:bg-forest"
                 }`}
         >
             <svg

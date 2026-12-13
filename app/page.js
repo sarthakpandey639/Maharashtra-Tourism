@@ -1,7 +1,6 @@
 import Link from "next/link";
 import destinations from "../data/destinations";
 import MaharashtraMapLoader from "../components/MaharashtraMapLoader";
-import Footer from "../components/Footer";
 
 export default function HomePage() {
   const popularDestinations = [...destinations].filter(
@@ -201,7 +200,7 @@ export default function HomePage() {
               </Link>
 
               {/* Heritage */}
-              <Link href="	/destinations?category=Heritage" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="/destinations?category=Heritage" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/Heritage.png" alt="Heritage" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -241,7 +240,7 @@ export default function HomePage() {
               </Link>
 
               {/* Culture */}
-              <Link href="destinations?category=Culture" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
+              <Link href="/destinations?category=Culture" className="group relative h-[350px] w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[280px]">
                 <img src="/images/Culture.png" alt="Culture" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-5">
@@ -421,7 +420,6 @@ export default function HomePage() {
           </div>
         </section>
       </main>
-      <Footer />
     </>
   );
 }
