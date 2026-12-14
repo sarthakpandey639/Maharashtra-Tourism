@@ -141,53 +141,67 @@ function MapController({
   const map = useMap();
 
   const lastSelectedId = useRef(null);
-  const districtsZoomed = useRef(false);
+  const initialFitDone = useRef(false);
 
-  // Zoom to Maharashtra districts only once when district mode loads
+  // Initial Maharashtra map positioning
   useEffect(() => {
-    if (
-      mapHighlight === "districts" &&
-      districtData &&
-      !districtsZoomed.current
-    ) {
-      const bounds = L.geoJSON(districtData).getBounds();
+    if (!districtData || initialFitDone.current) return;
 
-      if (bounds.isValid()) {
-        districtsZoomed.current = true;
+    const bounds = L.geoJSON(districtData).getBounds();
 
-        map.fitBounds(bounds, {
-          padding: [25, 25],
-          maxZoom: 7,
-          animate: false,
-        });
-      }
+    if (bounds.isValid()) {
+      map.fitBounds(bounds, {
+        padding: [25, 25],
+        maxZoom: 7,
+        animate: false,
+      });
+
+      initialFitDone.current = true;
+    }
+  }, [map, districtData]);
+
+  // District highlighting
+  useEffect(() => {
+    if (mapHighlight !== "districts" || !districtData) return;
+
+    const bounds = L.geoJSON(districtData).getBounds();
+
+    if (bounds.isValid()) {
+      map.fitBounds(bounds, {
+        padding: [30, 30],
+        maxZoom: 7,
+        animate: true,
+      });
     }
   }, [map, mapHighlight, districtData]);
 
-  // Zoom to coastline when coast highlight mode is active
+  // Coastline highlighting
   useEffect(() => {
-    if (mapHighlight === "coast" && highlightData) {
-      const bounds = L.geoJSON(highlightData).getBounds();
-      if (bounds.isValid()) {
-        map.fitBounds(bounds, {
-          padding: [35, 35],
-          maxZoom: 8,
-          animate: true,
-        });
-      }
+    if (mapHighlight !== "coast" || !highlightData) return;
+
+    const bounds = L.geoJSON(highlightData).getBounds();
+
+    if (bounds.isValid()) {
+      map.fitBounds(bounds, {
+        padding: [35, 35],
+        maxZoom: 9,
+        animate: true,
+      });
     }
   }, [map, mapHighlight, highlightData]);
 
-  // Move only when a NEW place is selected
+  // Selected place positioning
   useEffect(() => {
     if (!selectedPlace) {
       lastSelectedId.current = null;
       return;
     }
 
-    if (lastSelectedId.current === selectedPlace.id) return;
+    const selectionKey = `${selectedPlace.id}`;
 
-    lastSelectedId.current = selectedPlace.id;
+    if (lastSelectedId.current === selectionKey) return;
+
+    lastSelectedId.current = selectionKey;
 
     if (boundaryData) {
       const bounds = L.geoJSON(boundaryData).getBounds();
@@ -198,13 +212,16 @@ function MapController({
           maxZoom: 12,
           duration: 1.2,
         });
+
         return;
       }
     }
 
-    map.flyTo([selectedPlace.latitude, selectedPlace.longitude], 12, {
-      duration: 1.2,
-    });
+    map.flyTo(
+      [selectedPlace.latitude, selectedPlace.longitude],
+      12,
+      { duration: 1.2 }
+    );
   }, [map, selectedPlace, boundaryData]);
 
   return null;
@@ -256,7 +273,7 @@ export default function MaharashtraMap() {
     async function loadDistricts() {
       try {
         const response = await fetch(
-          "/data/maharashtra-districts-36.geojson"
+          "/data/maharashtra-districts-36-wgs84.geojson"
         );
 
         if (!response.ok) {
@@ -398,14 +415,14 @@ export default function MaharashtraMap() {
 
   // District style
   const districtStyle = () => ({
-    color: mapHighlight === "districts" ? "#ff0000" : "#1e40af",
-    weight: mapHighlight === "districts" ? 1.8 : 1.2,
-    opacity: 1,
-    fillColor: "#ff0000",
-    fillOpacity: 0,
-    lineCap: "round",
-    lineJoin: "round",
-  });
+  color: "#dc2626",
+  weight: 1.8,
+  opacity: 1,
+  fillColor: "#dc2626",
+  fillOpacity: 0,
+  lineCap: "round",
+  lineJoin: "round",
+});
 
   // District popup
   const onEachDistrict = (feature, layer) => {
@@ -423,8 +440,8 @@ export default function MaharashtraMap() {
       mouseover: (event) => {
         event.target.setStyle({
           weight: mapHighlight === "districts" ? 2 : 2.5,
-          color: mapHighlight === "districts" ? "#b91c1c" : "#1d4ed8",
-          fillOpacity: mapHighlight === "districts" ? 0.04 : 0.25,
+          color: "#991b1b",
+          fillOpacity: 0.04,
         });
       },
 

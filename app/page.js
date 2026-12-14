@@ -12,8 +12,6 @@ export default function HomePage() {
   return (
     <>
       <main>
-        {/* Continuous Background for Hero + Discover Maharashtra */}
-        {/* Continuous Video Background for Hero + Discover Maharashtra */}
         <div className="hero-backdrop relative -mt-20 text-white">
 
           {/* Background Video */}

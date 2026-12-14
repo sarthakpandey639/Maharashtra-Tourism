@@ -33,7 +33,7 @@ export default function DestinationFilters({
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [searchParams]);
-  
+
   function handleSubmit(event) {
     event.preventDefault();
 
@@ -92,16 +92,48 @@ export default function DestinationFilters({
           <select
             name="destinationType"
             value={destinationType}
-            onChange={(e) => setDestinationType(e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+
+              setDestinationType(value);
+
+              const params = new URLSearchParams(searchParams.toString());
+
+              if (value === "All") {
+                params.delete("destinationType");
+              } else {
+                params.set("destinationType", value);
+              }
+
+              params.delete("category");
+              params.delete("type");
+
+              const queryString = params.toString();
+
+              router.push(
+                queryString ? `/destinations?${queryString}` : "/destinations",
+                { scroll: false }
+              );
+            }}
+
             className="h-12 w-full rounded-xl border border-forest/15 bg-cream/40 px-4 text-sm text-forest outline-none focus:border-leaf"
           >
             <option value="All">All Destinations</option>
-            <option value="Coast">Coastal</option>
+            <option value="Forts">Forts</option>
+            <option value="Caves">Caves</option>
             <option value="Heritage">Heritage</option>
-            <option value="Hill station">Hill Stations</option>
-            <option value="Nature">Nature</option>
+            <option value="Wildlife">Wildlife</option>
+            <option value="Hill Stations">Hill Stations</option>
+            <option value="Festivals">Festivals</option>
+            <option value="Culture">Culture</option>
+            <option value="Food">Food</option>
             <option value="Spiritual">Spiritual</option>
-            <option value="Waterfall">Waterfalls</option>
+            <option value="Big Cities">Big Cities</option>
+            <option value="Lakes">Lakes</option>
+            <option value="Beaches">Beaches</option>
+            <option value="Nature">Nature</option>
+            <option value="Coastal Town">Coastal Town</option>
+            <option value="Museums">Museums</option>
           </select>
         </div>
 
@@ -114,7 +146,26 @@ export default function DestinationFilters({
           <select
             name="season"
             value={season}
-            onChange={(e) => setSeason(e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+
+              setSeason(value);
+
+              const params = new URLSearchParams(searchParams.toString());
+
+              if (value === "All") {
+                params.delete("season");
+              } else {
+                params.set("season", value);
+              }
+
+              const queryString = params.toString();
+
+              router.push(
+                queryString ? `/destinations?${queryString}` : "/destinations",
+                { scroll: false }
+              );
+            }}
             className="h-12 w-full rounded-xl border border-forest/15 bg-cream/40 px-4 text-sm text-forest outline-none focus:border-leaf"
           >
             <option value="All">Any Season</option>

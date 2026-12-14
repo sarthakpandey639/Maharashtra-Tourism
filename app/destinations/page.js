@@ -118,10 +118,47 @@ export default async function DestinationsPage({ searchParams }) {
           : true;
 
     // Destination Type filter
+    // Destination Type filter
+    const destinationTypeRules = {
+      forts: () =>
+        destinationCategory === "heritage" &&
+        /fort/i.test(destinationName),
+
+      caves: () =>
+        destinationCategory === "heritage" &&
+        /cave/i.test(destinationName),
+
+      heritage: () => destinationCategory === "heritage",
+
+      "hill stations": () => destinationCategory === "hill station",
+
+      wildlife: () =>
+        destinationCategory === "nature" &&
+        /wildlife|sanctuary|national park|tiger reserve|bird sanctuary|bison sanctuary/i.test(
+          destinationText
+        ),
+
+      lakes: () =>
+        destinationCategory === "nature" &&
+        /lake|dam|reservoir/i.test(destinationText),
+
+      beaches: () => destinationCategory === "coast",
+
+      "coastal town": () => destinationCategory === "coast",
+
+      nature: () =>
+        destinationCategory === "nature" ||
+        destinationCategory === "waterfall",
+
+      spiritual: () => destinationCategory === "spiritual",
+    };
+
     const matchesDestinationType =
-      !destinationType ||
-      destinationType === "all" ||
-      destinationCategory === destinationType;
+      !destinationType || destinationType === "all"
+        ? true
+        : destinationTypeRules[destinationType]
+          ? destinationTypeRules[destinationType]()
+          : destinationCategory === destinationType;
 
     // Best Season filter
     const seasonValue =
@@ -182,10 +219,10 @@ export default async function DestinationsPage({ searchParams }) {
             id="places-to-remember"
             className="font-display text-3xl font-semibold text-forest"
           >
-            {hasActiveFilters
-              ? `Showing ${matchingDestinations.length} destinations`
-              : query
-                ? `Results for “${query}”`
+            {query
+              ? `Results for “${query}”`
+              : hasActiveFilters
+                ? `Showing ${matchingDestinations.length} destinations`
                 : "Places to remember"}
           </h2>
           <p className="mt-2 text-sm text-forest/60">
@@ -200,6 +237,7 @@ export default async function DestinationsPage({ searchParams }) {
             initialDestinationType={params?.destinationType || "All"}
             initialSeason={params?.season || "All"}
             initialQuery={query}
+            initialCategory={selectedCategory}
           />
 
           {/* Reset Filters */}
@@ -240,7 +278,6 @@ export default async function DestinationsPage({ searchParams }) {
             >
               View all destinations
             </Link>
-            <div className="absolute h-[650px] inset-0 bg-black/20" />
           </div>
         )}
 

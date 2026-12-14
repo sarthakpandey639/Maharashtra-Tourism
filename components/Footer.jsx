@@ -12,12 +12,21 @@ const popularDestinations = [
 ];
 
 const categories = [
+  { label: "Forts", value: "Forts" },
+  { label: "Caves", value: "Caves" },
   { label: "Heritage", value: "Heritage" },
-  { label: "Hill station", value: "Hill station" },
+  { label: "Wildlife", value: "Wildlife" },
+  { label: "Hill Stations", value: "Hill Stations" },
+  { label: "Festivals", value: "Festivals" },
+  { label: "Culture", value: "Culture" },
+  { label: "Food", value: "Food" },
   { label: "Spiritual", value: "Spiritual" },
-  { label: "Coastline", value: "Coast" },
+  { label: "Big Cities", value: "Big Cities" },
+  { label: "Lakes", value: "Lakes" },
+  { label: "Beaches", value: "Beaches" },
   { label: "Nature", value: "Nature" },
-  { label: "Waterfall", value: "Waterfall" },
+  { label: "Coastal Town", value: "Coastal Town" },
+  { label: "Museums", value: "Museums" },
 ];
 
 const linkStyle = {
@@ -187,16 +196,19 @@ export default function Footer() {
           {/* EXPLORE CATEGORIES */}
           <div>
             <h3 style={headingStyle}>Explore Categories</h3>
+            <div className="grid grid-cols-2 gap-x-4">
 
-            {categories.map((category) => (
-              <Link
-                key={category.value}
-                href={`/destinations?category=${encodeURIComponent(category)}#destination-results`}
-                style={linkStyle}
-              >
-                {category.label}
-              </Link>
-            ))}
+
+              {categories.map((category) => (
+                <Link
+                  key={category.value}
+                  href={`/destinations?category=${encodeURIComponent(category.value)}#destination-results`}
+                  style={linkStyle}
+                >
+                  {category.label}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
 

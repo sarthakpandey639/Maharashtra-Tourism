@@ -11,11 +11,16 @@ export const metadata = {
   },
   description:
     "Explore Maharashtra's diverse landscapes, rich culture, and unforgettable destinations with Vizitorz.",
+
+  icons: {
+    icon: "/favicon.png",
+  },
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
+      
       <body>
         <AuthProvider>
           <RouteHistoryTracker />
