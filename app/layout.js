@@ -3,6 +3,7 @@ import Navbar from "../components/Navbar";
 import { AuthProvider } from "../context/AuthContext";
 import "leaflet/dist/leaflet.css";
 import RouteHistoryTracker from "../components/RouteHistoryTracker";
+import GoogleTranslate from "../components/GoogleTranslate";
 
 export const metadata = {
   title: {
@@ -24,6 +25,7 @@ export default function RootLayout({ children }) {
       <body>
         <AuthProvider>
           <RouteHistoryTracker />
+          <GoogleTranslate />
           <Navbar />
           {children}
         </AuthProvider>

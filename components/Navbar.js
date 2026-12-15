@@ -1,8 +1,9 @@
-
 "use client";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
+import { triggerGoogleTranslate } from "./GoogleTranslate";
 
 const navigation = [
   { label: "Destinations", href: "/destinations" },
@@ -14,14 +15,34 @@ const navigation = [
 export default function Navbar() {
   const { user, updateProfile } = useAuth();
   const pathname = usePathname();
-  const isTransparentPage =
-    pathname === "/" || pathname === "/destinations";
+  const isTransparentPage = pathname === "/" || pathname === "/destinations";
+  const [lang, setLang] = useState("en");
+
+  useEffect(() => {
+    const saved =
+      localStorage.getItem("vizitorz_lang") || user?.language || "en";
+    setLang(saved);
+    document.documentElement.lang = saved;
+    if (saved !== "en" && !document.cookie.includes(`googtrans=/en/${saved}`)) {
+      triggerGoogleTranslate(saved, { reloadOnFallback: false });
+    }
+  }, [user?.language]);
+
+  const handleLanguageChange = (e) => {
+    const nextLang = e.target.value;
+    setLang(nextLang);
+    document.documentElement.lang = nextLang;
+    localStorage.setItem("vizitorz_lang", nextLang);
+    if (user) updateProfile({ language: nextLang });
+    triggerGoogleTranslate(nextLang);
+  };
   return (
     <header
-      className={`${isTransparentPage
+      className={`${
+        isTransparentPage
           ? "absolute top-0 left-0 z-50 w-full bg-transparent"
           : "relative bg-forest"
-        }`}
+      }`}
     >
       <nav
         aria-label="Main navigation"
@@ -29,8 +50,9 @@ export default function Navbar() {
       >
         <Link
           href="/"
-          className={`flex shrink-0 items-center gap-2 text-3xl font-extrabold tracking-wide no-underline drop-shadow-[0_2px_3px_rgba(0,0,0,0.9)] ${isTransparentPage ? "text-white" : "text-white"
-            }`}
+          className={`flex shrink-0 items-center gap-2 text-3xl font-extrabold tracking-wide no-underline drop-shadow-[0_2px_3px_rgba(0,0,0,0.9)] ${
+            isTransparentPage ? "text-white" : "text-white"
+          }`}
         >
           <img
             src="/images/logo1.gif"
@@ -39,7 +61,9 @@ export default function Navbar() {
             height="48"
             className="h-12 w-12 rounded-full object-cover"
           />
-          Vizitorz
+          <span translate="no" className="notranslate">
+            Vizitorz
+          </span>
         </Link>
 
         <div className="order-3 flex w-full items-center justify-center gap-5 text-sm md:order-2 md:w-auto lg:gap-7 lg:text-base">
@@ -47,10 +71,11 @@ export default function Navbar() {
             <Link
               key={item.label}
               href={item.href}
-              className={`whitespace-nowrap font-bold drop-shadow-[0_2px_3px_rgba(0,0,0,0.9)] transition ${isTransparentPage
-                ? "text-white hover:text-yellow-300"
-                : "text-white/85 hover:text-leaf"
-                }`}
+              className={`whitespace-nowrap font-bold drop-shadow-[0_2px_3px_rgba(0,0,0,0.9)] transition ${
+                isTransparentPage
+                  ? "text-white hover:text-yellow-300"
+                  : "text-white/85 hover:text-leaf"
+              }`}
             >
               {item.label}
             </Link>
@@ -101,18 +126,15 @@ export default function Navbar() {
           </label>
           <select
             id="language"
-            value={user?.language || "en"}
-            onChange={(e) => {
-              document.documentElement.lang = e.target.value;
-              if (user) updateProfile({ language: e.target.value });
-            }}
-            className="hidden h-10 rounded-full border border-white/35 bg-forest px-3 text-sm text-white outline-none focus:border-leaf md:block"
+            translate="no"
+            value={lang}
+            onChange={handleLanguageChange}
+            className="notranslate h-10 rounded-full border border-white/35 bg-forest px-3 text-sm text-white outline-none focus:border-leaf"
           >
             <option value="en">English</option>
             <option value="hi">हिन्दी</option>
             <option value="mr">मराठी</option>
           </select>
-
           <Link
             href={user ? "/profile" : "/login"}
             title={user ? `${user.name}'s Profile` : "Log in"}
@@ -137,4 +159,3 @@ export default function Navbar() {
     </header>
   );
 }
-

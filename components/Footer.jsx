@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 const popularDestinations = [
   { name: "Ellora Caves", slug: "ellora-caves" },
@@ -22,7 +23,7 @@ const categories = [
   { label: "Food", value: "Food" },
   { label: "Spiritual", value: "Spiritual" },
   { label: "Big Cities", value: "Big Cities" },
-  { label: "Lakes", value: "Lakes" },
+  { label: "Lakes", value: "Lakes", hi: "झीलें", mr: "तलाव" },
   { label: "Beaches", value: "Beaches" },
   { label: "Nature", value: "Nature" },
   { label: "Coastal Town", value: "Coastal Town" },
@@ -68,6 +69,25 @@ const faqs = [
 ];
 
 export default function Footer() {
+  const [lang, setLang] = useState("en");
+
+  useEffect(() => {
+    const syncLang = () => {
+      const current =
+        document.documentElement.lang ||
+        localStorage.getItem("vizitorz_lang") ||
+        "en";
+      setLang(current);
+    };
+
+    syncLang();
+    const observer = new MutationObserver(syncLang);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"],
+    });
+    return () => observer.disconnect();
+  }, []);
   return (
     <footer
       style={{
@@ -199,15 +219,24 @@ export default function Footer() {
             <div className="grid grid-cols-2 gap-x-4">
 
 
-              {categories.map((category) => (
-                <Link
-                  key={category.value}
-                  href={`/destinations?category=${encodeURIComponent(category.value)}#destination-results`}
-                  style={linkStyle}
-                >
-                  {category.label}
-                </Link>
-              ))}
+              {categories.map((category) => {
+                const customLabel = lang !== "en" ? category[lang] : null;
+                return (
+                  <Link
+                    key={category.value}
+                    href={`/destinations?category=${encodeURIComponent(category.value)}#destination-results`}
+                    style={linkStyle}
+                  >
+                    {customLabel ? (
+                      <span translate="no" className="notranslate">
+                        {customLabel}
+                      </span>
+                    ) : (
+                      category.label
+                    )}
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>

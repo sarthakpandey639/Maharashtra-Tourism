@@ -203,17 +203,7 @@ function ProfileContent() {
     setEditing(false);
   };
 
-  <select
-    id="edit-language"
-    translate="no"
-    value={language}
-    onChange={(e) => setLanguage(e.target.value)}
-    className="notranslate mt-1.5 h-11 w-full rounded-xl border border-forest/20 bg-cream/40 px-3 text-sm text-forest outline-none focus:border-forest"
-  >
-    <option value="en">English</option>
-    <option value="hi">हिन्दी</option>
-    <option value="mr">मराठी</option>
-  </select>;
+  
   const handlePasswordSubmit = (e) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
@@ -494,9 +484,10 @@ function ProfileContent() {
                       </label>
                       <select
                         id="edit-language"
+                        translate="no"
                         value={language}
                         onChange={(e) => setLanguage(e.target.value)}
-                        className="mt-1.5 h-11 w-full rounded-xl border border-forest/20 bg-cream/40 px-3 text-sm text-forest outline-none focus:border-forest"
+                        className="notranslate mt-1.5 h-11 w-full rounded-xl border border-forest/20 bg-cream/40 px-3 text-sm text-forest outline-none focus:border-forest"
                       >
                         <option value="en">English</option>
                         <option value="hi">हिन्दी</option>
