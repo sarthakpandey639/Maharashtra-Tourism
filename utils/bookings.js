@@ -11,7 +11,14 @@ export function getAllBookings() {
 
 export function getUserBookings(userEmail) {
   if (!userEmail) return [];
-  return getAllBookings().filter((b) => b.userEmail === userEmail);
+
+  const normalizedEmail = userEmail.trim().toLowerCase();
+
+  return getAllBookings().filter(
+    (booking) =>
+      String(booking.userEmail || "").trim().toLowerCase() ===
+      normalizedEmail
+  );
 }
 
 export function saveBooking(newBooking) {
@@ -34,6 +41,27 @@ export function cancelBookingById(bookingId, reason = "") {
   );
   localStorage.setItem(BOOKINGS_KEY, JSON.stringify(updated));
   return updated;
+}
+
+export function deleteCancelledUserBooking(userEmail, bookingId){
+  if(!userEmail || bookingId == null) return false;
+  const normalizedEmail = userEmail.trim().toLowerCase();
+  const bookings = getAllBookings();
+
+  const bookingIndex = bookings.findIndex(
+    (booking) =>
+      String(booking.id) === String(bookingId) &&
+    String(booking.userEmail || "").trim().toLowerCase() ===
+    normalizedEmail && String(booking.status || "").toLowerCase() === "cancelled"
+  );
+
+
+  if(bookingIndex === -1) return false;
+
+  bookings.splice(bookingIndex,1);
+
+  localStorage.setItem(BOOKINGS_KEY, JSON.stringify(bookings));
+  return true;
 }
 
 export function findConflictingBookings(
