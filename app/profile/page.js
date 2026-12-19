@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { getAllBookings } from "../../utils/bookings";
 import { useRouter } from "next/navigation";
 import ProtectedRoute from "../../components/ProtectedRoute";
 import PasswordInput from "../../components/PasswordInput";
@@ -75,6 +76,9 @@ function ProfileContent() {
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
   const [avatar, setAvatar] = useState("/images/avatar.gif");
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileError, setProfileError] = useState("");
   const [banner, setBanner] = useState("");
   const [homeCity, setHomeCity] = useState("mumbai");
   const [preferredTransport, setPreferredTransport] = useState("roadways");
@@ -105,8 +109,10 @@ function ProfileContent() {
     }
   }, []);
 
+  // Load profile information.
   useEffect(() => {
     if (!user) return;
+
     setName(user.name || "");
     setBio(user.bio || "");
     setAvatar(user.avatar || "/images/avatar.gif");
@@ -115,16 +121,39 @@ function ProfileContent() {
     setPreferredTransport(user.preferredTransport || "roadways");
     setPhone(user.phone || "");
     setLanguage(user.language || "en");
-
-    try {
-      const allBookings = JSON.parse(
-        localStorage.getItem("vizitorz_bookings") || "[]",
-      );
-      setBookings(allBookings.filter((b) => b.userEmail === user.email));
-    } catch {
-      setBookings([]);
-    }
   }, [user]);
+
+  // Load bookings from MySQL.
+  useEffect(() => {
+    let active = true;
+
+    async function loadBookings() {
+      if (!user?.id) {
+        setBookings([]);
+        return;
+      }
+
+      try {
+        const allBookings = await getAllBookings();
+
+        if (active) {
+          setBookings(allBookings);
+        }
+      } catch (error) {
+        console.error("Failed to load profile bookings:", error);
+
+        if (active) {
+          setBookings([]);
+        }
+      }
+    }
+
+    loadBookings();
+
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   const today = new Date().toISOString().split("T")[0];
 
@@ -172,64 +201,116 @@ function ProfileContent() {
 
   const handleAvatarUpload = (e) => {
     const file = e.target.files?.[0];
+
     if (!file) return;
+
     if (file.size > 1.5 * 1024 * 1024) {
       setUploadError("Please choose an image under 1.5 MB.");
+      e.target.value = "";
       return;
     }
+
+    if (!file.type.startsWith("image/")) {
+      setUploadError("Please select a valid image.");
+      e.target.value = "";
+      return;
+    }
+
     setUploadError("");
-    const reader = new FileReader();
-    reader.onload = () => setAvatar(String(reader.result));
-    reader.readAsDataURL(file);
+    setAvatarFile(file);
+
+    const previewUrl = URL.createObjectURL(file);
+    setAvatar(previewUrl);
   };
 
-  const handleSaveProfile = (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
+
+    if (profileSaving) return;
+
+    setProfileSaving(true);
+    setProfileError("");
+
     const prevLang = user.language || "en";
-    updateProfile({
-      name,
-      bio,
-      avatar,
-      banner,
-      homeCity,
-      preferredTransport,
-      phone,
-      language,
+
+    try {
+      const result = await updateProfile({
+        name,
+        bio,
+        avatar,
+        avatarFile,
+        banner,
+        homeCity,
+        preferredTransport,
+        phone,
+        language,
+      });
+
+      if (!result.ok) {
+        setProfileError(result.error || "Unable to update profile.");
+        return;
+      }
+
+      if (language !== prevLang) {
+        triggerGoogleTranslate(language);
+      }
+
+      setAvatarFile(null);
+      setEditing(false);
+    } catch (error) {
+      setProfileError(error.message || "Something went wrong.");
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
+
+ const handlePasswordSubmit = async (e) => {
+  e.preventDefault();
+
+  if (newPassword !== confirmPassword) {
+    setPasswordMsg({
+      type: "error",
+      text: "New passwords do not match.",
     });
-    localStorage.setItem("vizitorz_lang", language);
-    if (language !== prevLang) {
-      triggerGoogleTranslate(language);
-    }
-    setEditing(false);
-  };
+    return;
+  }
 
-  
-  const handlePasswordSubmit = (e) => {
-    e.preventDefault();
-    if (newPassword !== confirmPassword) {
-      setPasswordMsg({ type: "error", text: "New passwords do not match." });
-      return;
-    }
-    const res = changePassword({ currentPassword, newPassword });
-    if (!res.ok) {
-      setPasswordMsg({ type: "error", text: res.error });
-      return;
-    }
-    setPasswordMsg({ type: "success", text: "Password updated successfully." });
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
-  };
+  const res = await changePassword({ currentPassword, newPassword });
 
-  const handleDeleteAccount = (e) => {
-    e.preventDefault();
-    const res = deleteAccount(deletePassword);
-    if (!res.ok) {
-      setDeleteError(res.error);
-      return;
-    }
-    router.push("/register");
-  };
+  if (!res.ok) {
+    setPasswordMsg({
+      type: "error",
+      text: res.error,
+    });
+    return;
+  }
+
+  setPasswordMsg({
+    type: "success",
+    text: "Password updated successfully.",
+  });
+
+  setCurrentPassword("");
+  setNewPassword("");
+  setConfirmPassword("");
+};
+
+  const handleDeleteAccount = async (e) => {
+  e.preventDefault();
+
+  setDeleteError("");
+
+  const res = await deleteAccount(deletePassword);
+
+  if (!res.ok) {
+    setDeleteError(res.error);
+    return;
+  }
+
+  router.replace("/register");
+  router.refresh();
+};
 
   const handleLogout = () => {
     logout();
@@ -274,11 +355,10 @@ function ProfileContent() {
                 <img
                   src={user.avatar || "/images/avatar.gif"}
                   alt={user.name}
-                  className={`h-20 w-20 rounded-full border-2 border-leaf bg-forest p-1.5 ${
-                    !user.avatar || user.avatar === "/images/avatar.gif"
-                      ? "object-contain"
-                      : "object-cover"
-                  }`}
+                  className={`h-20 w-20 rounded-full border-2 border-leaf bg-forest p-1.5 ${!user.avatar || user.avatar === "/images/avatar.gif"
+                    ? "object-contain"
+                    : "object-cover"
+                    }`}
                 />
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-leaf">
@@ -331,7 +411,11 @@ function ProfileContent() {
                       </label>
                       <button
                         type="button"
-                        onClick={() => setAvatar("/images/avatar.gif")}
+                        onClick={() => {
+                          setAvatar("/images/avatar.gif");
+                          setAvatarFile(null);
+                          setUploadError("");
+                        }}
                         className="text-xs font-semibold text-forest/70 underline hover:text-forest"
                       >
                         Reset Default
@@ -355,11 +439,10 @@ function ProfileContent() {
                             key={item.id}
                             type="button"
                             onClick={() => setBanner(item.src)}
-                            className={`overflow-hidden rounded-xl border text-left transition ${
-                              selected
-                                ? "border-forest ring-2 ring-forest"
-                                : "border-forest/20 hover:border-forest/50"
-                            }`}
+                            className={`overflow-hidden rounded-xl border text-left transition ${selected
+                              ? "border-forest ring-2 ring-forest"
+                              : "border-forest/20 hover:border-forest/50"
+                              }`}
                           >
                             {item.src ? (
                               <img
@@ -496,16 +579,30 @@ function ProfileContent() {
                     </div>
                   </div>
 
+                  {profileError && (
+                    <p className="text-sm font-medium text-red-600">
+                      {profileError}
+                    </p>
+                  )}
+
                   <div className="flex gap-3">
                     <button
                       type="submit"
-                      className="rounded-full bg-forest px-6 py-2.5 text-sm font-semibold text-white hover:bg-forest/90"
+                      disabled={profileSaving}
+                      className="rounded-full bg-forest px-6 py-2.5 text-sm font-semibold text-white hover:bg-forest/90 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      Save changes
+                      {profileSaving ? "Saving..." : "Save changes"}
                     </button>
+
                     <button
                       type="button"
-                      onClick={() => setEditing(false)}
+                      disabled={profileSaving}
+                      onClick={() => {
+                        setEditing(false);
+                        setProfileError("");
+                        setAvatarFile(null);
+                        setAvatar(user.avatar || "/images/avatar.gif");
+                      }}
                       className="rounded-full border border-forest/20 px-6 py-2.5 text-sm font-semibold text-forest hover:bg-cream"
                     >
                       Cancel
@@ -543,11 +640,10 @@ function ProfileContent() {
                   </div>
                   {passwordMsg.text && (
                     <p
-                      className={`text-sm font-medium ${
-                        passwordMsg.type === "error"
-                          ? "text-red-600"
-                          : "text-emerald-700"
-                      }`}
+                      className={`text-sm font-medium ${passwordMsg.type === "error"
+                        ? "text-red-600"
+                        : "text-emerald-700"
+                        }`}
                     >
                       {passwordMsg.text}
                     </p>
@@ -566,8 +662,7 @@ function ProfileContent() {
                     Delete Account
                   </h3>
                   <p className="mt-1 text-xs text-red-700/85">
-                    Permanently removes your Vizitorz profile, bookmarks, and
-                    saved bookings from this browser.
+                    Permanently deletes your Vizitorz account and all associated data from our database.
                   </p>
 
                   {!showDeleteConfirm ? (
@@ -731,22 +826,20 @@ function ProfileContent() {
                       <button
                         type="button"
                         onClick={() => setTripTab("upcoming")}
-                        className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                          tripTab === "upcoming"
-                            ? "bg-forest text-white"
-                            : "bg-cream text-forest hover:bg-forest/10"
-                        }`}
+                        className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${tripTab === "upcoming"
+                          ? "bg-forest text-white"
+                          : "bg-cream text-forest hover:bg-forest/10"
+                          }`}
                       >
                         Upcoming ({upcomingTrips.length})
                       </button>
                       <button
                         type="button"
                         onClick={() => setTripTab("past")}
-                        className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                          tripTab === "past"
-                            ? "bg-forest text-white"
-                            : "bg-cream text-forest hover:bg-forest/10"
-                        }`}
+                        className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${tripTab === "past"
+                          ? "bg-forest text-white"
+                          : "bg-cream text-forest hover:bg-forest/10"
+                          }`}
                       >
                         Past ({pastTrips.length})
                       </button>
@@ -870,7 +963,7 @@ function ProfileContent() {
                           </div>
                           <button
                             type="button"
-                            onClick={() => toggleBookmark(place.slug)}
+                            onClick={() => void toggleBookmark(place.slug)}
                             aria-label={`Remove ${place.name}`}
                             className="rounded-full px-2 py-1 text-xs font-semibold text-forest/60 hover:bg-red-50 hover:text-red-600"
                           >

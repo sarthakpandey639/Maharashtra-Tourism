@@ -184,13 +184,34 @@ function PlanMyTripContent() {
 
   useEffect(() => {
     if (!user) return;
+
     if (!searchParams.get("origin") && user.homeCity) {
       setSelectedCityId(user.homeCity);
     }
+
     if (!searchParams.get("mode") && user.preferredTransport) {
-      setActiveModeId(user?.preferredTransport || "roadways");
+      setActiveModeId(user.preferredTransport || "roadways");
     }
-    setRecentBookings(getUserBookings(user.email));
+
+    let active = true;
+
+    async function loadBookings() {
+      try {
+        const bookings = await getUserBookings();
+
+        if (active) {
+          setRecentBookings(bookings);
+        }
+      } catch (error) {
+        console.error("Unable to load bookings:", error.message);
+      }
+    }
+
+    loadBookings();
+
+    return () => {
+      active = false;
+    };
   }, [user, searchParams]);
 
   const categories = useMemo(
@@ -229,10 +250,17 @@ function PlanMyTripContent() {
     [recentBookings],
   );
 
-  const handleCancelRecentBooking = (bookingId) => {
+  const handleCancelRecentBooking = async (bookingId) => {
     if (!user?.email) return;
-    cancelBookingById(bookingId);
-    setRecentBookings(getUserBookings(user.email));
+
+    try {
+      await cancelBookingById(bookingId);
+
+      const bookings = await getUserBookings();
+      setRecentBookings(bookings);
+    } catch (error) {
+      alert(error.message || "Unable to cancel booking.");
+    }
   };
 
   const toggleDestination = (slug) => {
@@ -307,7 +335,7 @@ function PlanMyTripContent() {
       originMode === "gps" && gpsOrigin
         ? gpsOrigin
         : ORIGIN_CITIES.find((c) => c.id === selectedCityId) ||
-          ORIGIN_CITIES[0];
+        ORIGIN_CITIES[0];
 
     const plan = generateMultiDestinationTripPlan({
       origin,
@@ -374,20 +402,18 @@ function PlanMyTripContent() {
               1. Pick 1+ Destinations ({selectedSlugs.length} selected)
             </span>
             <span
-              className={`rounded-full px-3.5 py-1.5 ${
-                confirmedSelection && user
-                  ? "bg-leaf text-forest"
-                  : "border border-white/25 bg-white/10 text-white/80"
-              }`}
+              className={`rounded-full px-3.5 py-1.5 ${confirmedSelection && user
+                ? "bg-leaf text-forest"
+                : "border border-white/25 bg-white/10 text-white/80"
+                }`}
             >
               2. Sign In & Starting Point
             </span>
             <span
-              className={`rounded-full px-3.5 py-1.5 ${
-                tripPlan
-                  ? "bg-leaf text-forest"
-                  : "border border-white/25 bg-white/10 text-white/80"
-              }`}
+              className={`rounded-full px-3.5 py-1.5 ${tripPlan
+                ? "bg-leaf text-forest"
+                : "border border-white/25 bg-white/10 text-white/80"
+                }`}
             >
               3. Day-by-Day Itinerary, Route & Booking
             </span>
@@ -421,11 +447,10 @@ function PlanMyTripContent() {
               <button
                 key={cat}
                 onClick={() => setCategoryFilter(cat)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  categoryFilter === cat
-                    ? "bg-forest text-white"
-                    : "border border-forest/20 bg-cream text-forest hover:bg-forest/10"
-                }`}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${categoryFilter === cat
+                  ? "bg-forest text-white"
+                  : "border border-forest/20 bg-cream text-forest hover:bg-forest/10"
+                  }`}
               >
                 {cat}
               </button>
@@ -562,11 +587,10 @@ function PlanMyTripContent() {
                     key={dest.slug}
                     type="button"
                     onClick={() => toggleDestination(dest.slug)}
-                    className={`group relative flex flex-col overflow-hidden rounded-2xl border text-left transition ${
-                      isSelected
-                        ? "border-forest bg-leaf/25 ring-2 ring-forest"
-                        : "border-forest/15 bg-cream/60 hover:border-forest/40"
-                    }`}
+                    className={`group relative flex flex-col overflow-hidden rounded-2xl border text-left transition ${isSelected
+                      ? "border-forest bg-leaf/25 ring-2 ring-forest"
+                      : "border-forest/15 bg-cream/60 hover:border-forest/40"
+                      }`}
                   >
                     {isSelected && (
                       <span className="absolute right-2.5 top-2.5 z-10 rounded-full bg-forest px-2.5 py-0.5 text-xs font-bold text-leaf shadow">
@@ -663,11 +687,10 @@ function PlanMyTripContent() {
               <button
                 type="button"
                 onClick={handleDetectLocation}
-                className={`rounded-2xl border p-4 text-left transition ${
-                  originMode === "gps"
-                    ? "border-forest bg-leaf/25 ring-2 ring-forest"
-                    : "border-forest/20 bg-cream/60 hover:border-forest/40"
-                }`}
+                className={`rounded-2xl border p-4 text-left transition ${originMode === "gps"
+                  ? "border-forest bg-leaf/25 ring-2 ring-forest"
+                  : "border-forest/20 bg-cream/60 hover:border-forest/40"
+                  }`}
               >
                 <p className="font-display text-lg font-bold text-forest">
                   Use My Current Location
@@ -684,11 +707,10 @@ function PlanMyTripContent() {
 
               <div
                 onClick={() => setOriginMode("city")}
-                className={`cursor-pointer rounded-2xl border p-4 transition ${
-                  originMode === "city"
-                    ? "border-forest bg-leaf/25 ring-2 ring-forest"
-                    : "border-forest/20 bg-cream/60 hover:border-forest/40"
-                }`}
+                className={`cursor-pointer rounded-2xl border p-4 transition ${originMode === "city"
+                  ? "border-forest bg-leaf/25 ring-2 ring-forest"
+                  : "border-forest/20 bg-cream/60 hover:border-forest/40"
+                  }`}
               >
                 <p className="font-display text-lg font-bold text-forest">
                   Select a Starting City
@@ -831,11 +853,10 @@ function PlanMyTripContent() {
             {/* Season & Weather Fit Banner */}
             {tripPlan.seasonFit && (
               <section
-                className={`rounded-2xl border p-5 shadow-sm ${
-                  tripPlan.seasonFit.overall === "ideal"
-                    ? "border-forest/20 bg-leaf/25"
-                    : "border-amber-300 bg-amber-50"
-                }`}
+                className={`rounded-2xl border p-5 shadow-sm ${tripPlan.seasonFit.overall === "ideal"
+                  ? "border-forest/20 bg-leaf/25"
+                  : "border-amber-300 bg-amber-50"
+                  }`}
               >
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
@@ -886,13 +907,12 @@ function PlanMyTripContent() {
               </p>
 
               <div
-                className={`mt-5 grid grid-cols-1 gap-5 ${
-                  tripPlan.modes.length >= 3
-                    ? "lg:grid-cols-3"
-                    : tripPlan.modes.length === 2
-                      ? "lg:grid-cols-2"
-                      : "lg:grid-cols-1"
-                }`}
+                className={`mt-5 grid grid-cols-1 gap-5 ${tripPlan.modes.length >= 3
+                  ? "lg:grid-cols-3"
+                  : tripPlan.modes.length === 2
+                    ? "lg:grid-cols-2"
+                    : "lg:grid-cols-1"
+                  }`}
               >
                 {tripPlan.modes.map((mode) => {
                   const isActive = activeModeId === mode.id;
@@ -900,11 +920,10 @@ function PlanMyTripContent() {
                     <div
                       key={mode.id}
                       onClick={() => setActiveModeId(mode.id)}
-                      className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-5 transition ${
-                        isActive
-                          ? "border-forest bg-white shadow-md ring-2 ring-forest"
-                          : "border-forest/15 bg-white/80 hover:border-forest/40"
-                      }`}
+                      className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-5 transition ${isActive
+                        ? "border-forest bg-white shadow-md ring-2 ring-forest"
+                        : "border-forest/15 bg-white/80 hover:border-forest/40"
+                        }`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
@@ -1177,13 +1196,12 @@ function PlanMyTripContent() {
                 return (
                   <div
                     key={b.id}
-                    className={`rounded-xl border p-4 text-xs ${
-                      isCancelled
-                        ? "border-red-200 bg-red-50/50 opacity-80"
-                        : hasTripConflict
-                          ? "border-amber-300 bg-amber-50/60"
-                          : "border-forest/15 bg-cream/60"
-                    }`}
+                    className={`rounded-xl border p-4 text-xs ${isCancelled
+                      ? "border-red-200 bg-red-50/50 opacity-80"
+                      : hasTripConflict
+                        ? "border-amber-300 bg-amber-50/60"
+                        : "border-forest/15 bg-cream/60"
+                      }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-bold text-forest">{b.id}</span>
@@ -1197,11 +1215,10 @@ function PlanMyTripContent() {
                           </span>
                         )}
                         <span
-                          className={`rounded-full px-2 py-0.5 font-semibold ${
-                            isCancelled
-                              ? "bg-red-100 text-red-800"
-                              : "bg-leaf text-forest"
-                          }`}
+                          className={`rounded-full px-2 py-0.5 font-semibold ${isCancelled
+                            ? "bg-red-100 text-red-800"
+                            : "bg-leaf text-forest"
+                            }`}
                         >
                           {isCancelled ? "Cancelled" : b.mode}
                         </span>
@@ -1253,7 +1270,10 @@ function PlanMyTripContent() {
         mode={bookingMode}
         initialDate={travelDate}
         initialTime={travelTime}
-        onBooked={() => setRecentBookings(getUserBookings(user.email))}
+        onBooked={async () => {
+          const bookings = await getUserBookings();
+          setRecentBookings(bookings);
+        }}
       />
     </main>
   );

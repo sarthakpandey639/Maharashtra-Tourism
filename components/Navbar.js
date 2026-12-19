@@ -25,34 +25,48 @@ export default function Navbar() {
     "/travel-notes",
   ].includes(pathname);
 
-  useEffect(() => {
-    const saved =
-      localStorage.getItem("vizitorz_lang") || user?.language || "en";
+ useEffect(() => {
+  const saved = user
+    ? user.language || "en"
+    : localStorage.getItem("vizitorz_lang") || "en";
 
-    setLang(saved);
-    document.documentElement.lang = saved;
+  setLang(saved);
+  document.documentElement.lang = saved;
 
-    if (
-      saved !== "en" &&
-      !document.cookie.includes(`googtrans=/en/${saved}`)
-    ) {
-      triggerGoogleTranslate(saved, { reloadOnFallback: false });
+  if (
+    saved !== "en" &&
+    !document.cookie.includes(`googtrans=/en/${saved}`)
+  ) {
+    triggerGoogleTranslate(saved, { reloadOnFallback: false });
+  }
+}, [user?.id, user?.language]);
+
+const handleLanguageChange = async (e) => {
+  const nextLang = e.target.value;
+
+  setLang(nextLang);
+  document.documentElement.lang = nextLang;
+
+  if (user) {
+    const result = await updateProfile({
+      name: user.name,
+      bio: user.bio || "",
+      phone: user.phone || "",
+      homeCity: user.homeCity || "mumbai",
+      preferredTransport: user.preferredTransport || "roadways",
+      banner: user.banner || "",
+      language: nextLang,
+    });
+
+    if (!result.ok) {
+      console.error("Unable to save language:", result.error);
     }
-  }, [user?.language]);
-
-  const handleLanguageChange = (e) => {
-    const nextLang = e.target.value;
-
-    setLang(nextLang);
-    document.documentElement.lang = nextLang;
+  } else {
     localStorage.setItem("vizitorz_lang", nextLang);
+  }
 
-    if (user) {
-      updateProfile({ language: nextLang });
-    }
-
-    triggerGoogleTranslate(nextLang);
-  };
+  triggerGoogleTranslate(nextLang);
+};
 
   return (
     <header

@@ -9,7 +9,7 @@ export default function BookmarkButton({ slug, name }) {
     const pathname = usePathname();
     const isSaved = Boolean(user?.bookmarks?.includes(slug));
 
-    const handleClick = (e) => {
+    const handleClick = async (e) => {
         e.preventDefault();
         e.stopPropagation();
         if (!user) {
@@ -20,7 +20,7 @@ export default function BookmarkButton({ slug, name }) {
             router.push(`/login?redirect=${encodeURIComponent(currentPath)}`);
             return;
         }
-        toggleBookmark(slug);
+        await toggleBookmark(slug);
     };
     return (
         <button

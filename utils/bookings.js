@@ -1,66 +1,95 @@
+const API_ROOT = "http://localhost/vizitorz-api/api";
+
 export const BOOKINGS_KEY = "vizitorz_bookings";
 
-export function getAllBookings() {
-  if (typeof window === "undefined") return [];
-  try {
-    return JSON.parse(localStorage.getItem(BOOKINGS_KEY) || "[]");
-  } catch {
-    return [];
+export async function getAllBookings() {
+  const response = await fetch(`${API_ROOT}/bookings/list.php`, {
+    method: "GET",
+    credentials: "include",
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || "Unable to load bookings.");
   }
+
+  return result.data.bookings || [];
 }
 
-export function getUserBookings(userEmail) {
-  if (!userEmail) return [];
+export async function getUserBookings() {
+  return getAllBookings();
+}
 
-  const normalizedEmail = userEmail.trim().toLowerCase();
+export async function saveBooking(newBooking) {
+  const response = await fetch(`${API_ROOT}/bookings/create.php`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(newBooking),
+  });
 
-  return getAllBookings().filter(
-    (booking) =>
-      String(booking.userEmail || "").trim().toLowerCase() ===
-      normalizedEmail
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || "Unable to create booking.");
+  }
+
+  return {
+    ...newBooking,
+    id: result.data.bookingReference,
+    databaseId: result.data.databaseId,
+    status: result.data.status,
+  };
+}
+
+export async function cancelBookingById(bookingId, reason = "") {
+  const response = await fetch(`${API_ROOT}/bookings/cancel.php`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      booking_id: bookingId,
+      reason,
+    }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || "Unable to cancel booking.");
+  }
+
+  return result.data;
+}
+
+export async function deleteCancelledUserBooking(userEmail, bookingId) {
+  if (!bookingId) return false;
+
+  const response = await fetch(
+    `${API_ROOT}/bookings/delete-cancelled.php`,
+    {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        booking_id: bookingId,
+      }),
+    }
   );
-}
 
-export function saveBooking(newBooking) {
-  const existing = getAllBookings();
-  const updated = [newBooking, ...existing];
-  localStorage.setItem(BOOKINGS_KEY, JSON.stringify(updated));
-  return updated;
-}
+  const result = await response.json();
 
-export function cancelBookingById(bookingId, reason = "") {
-  const updated = getAllBookings().map((b) =>
-    b.id === bookingId
-      ? {
-          ...b,
-          status: "cancelled",
-          cancelledAt: new Date().toISOString(),
-          cancelReason: reason.trim(),
-        }
-      : b
-  );
-  localStorage.setItem(BOOKINGS_KEY, JSON.stringify(updated));
-  return updated;
-}
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || "Unable to delete booking.");
+  }
 
-export function deleteCancelledUserBooking(userEmail, bookingId){
-  if(!userEmail || bookingId == null) return false;
-  const normalizedEmail = userEmail.trim().toLowerCase();
-  const bookings = getAllBookings();
-
-  const bookingIndex = bookings.findIndex(
-    (booking) =>
-      String(booking.id) === String(bookingId) &&
-    String(booking.userEmail || "").trim().toLowerCase() ===
-    normalizedEmail && String(booking.status || "").toLowerCase() === "cancelled"
-  );
-
-
-  if(bookingIndex === -1) return false;
-
-  bookings.splice(bookingIndex,1);
-
-  localStorage.setItem(BOOKINGS_KEY, JSON.stringify(bookings));
   return true;
 }
 
@@ -69,13 +98,19 @@ export function findConflictingBookings(
   { travelDate, travelTime = "07:00", excludeId = null } = {}
 ) {
   if (!travelDate || !Array.isArray(bookings)) return [];
+
   const normalizedTime = travelTime || "07:00";
 
   return bookings.filter((b) => {
     if (b.status === "cancelled") return false;
     if (excludeId && b.id === excludeId) return false;
+
     const existingTime = b.travelTime || "07:00";
-    return b.travelDate === travelDate && existingTime === normalizedTime;
+
+    return (
+      b.travelDate === travelDate &&
+      existingTime === normalizedTime
+    );
   });
 }
 
@@ -91,9 +126,11 @@ export function getConflictMap(bookings = []) {
       travelTime: trip.travelTime || "07:00",
       excludeId: trip.id,
     });
+
     if (conflicts.length > 0) {
       conflictMap.set(trip.id, conflicts);
     }
   }
+
   return conflictMap;
 }

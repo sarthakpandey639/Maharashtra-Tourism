@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
+import { useAuth } from "../context/AuthContext";
 
 const SUPPORTED_LANGS = new Set(["en", "hi", "mr"]);
 
@@ -88,6 +89,7 @@ export function triggerGoogleTranslate(
 export default function GoogleTranslate() {
   const pathname = usePathname();
   const isFirstRender = useRef(true);
+  const { user } = useAuth();
 
   const initWidget = () => {
     if (typeof window === "undefined") return;
@@ -112,19 +114,27 @@ export default function GoogleTranslate() {
   }, []);
 
   // Re-apply active translation when navigating between Next.js App Router pages
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-    const saved = localStorage.getItem("vizitorz_lang");
-    if (saved && saved !== "en") {
-      const timer = setTimeout(() => {
-        triggerGoogleTranslate(saved, { reloadOnFallback: false });
-      }, 300);
-      return () => clearTimeout(timer);
-    }
-  }, [pathname]);
+ // Re-apply active translation when navigating between pages
+useEffect(() => {
+  if (isFirstRender.current) {
+    isFirstRender.current = false;
+    return;
+  }
+
+  const saved = user
+    ? user.language || "en"
+    : localStorage.getItem("vizitorz_lang") || "en";
+
+  if (saved !== "en") {
+    const timer = setTimeout(() => {
+      triggerGoogleTranslate(saved, {
+        reloadOnFallback: false,
+      });
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }
+}, [pathname, user?.id, user?.language]);
 
   return (
     <>

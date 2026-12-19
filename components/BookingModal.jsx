@@ -34,6 +34,7 @@ export default function BookingModal({
 
   // Feature 2 & 3: Conflict override
   const [allowConflict, setAllowConflict] = useState(false);
+  const [existingBookings, setExistingBookings] = useState([]);
   const [confirmedBooking, setConfirmedBooking] = useState(null);
 
   useEffect(() => {
@@ -45,12 +46,43 @@ export default function BookingModal({
     }
   }, [isOpen, initialDate, initialTime, user?.phone]);
 
+
+  useEffect(() => {
+    if (!isOpen || !user?.email) return;
+
+    let active = true;
+
+    async function loadBookings() {
+      try {
+        const bookings = await getUserBookings();
+
+        if (active) {
+          setExistingBookings(bookings);
+        }
+      } catch (error) {
+        console.error("Unable to load bookings:", error.message);
+        if (active) {
+          setExistingBookings([]);
+        }
+      }
+    }
+
+    loadBookings();
+
+    return () => {
+      active = false;
+    };
+  }, [isOpen, user?.email]);
+
   // Check existing active trips for the same date & time
   const conflictingTrips = useMemo(() => {
     if (!isOpen || !user?.email) return [];
-    const userBookings = getUserBookings(user.email);
-    return findConflictingBookings(userBookings, { travelDate, travelTime });
-  }, [isOpen, user?.email, travelDate, travelTime]);
+
+    return findConflictingBookings(existingBookings, {
+      travelDate,
+      travelTime,
+    });
+  }, [isOpen, user?.email, existingBookings, travelDate, travelTime]);
 
   const hasConflict = conflictingTrips.length > 0;
 
@@ -59,7 +91,7 @@ export default function BookingModal({
   const tierMultiplier = tier === "Comfort" ? 1.15 : tier === "Budget" ? 0.9 : 1;
   const finalFare = Math.round(mode.breakdown.items[0].amount * tierMultiplier);
 
-  const handleConfirm = (e) => {
+  const handleConfirm = async (e) => {
     e.preventDefault();
     if (hasConflict && !allowConflict) return;
 
@@ -81,11 +113,20 @@ export default function BookingModal({
           relation: guestRelation,
         }
         : null,
+
       from: tripPlan.origin.name,
       originId: tripPlan.origin.id,
       to: tripPlan.stopNamesChain,
+
       destinationSlugs: tripPlan.destinations.map((d) => d.slug),
+
+      stops: tripPlan.destinations.map((destination) => ({
+        slug: destination.slug,
+        name: destination.name || destination.title || destination.slug,
+      })),
+
       stopsCount: tripPlan.destinations.length,
+
       days: tripPlan.days,
       mode: mode.title,
       modeId: mode.id,
@@ -100,9 +141,17 @@ export default function BookingModal({
       createdAt: new Date().toISOString(),
     };
 
-    saveBooking(booking);
-    setConfirmedBooking(booking);
-    if (onBooked) onBooked(booking);
+    try {
+      const savedBooking = await saveBooking(booking);
+
+      setConfirmedBooking(savedBooking);
+
+      if (onBooked) {
+        onBooked(savedBooking);
+      }
+    } catch (error) {
+      alert(error.message || "Unable to complete booking.");
+    }
   };
 
   const handleClose = () => {

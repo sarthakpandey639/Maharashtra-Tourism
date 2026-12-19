@@ -15,6 +15,21 @@ import {
   getDestinationTripMeta,
 } from "../../data/tripPlannerData";
 
+import {
+  getGeneralPlanner,
+  saveGeneralPlanner,
+  getPersonalNotes,
+  createPersonalNote,
+  updatePersonalNote,
+  deletePersonalNote,
+  getBookingTravelNote,
+  saveBookingTravelNote,
+  getDestinationPlanner,
+  saveDestinationChecklist,
+  saveDestinationItinerary,
+  saveDestinationExpenses,
+} from "../../utils/travelPlanner";
+
 const TripRouteMap = dynamic(
   () => import("../../components/TripRouteMap"),
   {
@@ -190,11 +205,23 @@ function getBookingDestinations(booking) {
     .map((name) => name.trim())
     .filter(Boolean);
 
-  return names.map((name) => ({
-    slug: "",
-    name,
-    data: {},
-  }));
+  return names.map((name) => {
+    const normalizedName = name.trim().toLowerCase();
+
+    const destinationData = destinations.find((item) => {
+      return (
+        item.name?.trim().toLowerCase() === normalizedName ||
+        item.title?.trim().toLowerCase() === normalizedName ||
+        item.slug?.replace(/-/g, " ").toLowerCase() === normalizedName
+      );
+    });
+
+    return {
+      slug: destinationData?.slug || "",
+      name: destinationData?.name || name,
+      data: destinationData || {},
+    };
+  });
 }
 
 // =============================================
@@ -257,94 +284,320 @@ function getDestinationLocationInfo(destination, booking) {
 }
 
 // =============================================
-// GET WEATHER LOCATION THROUGH GEOCODING
+// DYNAMIC WEATHER LOCATION FINDER
+// Supports all destinations dynamically
 // =============================================
 
 async function findWeatherLocation(destination, booking, signal) {
+
   const info = getDestinationLocationInfo(
     destination,
     booking
   );
 
-  // Use coordinates from destination data if available.
+  const normalize = (value) =>
+    String(value || "")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, " ");
+
+  const destinationName = destination.name;
+
+  const state = info.state || "Maharashtra";
+  const country = info.country || "India";
+
+  // -----------------------------------------
+  // 1. USE EXISTING DESTINATION COORDINATES
+  // -----------------------------------------
+
+  const latitude = Number(info.latitude);
+  const longitude = Number(info.longitude);
+
   if (
-    Number.isFinite(Number(info.latitude)) &&
-    Number.isFinite(Number(info.longitude)) &&
     info.latitude !== null &&
-    info.longitude !== null
+    info.longitude !== null &&
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude) &&
+    latitude >= -90 &&
+    latitude <= 90 &&
+    longitude >= -180 &&
+    longitude <= 180
   ) {
     return {
-      latitude: Number(info.latitude),
-      longitude: Number(info.longitude),
-      name: destination.name,
-      country: info.country,
-      admin1: info.state,
+      latitude,
+      longitude,
+      name: destinationName,
+      country,
     };
   }
 
-  // Search individual destination names and their locality.
-  const searchNames = [
-    destination.name,
-    info.city,
-    info.district,
-    [info.city, info.state].filter(Boolean).join(", "),
-    [info.district, info.state].filter(Boolean).join(", "),
-  ].filter(Boolean);
+  // -----------------------------------------
+  // 2. DYNAMIC SEARCH QUERIES
+  // -----------------------------------------
 
-  const uniqueNames = [...new Set(searchNames)];
+  const queries = [
+    [
+      destinationName,
+      info.city,
+      info.district,
+      state,
+      country,
+    ],
 
-  for (const searchName of uniqueNames) {
-    const url = new URL(
-      "https://geocoding-api.open-meteo.com/v1/search"
-    );
+    [
+      destinationName,
+      info.district,
+      state,
+      country,
+    ],
 
-    url.search = new URLSearchParams({
-      name: searchName,
-      count: "10",
-      language: "en",
-      format: "json",
-      countryCode: "IN",
-    }).toString();
+    [
+      destinationName,
+      state,
+      country,
+    ],
 
-    const response = await fetch(url.toString(), {
-      signal,
-    });
+    [
+      info.city,
+      state,
+      country,
+    ],
 
-    if (!response.ok) continue;
+    [
+      info.district,
+      state,
+      country,
+    ],
+  ]
+    .map((parts) =>
+      parts.filter(Boolean).join(", ")
+    )
+    .filter(Boolean);
 
-    const result = await response.json();
+  const uniqueQueries = [...new Set(queries)];
 
-    const locations = Array.isArray(result.results)
-      ? result.results
-      : [];
+  // -----------------------------------------
+  // 3. PHOTON GEOCODING
+  // -----------------------------------------
 
-    if (!locations.length) continue;
+  for (const query of uniqueQueries) {
 
-    const normalizedState = info.state.toLowerCase();
+    try {
 
-    const bestMatch =
-      locations.find((item) =>
-        item.admin1?.toLowerCase().includes(normalizedState)
-      ) ||
-      locations.find((item) =>
-        item.country_code === "IN"
-      ) ||
-      locations[0];
+      const url = new URL(
+        "https://photon.komoot.io/api/"
+      );
 
-    if (
-      Number.isFinite(bestMatch.latitude) &&
-      Number.isFinite(bestMatch.longitude)
-    ) {
+      url.search = new URLSearchParams({
+        q: query,
+        limit: "10",
+        lang: "en",
+      }).toString();
+
+      const response = await fetch(url.toString(), {
+        signal,
+        cache: "no-store",
+      });
+
+      if (!response.ok) continue;
+
+      const result = await response.json();
+
+      const features = Array.isArray(result.features)
+        ? result.features
+        : [];
+
+      // -------------------------------------
+      // FILTER INDIAN LOCATIONS
+      // -------------------------------------
+
+      const validLocations = features.filter((item) => {
+
+        const properties = item.properties || {};
+
+        const coordinates = item.geometry?.coordinates;
+
+        if (
+          !Array.isArray(coordinates) ||
+          coordinates.length < 2
+        ) {
+          return false;
+        }
+
+        const [lon, lat] = coordinates;
+
+        if (
+          !Number.isFinite(lat) ||
+          !Number.isFinite(lon) ||
+          lat < -90 ||
+          lat > 90 ||
+          lon < -180 ||
+          lon > 180
+        ) {
+          return false;
+        }
+
+        const resultCountry = normalize(
+          properties.country
+        );
+
+        const resultState = normalize(
+          properties.state
+        );
+
+        return (
+          resultCountry === "india" &&
+          (
+            !state ||
+            resultState === normalize(state)
+          )
+        );
+      });
+
+      if (!validLocations.length) continue;
+
+      // -------------------------------------
+      // PREFER EXACT DESTINATION MATCH
+      // -------------------------------------
+
+      const exactMatch = validLocations.find((item) => {
+
+        const properties = item.properties || {};
+
+        return (
+          normalize(properties.name) ===
+          normalize(destinationName)
+        );
+
+      });
+
+      const bestMatch = exactMatch || validLocations[0];
+
+      const [lon, lat] =
+        bestMatch.geometry.coordinates;
+
       return {
-        ...bestMatch,
-        name: destination.name,
-        country: bestMatch.country || info.country,
+        latitude: lat,
+        longitude: lon,
+
+        name:
+          bestMatch.properties.name ||
+          destinationName,
+
+        country:
+          bestMatch.properties.country || country,
+
+        admin1:
+          bestMatch.properties.state || state,
+
+        source: "photon",
       };
+
+    } catch (error) {
+
+      if (error.name === "AbortError") {
+        throw error;
+      }
+
+      console.error(
+        "Photon geocoding error:",
+        error
+      );
+
     }
+
   }
 
-  throw new Error("Location not found");
+  // -----------------------------------------
+  // 4. OPEN-METEO GEOCODING FALLBACK
+  // -----------------------------------------
+
+  const fallbackQueries = [
+    info.city,
+    info.district,
+  ].filter(Boolean);
+
+  for (const query of [...new Set(fallbackQueries)]) {
+
+    try {
+
+      const url = new URL(
+        "https://geocoding-api.open-meteo.com/v1/search"
+      );
+
+      url.search = new URLSearchParams({
+        name: query,
+        count: "10",
+        language: "en",
+        format: "json",
+        countryCode: "IN",
+      }).toString();
+
+      const response = await fetch(url.toString(), {
+        signal,
+      });
+
+      if (!response.ok) continue;
+
+      const result = await response.json();
+
+      const locations = Array.isArray(result.results)
+        ? result.results
+        : [];
+
+      const bestMatch = locations.find((item) => {
+
+        return (
+          item.country_code === "IN" &&
+          normalize(item.admin1) === normalize(state)
+        );
+
+      });
+
+      if (!bestMatch) continue;
+
+      return {
+        success: true,
+
+        name: destination.name,
+
+        locationName:
+          location.name || destination.name,
+
+        country: location.country || "",
+
+        current: result.current,
+
+        timezone: result.timezone,
+
+        fetchedAt: new Date().toISOString(),
+      };
+
+    } catch (error) {
+
+      if (error.name === "AbortError") {
+        throw error;
+      }
+
+      console.error(
+        "Open-Meteo geocoding error:",
+        error
+      );
+
+    }
+
+  }
+
+  // -----------------------------------------
+  // 5. LOCATION NOT FOUND
+  // -----------------------------------------
+
+  throw new Error(
+    `Unable to locate ${destinationName}. Please check destination location data.`
+  );
+
 }
+
 
 
 // =============================================
@@ -368,47 +621,66 @@ async function getCurrentDestinationWeather(
     );
 
     url.search = new URLSearchParams({
-      latitude: location.latitude,
-      longitude: location.longitude,
+      latitude: String(location.latitude),
+      longitude: String(location.longitude),
+
       current:
         "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m",
+
       timezone: "auto",
     }).toString();
 
     const response = await fetch(url.toString(), {
       signal,
+      cache: "no-store",
     });
 
     if (!response.ok) {
-      throw new Error("Weather service unavailable");
+      throw new Error(
+        `Weather API failed: ${response.status}`
+      );
     }
 
     const result = await response.json();
 
     if (!result.current) {
-      throw new Error("Weather information unavailable");
+      throw new Error("Weather data not available");
     }
 
     return {
       success: true,
       name: destination.name,
-      locationName: location.name || destination.name,
-      country: location.country || "",
+
+      locationName:
+        location.name || destination.name,
+
+      country: location.country || "India",
+
       current: result.current,
+
+      timezone: result.timezone,
+
+      fetchedAt: new Date().toISOString(),
     };
+
   } catch (error) {
-    if (error.name === "AbortError") throw error;
+
+    if (error.name === "AbortError") {
+      throw error;
+    }
+
+    console.error(
+      `Weather error for ${destination.name}:`,
+      error
+    );
 
     return {
       success: false,
       name: destination.name,
-      error: "Current weather is unavailable for this destination.",
+      error: error.message,
     };
   }
 }
-
-
-
 
 // =============================================
 // MAIN TRAVEL NOTES PAGE
@@ -421,6 +693,7 @@ export default function TravelNotesPage() {
   const [bookings, setBookings] = useState([]);
   const [data, setData] = useState(initialData);
   const [loaded, setLoaded] = useState(false);
+  const [plannerReady, setPlannerReady] = useState(false);
 
   // Weather states
   const [weatherBooking, setWeatherBooking] = useState(null);
@@ -456,34 +729,47 @@ export default function TravelNotesPage() {
   // =============================================
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+    let cancelled = false;
 
-      if (saved) {
-        const parsed = JSON.parse(saved);
+    async function loadPlanner() {
+      try {
+        // Load general planner and personal notes from MySQL.
+        const [savedPlanner, savedNotes] = await Promise.all([
+          getGeneralPlanner(),
+          getPersonalNotes(),
+        ]);
 
-        setData({
+        if (cancelled) return;
+
+        const plannerData = {
           ...initialData,
-          ...parsed,
-          checklist: Array.isArray(parsed.checklist)
-            ? parsed.checklist
-            : initialData.checklist,
-          itinerary: Array.isArray(parsed.itinerary)
-            ? parsed.itinerary
-            : [],
-          expenses: Array.isArray(parsed.expenses)
-            ? parsed.expenses
-            : [],
-          notes: Array.isArray(parsed.notes)
-            ? parsed.notes
-            : [],
-        });
+          ...(savedPlanner || {}),
+          notes: (savedNotes || []).map((note) => ({
+            id: Number(note.id),
+            title: note.title,
+            content: note.content,
+            date: note.updated_at
+              ? new Date(note.updated_at).toLocaleDateString("en-IN")
+              : "",
+          })),
+        };
+
+        setData(plannerData);
+        setPlannerReady(true);
+      } catch (error) {
+        console.error("Unable to load planner from MySQL:", error);
+      } finally {
+        if (!cancelled) {
+          setLoaded(true);
+        }
       }
-    } catch (error) {
-      console.error("Unable to load travel planner:", error);
     }
 
-    setLoaded(true);
+    loadPlanner();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // =============================================
@@ -491,29 +777,40 @@ export default function TravelNotesPage() {
   // =============================================
 
   useEffect(() => {
-    if (!loaded) return;
+    if (!plannerReady) return;
 
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch (error) {
-      console.error("Unable to save travel planner:", error);
-    }
-  }, [data, loaded]);
+    const timeout = setTimeout(async () => {
+      try {
+        await saveGeneralPlanner({
+          checklist: data.checklist,
+          itinerary: data.itinerary,
+          expenses: data.expenses,
+        });
+      } catch (error) {
+        console.error("Unable to save planner to MySQL:", error);
+      }
+    }, 500);
+
+    return () => clearTimeout(timeout);
+  }, [
+    data.checklist,
+    data.itinerary,
+    data.expenses,
+    plannerReady,
+  ]);
 
   // =============================================
   // REFRESH USER BOOKINGS
   // =============================================
 
-  const refreshBookings = useCallback(() => {
+  const refreshBookings = useCallback(async () => {
     if (!user?.email) {
       setBookings([]);
       return;
     }
 
     try {
-      const userBookings = getUserBookings(
-        user.email.trim().toLowerCase()
-      );
+      const userBookings = await getUserBookings();
 
       const sortedBookings = Array.isArray(userBookings)
         ? [...userBookings].sort((a, b) => {
@@ -531,14 +828,14 @@ export default function TravelNotesPage() {
 
       setBookings(sortedBookings);
     } catch (error) {
-      console.error("Unable to load bookings:", error);
+      console.error("Unable to load bookings:", error.message);
       setBookings([]);
     }
   }, [user?.email]);
 
 
   const deleteCancelledBooking = useCallback(
-    (booking) => {
+    async (booking) => {
       if (!user?.email || !booking?.id) return;
 
       const confirmed = window.confirm(
@@ -548,21 +845,24 @@ export default function TravelNotesPage() {
 
       if (!confirmed) return;
 
-      const deleted = deleteCancelledUserBooking(
-        user.email,
-        booking.id
-      );
+      try {
+        await deleteCancelledUserBooking(
+          user.email,
+          booking.id
+        );
 
-      if (deleted) {
-        refreshBookings();
-      } else {
+        await refreshBookings();
+
+      } catch (error) {
+        console.error("Unable to delete booking:", error.message);
+
         window.alert(
-          "Booking could not be deleted. Please refresh and try again."
+          error.message || "Booking could not be deleted."
         );
       }
     },
     [user?.email, refreshBookings]
-  )
+  );
 
   // =============================================
   // BOOKING EVENT LISTENERS
@@ -571,16 +871,18 @@ export default function TravelNotesPage() {
   useEffect(() => {
     if (authLoading) return;
 
-    refreshBookings();
+    void refreshBookings();
 
-    const handleFocus = () => refreshBookings();
+    const handleFocus = () => {
+      void refreshBookings();
+    };
 
     const handleStorage = (event) => {
       if (
         !event.key ||
         event.key === BOOKINGS_STORAGE_KEY
       ) {
-        refreshBookings();
+        void refreshBookings();
       }
     };
 
@@ -816,42 +1118,61 @@ export default function TravelNotesPage() {
   // PERSONAL NOTES FUNCTIONS
   // =============================================
 
-  function saveNote(e) {
+  async function saveNote(e) {
     e.preventDefault();
 
     if (!noteTitle.trim() || !noteContent.trim()) return;
 
-    if (editingNote !== null) {
-      setData((prev) => ({
-        ...prev,
-        notes: prev.notes.map((note) =>
-          note.id === editingNote
-            ? {
-              ...note,
-              title: noteTitle.trim(),
-              content: noteContent.trim(),
-            }
-            : note
-        ),
-      }));
-    } else {
-      setData((prev) => ({
-        ...prev,
-        notes: [
-          {
-            id: newId(),
-            title: noteTitle.trim(),
-            content: noteContent.trim(),
-            date: new Date().toLocaleDateString("en-IN"),
-          },
-          ...prev.notes,
-        ],
-      }));
-    }
+    try {
+      if (editingNote !== null) {
+        // Update existing note in MySQL.
+        const updated = await updatePersonalNote({
+          id: editingNote,
+          title: noteTitle.trim(),
+          content: noteContent.trim(),
+        });
 
-    setEditingNote(null);
-    setNoteTitle("");
-    setNoteContent("");
+        setData((prev) => ({
+          ...prev,
+          notes: prev.notes.map((note) =>
+            note.id === editingNote
+              ? {
+                ...note,
+                title: updated.title,
+                content: updated.content,
+              }
+              : note
+          ),
+        }));
+      } else {
+        // Create new note in MySQL.
+        const created = await createPersonalNote({
+          title: noteTitle.trim(),
+          content: noteContent.trim(),
+        });
+
+        setData((prev) => ({
+          ...prev,
+          notes: [
+            {
+              id: Number(created.id),
+              title: created.title,
+              content: created.content,
+              date: new Date().toLocaleDateString("en-IN"),
+            },
+            ...prev.notes,
+          ],
+        }));
+      }
+
+      setEditingNote(null);
+      setNoteTitle("");
+      setNoteContent("");
+
+    } catch (error) {
+      console.error("Unable to save personal note:", error);
+      alert(error.message || "Unable to save your note.");
+    }
   }
 
   function editNote(note) {
@@ -860,20 +1181,29 @@ export default function TravelNotesPage() {
     setNoteContent(note.content);
   }
 
-  function deleteNote(id) {
+  async function deleteNote(id) {
     if (!window.confirm("Delete this travel note?")) return;
 
-    setData((prev) => ({
-      ...prev,
-      notes: prev.notes.filter(
-        (note) => note.id !== id
-      ),
-    }));
+    try {
+      // Delete note from MySQL.
+      await deletePersonalNote(id);
 
-    if (editingNote === id) {
-      setEditingNote(null);
-      setNoteTitle("");
-      setNoteContent("");
+      // Update frontend state after successful deletion.
+      setData((prev) => ({
+        ...prev,
+        notes: prev.notes.filter(
+          (note) => Number(note.id) !== Number(id)
+        ),
+      }));
+
+      if (Number(editingNote) === Number(id)) {
+        setEditingNote(null);
+        setNoteTitle("");
+        setNoteContent("");
+      }
+    } catch (error) {
+      console.error("Unable to delete personal note:", error);
+      alert(error.message || "Unable to delete your note.");
     }
   }
 
@@ -881,51 +1211,59 @@ export default function TravelNotesPage() {
   // OPEN DESTINATION NOTES
   // =============================================
 
-  function openDestinationNotes(booking) {
+  async function openDestinationNotes(booking) {
     setWeatherBooking(null);
     setNotesBooking(booking);
+    setPlaceNoteContent("");
 
-    const existingNote = data.notes.find(
-      (note) => note.bookingId === booking.id
-    );
+    window.scrollTo({ top: 0, behavior: "instant" });
 
-    setPlaceNoteContent(existingNote?.content || "");
-    window.scrollTo({
-      top: 0,
-      behavior: "instant"
-    });
+    const bookingId = booking.databaseId;
+
+    if (!bookingId) {
+      alert("Booking database ID is missing.");
+      return;
+    }
+
+    try {
+      const result = await getBookingTravelNote(bookingId);
+
+      setPlaceNoteContent(result.note?.content || "");
+    } catch (error) {
+      console.error("Unable to load destination notes:", error);
+      alert(error.message || "Unable to load travel notes.");
+    }
   }
 
   // =============================================
   // SAVE DESTINATION NOTES
   // =============================================
 
-  function saveDestinationNotes() {
+  async function saveDestinationNotes() {
     if (!notesBooking) return;
 
-    setData((prev) => {
-      const existingNote = prev.notes.find(
-        (note) => note.bookingId === notesBooking.id
-      );
+    const bookingId = notesBooking.databaseId;
 
-      const destinationNote = {
-        id: existingNote?.id || newId(),
-        bookingId: notesBooking.id,
-        title: `${getBookingPlaceName(notesBooking)} Travel Notes`,
-        content: placeNoteContent.trim(),
-        date: new Date().toLocaleDateString("en-IN"),
-      };
+    if (!bookingId) {
+      alert("Booking database ID is missing.");
+      return;
+    }
 
-      return {
-        ...prev,
-        notes: [
-          ...prev.notes.filter(
-            (note) => note.bookingId !== notesBooking.id
-          ),
-          destinationNote,
-        ],
-      };
-    });
+    const title = `${getBookingPlaceName(notesBooking)} Travel Notes`;
+    const content = placeNoteContent.trim();
+
+    try {
+      await saveBookingTravelNote({
+        booking_id: bookingId,
+        title,
+        content,
+      });
+
+      alert("Travel notes saved successfully!");
+    } catch (error) {
+      console.error("Unable to save destination notes:", error);
+      alert(error.message || "Unable to save travel notes.");
+    }
   }
 
   // =============================================
@@ -1262,8 +1600,12 @@ export default function TravelNotesPage() {
 
                   <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-emerald-200 border-t-emerald-700" />
 
-                  <p className="mt-4 font-semibold text-slate-600">
-                    Loading weather for your destinations...
+                  <p className="mt-4 text-lg font-bold text-[#153d32]">
+                    Fetching Live Weather...
+                  </p>
+
+                  <p className="mt-2 text-sm text-slate-500">
+                    Finding destination locations and checking current weather.
                   </p>
 
                 </div>
@@ -1279,16 +1621,16 @@ export default function TravelNotesPage() {
 
               {!weatherLoading && weatherResults.length > 0 && (
 
-                <div className="grid gap-5 md:grid-cols-2">
+                <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3">
 
                   {weatherResults.map((item, index) => (
 
                     <div
                       key={`${item.name}-${index}`}
-                      className="overflow-hidden rounded-2xl border border-slate-200 bg-[#FAF5EB]"
+                      className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                     >
 
-                      <div className="bg-emerald-50 p-5">
+                      <div className="flex min-h-[115px] flex-col justify-center bg-emerald-50 p-5">
 
                         <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
                           DESTINATION {index + 1}
@@ -1307,21 +1649,21 @@ export default function TravelNotesPage() {
 
                       </div>
 
-                      <div className="p-5">
+                      <div className="flex flex-1 flex-col justify-between p-5">
 
                         {item.success ? (
 
                           <>
-                            <div className="flex items-center gap-4">
+                            <div className="flex min-h-[110px] items-center gap-5">
 
-                              <span className="text-6xl">
+                              <span className="flex h-20 w-20 shrink-0 items-center justify-center text-6xl">
                                 {getWeatherIcon(
                                   item.current.weather_code
                                 )}
                               </span>
 
                               <div>
-                                <p className="text-5xl font-black text-[#153d32]">
+                                <p className="text-5xl font-black leading-none tracking-tight text-[#153d32]">
                                   {Math.round(
                                     item.current.temperature_2m
                                   )}°C
@@ -1378,6 +1720,9 @@ export default function TravelNotesPage() {
 
                             <p className="mt-2 text-sm text-amber-700">
                               {item.error}
+                            </p>
+                            <p className="mt-2 text-xs text-amber-600">
+                              Please check your internet connection or try again later.
                             </p>
 
                           </div>
@@ -2304,20 +2649,25 @@ function BookingCard({ booking, onWeather, onTakeNotes, onDelete, }) {
 
 function WeatherInfo({ icon, label, value }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-[#FAF5EB] p-4">
-      <span className="text-2xl">{icon}</span>
+    <div className="flex min-h-[112px] flex-col justify-center rounded-2xl border border-slate-200 bg-[#FAF5EB] p-4 transition-colors hover:bg-emerald-50">
 
-      <p className="mt-3 text-xs font-semibold text-slate-500">
-        {label}
-      </p>
+      <div className="flex items-center gap-2">
+        <span className="text-2xl">
+          {icon}
+        </span>
 
-      <p className="mt-1 text-lg font-black text-[#153d32]">
+        <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+          {label}
+        </p>
+      </div>
+
+      <p className="mt-3 break-words text-xl font-black text-[#153d32]">
         {value}
       </p>
+
     </div>
   );
 }
-
 // =============================================
 // BOOKING DETAIL
 // =============================================
@@ -2417,6 +2767,9 @@ function EmptyState({ text }) {
 // =============================================
 // DESTINATION-SPECIFIC NOTES PAGE
 // =============================================
+
+
+
 
 function DestinationNotesView({
   booking,
@@ -2578,49 +2931,204 @@ function DestinationNotesView({
   const [expenseName, setExpenseName] = useState("");
   const [expenseAmount, setExpenseAmount] = useState("");
 
+
+
+  const [plannerLoading, setPlannerLoading] = useState(true);
+  const [plannerLoaded, setPlannerLoaded] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadDestinationPlanner() {
+      const bookingId = booking.databaseId;
+
+      if (!bookingId) {
+        setPlannerLoading(false);
+        console.error("Booking database ID is missing.");
+        return;
+      }
+
+      try {
+        const result = await getDestinationPlanner(bookingId);
+
+        if (cancelled) return;
+
+        // Restore checklist progress.
+        const savedChecklist = Array.isArray(result.checklist)
+          ? result.checklist
+          : [];
+
+        const completedItems = destinationChecklist
+          .map((text, index) => {
+            const savedItem = savedChecklist.find(
+              (item) => item.text === text
+            );
+
+            return savedItem?.done ? index : null;
+          })
+          .filter((index) => index !== null);
+
+        setCheckedItems(completedItems);
+
+        // Restore itinerary.
+        setItinerary(
+          (Array.isArray(result.itinerary) ? result.itinerary : []).map(
+            (item) => ({
+              id: Number(item.id),
+              name: item.activity,
+              date: item.date || "",
+            })
+          )
+        );
+
+        // Restore expenses.
+        setExpenses(
+          (Array.isArray(result.expenses) ? result.expenses : []).map(
+            (item) => ({
+              id: Number(item.id),
+              name: item.name,
+              amount: Number(item.amount),
+              category: item.category || "General",
+              date: item.date || "",
+            })
+          )
+        );
+        setPlannerLoaded(true);
+      } catch (error) {
+        console.error("Unable to load destination planner:", error);
+        alert(error.message || "Unable to load destination planner.");
+      } finally {
+        if (!cancelled) {
+          setPlannerLoading(false);
+        }
+      }
+    }
+
+    loadDestinationPlanner();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [booking.databaseId]);
+
+
+
+
+
+
+
+
+
+
+
+  useEffect(() => {
+    if (!plannerLoaded || plannerLoading) return;
+
+    const checklistData = destinationChecklist.map((text, index) => ({
+      text,
+      done: checkedItems.includes(index),
+    }));
+
+    const timeout = setTimeout(async () => {
+      try {
+        await saveDestinationChecklist(
+          booking.databaseId,
+          checklistData
+        );
+      } catch (error) {
+        console.error("Unable to save destination checklist:", error);
+      }
+    }, 500);
+
+    return () => clearTimeout(timeout);
+  }, [
+    checkedItems,
+    plannerLoaded,
+    plannerLoading,
+    booking.databaseId,
+  ]);
+
   const totalExpenses = expenses.reduce(
     (total, item) => total + Number(item.amount),
     0
   );
 
-  function addActivity(e) {
+  async function addActivity(e) {
     e.preventDefault();
 
     if (!activity.trim()) return;
 
-    setItinerary((prev) => [
-      ...prev,
+    const nextItinerary = [
+      ...itinerary,
       {
         id: Date.now(),
         name: activity.trim(),
         date: activityDate,
       },
-    ]);
+    ];
 
+    setItinerary(nextItinerary);
     setActivity("");
     setActivityDate("");
+
+    try {
+      await saveDestinationItinerary(
+        booking.databaseId,
+        nextItinerary.map((item) => ({
+          activity: item.name,
+          description: "",
+          date: item.date || null,
+          time: null,
+        }))
+      );
+    } catch (error) {
+      console.error("Unable to save destination itinerary:", error);
+      alert(error.message || "Unable to save itinerary.");
+    }
   }
 
-  function addDestinationExpense(e) {
+  async function addDestinationExpense(e) {
     e.preventDefault();
 
     const amount = Number(expenseAmount);
 
-    if (!expenseName.trim() || !Number.isFinite(amount) || amount <= 0) {
+    if (
+      !expenseName.trim() ||
+      !Number.isFinite(amount) ||
+      amount <= 0
+    ) {
       return;
     }
 
-    setExpenses((prev) => [
-      ...prev,
+    const nextExpenses = [
+      ...expenses,
       {
         id: Date.now(),
         name: expenseName.trim(),
         amount,
+        category: "General",
+        date: "",
       },
-    ]);
+    ];
 
+    setExpenses(nextExpenses);
     setExpenseName("");
     setExpenseAmount("");
+
+    try {
+      await saveDestinationExpenses(
+        booking.databaseId,
+        nextExpenses.map((item) => ({
+          name: item.name,
+          category: item.category || "General",
+          amount: item.amount,
+          date: item.date || null,
+        }))
+      );
+    } catch (error) {
+      console.error("Unable to save destination expenses:", error);
+      alert(error.message || "Unable to save expense.");
+    }
   }
 
   return (
@@ -3003,11 +3511,28 @@ function DestinationNotesView({
 
                   <button
                     type="button"
-                    onClick={() =>
-                      setItinerary((prev) =>
-                        prev.filter((entry) => entry.id !== item.id)
-                      )
-                    }
+                    onClick={async () => {
+                      const nextItinerary = itinerary.filter(
+                        (activityItem) => activityItem.id !== item.id
+                      );
+
+                      setItinerary(nextItinerary);
+
+                      try {
+                        await saveDestinationItinerary(
+                          booking.databaseId,
+                          nextItinerary.map((item) => ({
+                            activity: item.name,
+                            description: "",
+                            date: item.date || null,
+                            time: null,
+                          }))
+                        );
+                      } catch (error) {
+                        console.error("Unable to delete itinerary activity:", error);
+                        alert(error.message || "Unable to update itinerary.");
+                      }
+                    }}
                     className="font-bold text-red-500"
                   >
                     Delete
@@ -3093,11 +3618,28 @@ function DestinationNotesView({
 
                     <button
                       type="button"
-                      onClick={() =>
-                        setExpenses((prev) =>
-                          prev.filter((entry) => entry.id !== item.id)
-                        )
-                      }
+                      onClick={async () => {
+                        const nextExpenses = expenses.filter(
+                          (expenseItem) => expenseItem.id !== item.id
+                        );
+
+                        setExpenses(nextExpenses);
+
+                        try {
+                          await saveDestinationExpenses(
+                            booking.databaseId,
+                            nextExpenses.map((item) => ({
+                              name: item.name,
+                              category: item.category || "General",
+                              amount: item.amount,
+                              date: item.date || null,
+                            }))
+                          );
+                        } catch (error) {
+                          console.error("Unable to delete destination expense:", error);
+                          alert(error.message || "Unable to update expenses.");
+                        }
+                      }}
                       className="text-sm font-bold text-red-500"
                     >
                       Delete

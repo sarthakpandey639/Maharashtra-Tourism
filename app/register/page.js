@@ -17,17 +17,18 @@ function RegisterForm() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (user) router.replace(redirectTo);
   }, [user, router, redirectTo]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
       return;
     }
 
@@ -36,13 +37,26 @@ function RegisterForm() {
       return;
     }
 
-    const result = register({ name, email, password });
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
+    setSubmitting(true);
 
-    router.push(redirectTo);
+    try {
+      const result = await register({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        password,
+      });
+
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+
+      router.push(redirectTo);
+    } catch (error) {
+      setError(error.message || "Registration failed. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -51,9 +65,11 @@ function RegisterForm() {
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-forest/65">
           Join Vizitorz
         </p>
+
         <h1 className="mt-2 font-display text-3xl font-semibold text-forest">
           Create your profile
         </h1>
+
         <p className="mt-2 text-sm text-forest/70">
           Register once to access member pages and personalize your trips.
         </p>
@@ -66,9 +82,13 @@ function RegisterForm() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="name" className="block text-sm font-semibold text-forest">
+            <label
+              htmlFor="name"
+              className="block text-sm font-semibold text-forest"
+            >
               Full Name
             </label>
+
             <input
               id="name"
               type="text"
@@ -81,9 +101,13 @@ function RegisterForm() {
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-sm font-semibold text-forest">
+            <label
+              htmlFor="email"
+              className="block text-sm font-semibold text-forest"
+            >
               Email
             </label>
+
             <input
               id="email"
               type="email"
@@ -100,7 +124,7 @@ function RegisterForm() {
             label="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 6 characters"
+            placeholder="At least 8 characters"
           />
 
           <PasswordInput
@@ -113,9 +137,10 @@ function RegisterForm() {
 
           <button
             type="submit"
-            className="w-full rounded-full bg-leaf py-3 text-sm font-semibold text-forest transition hover:bg-forest hover:text-white"
+            disabled={submitting}
+            className="w-full rounded-full bg-leaf py-3 text-sm font-semibold text-forest transition hover:bg-forest hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Register
+            {submitting ? "Creating account..." : "Register"}
           </button>
         </form>
 

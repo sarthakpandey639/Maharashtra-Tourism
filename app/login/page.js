@@ -15,22 +15,31 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (user) router.replace(redirectTo);
   }, [user, router, redirectTo]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setSubmitting(true);
 
-    const result = login({ email, password });
-    if (!result.ok) {
-      setError(result.error);
-      return;
+    try {
+      const result = await login({ email, password });
+
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+
+      router.push(redirectTo);
+    } catch (error) {
+      setError(error.message || "Login failed. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
-
-    router.push(redirectTo);
   };
 
   return (
@@ -39,9 +48,11 @@ function LoginForm() {
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-forest/65">
           Welcome back
         </p>
+
         <h1 className="mt-2 font-display text-3xl font-semibold text-forest">
           Log in to Vizitorz
         </h1>
+
         <p className="mt-2 text-sm text-forest/70">
           Access your profile and saved Maharashtra plans.
         </p>
@@ -54,9 +65,13 @@ function LoginForm() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="email" className="block text-sm font-semibold text-forest">
+            <label
+              htmlFor="email"
+              className="block text-sm font-semibold text-forest"
+            >
               Email
             </label>
+
             <input
               id="email"
               type="email"
@@ -77,9 +92,10 @@ function LoginForm() {
 
           <button
             type="submit"
-            className="w-full rounded-full bg-forest py-3 text-sm font-semibold text-white transition hover:bg-forest/90"
+            disabled={submitting}
+            className="w-full rounded-full bg-forest py-3 text-sm font-semibold text-white transition hover:bg-forest/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Log in
+            {submitting ? "Logging in..." : "Log in"}
           </button>
         </form>
 

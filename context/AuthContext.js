@@ -4,9 +4,8 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 const AuthContext = createContext(null);
 
-const USERS_KEY = "vizitorz_users";
-const SESSION_KEY = "vizitorz_current_user";
-const BOOKINGS_KEY = "vizitorz_bookings";
+const API_ROOT = "http://localhost/vizitorz-api/api";
+const API_URL = `${API_ROOT}/auth`;
 
 const DEFAULT_PREFS = {
   avatar: "/images/avatar.gif",
@@ -18,158 +17,351 @@ const DEFAULT_PREFS = {
   bookmarks: [],
 };
 
+function formatUser(data) {
+  const profileImage = data.profile_image || DEFAULT_PREFS.avatar;
+  return {
+    ...DEFAULT_PREFS,
+    id: data.id,
+    name: data.name,
+    email: data.email,
+    phone: data.phone || "",
+    avatar: profileImage.startsWith("/vizitorz-api/")
+      ? `http://localhost${profileImage}`
+      : profileImage,
+
+    banner: data.banner_image || "",
+    bio: data.bio || "",
+    homeCity: data.home_city || "mumbai",
+    preferredTransport: data.preferred_transport || "roadways",
+    language: data.language || "en",
+    bookmarks: data.bookmarks || [],
+    joinedAt: data.created_at
+      ? new Date(data.created_at).toLocaleDateString("en-IN", {
+        month: "long",
+        year: "numeric",
+      })
+      : "",
+  };
+}
+
+async function apiRequest(endpoint, options = {}) {
+  const response = await fetch(`${API_URL}/${endpoint}.php`, {
+    ...options,
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || "Something went wrong.");
+  }
+
+  return result;
+}
+
+async function apiFormRequest(endpoint, formData) {
+  const response = await fetch(`${API_ROOT}/${endpoint}.php`, {
+    method: "POST",
+    credentials: "include",
+    body: formData,
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || "Something went wrong.");
+  }
+
+  return result;
+}
+
+async function getFavoriteBookmarks() {
+  const response = await fetch(`${API_ROOT}/favorites/list.php`, {
+    method: "GET",
+    credentials: "include",
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || "Unable to load favorites.");
+  }
+
+  return result.data.bookmarks || [];
+}
+
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // Restore the PHP session when the application opens.
   useEffect(() => {
-    try {
-      const savedSession = localStorage.getItem(SESSION_KEY);
-      if (savedSession) {
-        setUser({ ...DEFAULT_PREFS, ...JSON.parse(savedSession) });
+    let active = true;
+
+    async function checkSession() {
+      try {
+        const result = await apiRequest("me");
+
+        if (active) {
+          const bookmarks = await getFavoriteBookmarks();
+
+          setUser(
+            formatUser({
+              ...result.data,
+              bookmarks,
+            })
+          );
+        }
+      } catch {
+        if (active) {
+          setUser(null);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
       }
-    } catch {
-      localStorage.removeItem(SESSION_KEY);
-    } finally {
-      setLoading(false);
     }
+
+    checkSession();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const getStoredUsers = () => {
+  // Registration
+  const register = async ({ name, email, password }) => {
     try {
-      return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
-    } catch {
-      return [];
+      const result = await apiRequest("register", {
+        method: "POST",
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim().toLowerCase(),
+          password,
+        }),
+      });
+
+      const bookmarks = await getFavoriteBookmarks();
+
+      setUser(
+        formatUser({
+          ...result.data,
+          bookmarks,
+        })
+      );
+
+      return { ok: true };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error.message,
+      };
     }
   };
 
-  const register = ({ name, email, password }) => {
-    const cleanEmail = email.trim().toLowerCase();
-    const users = getStoredUsers();
+  // Login
+  const login = async ({ email, password }) => {
+    try {
+      const result = await apiRequest("login", {
+        method: "POST",
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          password,
+        }),
+      });
 
-    if (users.some((u) => u.email === cleanEmail)) {
-      return { ok: false, error: "An account with this email already exists." };
+      const bookmarks = await getFavoriteBookmarks();
+
+      setUser(
+        formatUser({
+          ...result.data,
+          bookmarks,
+        })
+      );
+
+      return { ok: true };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error.message,
+      };
+    }
+  };
+
+  // Logout
+  const logout = async () => {
+    try {
+      await apiRequest("logout", {
+        method: "POST",
+      });
+    } catch (error) {
+      console.error("Logout error:", error.message);
+    } finally {
+      setUser(null);
+    }
+  };
+
+  // Temporary profile state until the profile API is connected.
+  const updateProfile = async (updates) => {
+    if (!user) {
+      return { ok: false, error: "Please log in first." };
     }
 
-    const newUser = {
-      id: Date.now().toString(),
-      name: name.trim(),
-      email: cleanEmail,
-      password,
-      bio: "Exploring the beauty of Maharashtra.",
-      joinedAt: new Date().toLocaleDateString("en-IN", {
-        month: "long",
-        year: "numeric",
-      }),
-      ...DEFAULT_PREFS,
-    };
+    try {
+      const formData = new FormData();
 
-    localStorage.setItem(USERS_KEY, JSON.stringify([...users, newUser]));
+      formData.append("name", updates.name || "");
+      formData.append("bio", updates.bio || "");
+      formData.append("phone", updates.phone || "");
+      formData.append("home_city", updates.homeCity || "mumbai");
+      formData.append(
+        "preferred_transport",
+        updates.preferredTransport || "roadways"
+      );
+      formData.append("language", updates.language || "en");
+      formData.append("banner_image", updates.banner || "");
 
-    const { password: _, ...safeUser } = newUser;
-    localStorage.setItem(SESSION_KEY, JSON.stringify(safeUser));
-    setUser(safeUser);
+      if (updates.avatarFile) {
+        formData.append("avatar", updates.avatarFile);
+      } else if (updates.avatar === "/images/avatar.gif") {
+        formData.append("avatar", "/images/avatar.gif");
+      }
 
-    return { ok: true };
-  };
+      const result = await apiFormRequest("users/update-profile", formData);
 
-  const login = ({ email, password }) => {
-    const cleanEmail = email.trim().toLowerCase();
-    const matched = getStoredUsers().find(
-      (u) => u.email === cleanEmail && u.password === password
-    );
+      setUser((previous) => ({
+        ...previous,
+        ...formatUser({
+          ...previous,
+          ...result.data,
+        }),
+      }));
 
-    if (!matched) {
-      return { ok: false, error: "Invalid email or password." };
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: error.message };
     }
-
-    const { password: _, ...safeUser } = { ...DEFAULT_PREFS, ...matched };
-    localStorage.setItem(SESSION_KEY, JSON.stringify(safeUser));
-    setUser(safeUser);
-
-    return { ok: true };
   };
 
-  const updateProfile = (updates) => {
-    if (!user) return;
-
-    const cleanUpdates = {
-      ...updates,
-      ...(typeof updates.name === "string" ? { name: updates.name.trim() } : {}),
-      ...(typeof updates.bio === "string" ? { bio: updates.bio.trim() } : {}),
-      ...(typeof updates.phone === "string" ? { phone: updates.phone.trim() } : {}),
-    };
-
-    const users = getStoredUsers().map((u) =>
-      u.id === user.id ? { ...DEFAULT_PREFS, ...u, ...cleanUpdates } : u
-    );
-    localStorage.setItem(USERS_KEY, JSON.stringify(users));
-
-    const updatedSession = { ...DEFAULT_PREFS, ...user, ...cleanUpdates };
-    localStorage.setItem(SESSION_KEY, JSON.stringify(updatedSession));
-    setUser(updatedSession);
-  };
-
-  const toggleBookmark = (slug) => {
+  // Temporary bookmark state until the favorites API is connected.
+  const toggleBookmark = async (slug) => {
     if (!user) return false;
-    const current = user.bookmarks || [];
-    const next = current.includes(slug)
-      ? current.filter((s) => s !== slug)
-      : [...current, slug];
-    updateProfile({ bookmarks: next });
-    return true;
-  };
 
-  const changePassword = ({ currentPassword, newPassword }) => {
-    if (!user) return { ok: false, error: "Not signed in." };
-    if (newPassword.length < 6) {
-      return { ok: false, error: "New password must be at least 6 characters." };
-    }
-
-    const users = getStoredUsers();
-    const record = users.find((u) => u.id === user.id);
-    if (!record || record.password !== currentPassword) {
-      return { ok: false, error: "Current password is incorrect." };
-    }
-
-    const updatedUsers = users.map((u) =>
-      u.id === user.id ? { ...u, password: newPassword } : u
-    );
-    localStorage.setItem(USERS_KEY, JSON.stringify(updatedUsers));
-    return { ok: true };
-  };
-
-  const deleteAccount = (confirmPassword) => {
-    if (!user) return { ok: false, error: "Not signed in." };
-
-    const users = getStoredUsers();
-    const record = users.find((u) => u.id === user.id);
-    if (!record || record.password !== confirmPassword) {
-      return { ok: false, error: "Password is incorrect." };
-    }
-
-    const remainingUsers = users.filter((u) => u.id !== user.id);
-    localStorage.setItem(USERS_KEY, JSON.stringify(remainingUsers));
-
-    // Clean up this user's saved bookings
     try {
-      const bookings = JSON.parse(localStorage.getItem(BOOKINGS_KEY) || "[]");
-      const remainingBookings = bookings.filter((b) => b.userEmail !== user.email);
-      localStorage.setItem(BOOKINGS_KEY, JSON.stringify(remainingBookings));
-    } catch {
-      // ignore storage parse errors
+      const response = await fetch(`${API_ROOT}/favorites/toggle.php`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          destination_slug: slug,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to update favorites.");
+      }
+
+      setUser((previous) => {
+        if (!previous) return previous;
+
+        const current = previous.bookmarks || [];
+
+        const next = result.data.is_favorite
+          ? [...new Set([...current, slug])]
+          : current.filter((item) => item !== slug);
+
+        return {
+          ...previous,
+          bookmarks: next,
+        };
+      });
+
+      return true;
+    } catch (error) {
+      console.error("Favorite update failed:", error.message);
+      return false;
     }
-
-    localStorage.removeItem(SESSION_KEY);
-    setUser(null);
-    return { ok: true };
   };
 
-  const logout = () => {
-    localStorage.removeItem(SESSION_KEY);
-    setUser(null);
+  // These features will be connected to dedicated PHP APIs later.
+  const changePassword = async ({ currentPassword, newPassword }) => {
+    try {
+      const response = await fetch(
+        `${API_ROOT}/users/change-password.php`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            current_password: currentPassword,
+            new_password: newPassword,
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to change password.");
+      }
+
+      return { ok: true };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error.message || "Unable to change password.",
+      };
+    }
   };
 
+  const deleteAccount = async (currentPassword) => {
+    try {
+      const response = await fetch(
+        `${API_ROOT}/users/delete-account.php`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            current_password: currentPassword,
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Unable to delete account."
+        );
+      }
+
+      // Clear the deleted user from React state.
+      setUser(null);
+
+      return { ok: true };
+
+    } catch (error) {
+      return {
+        ok: false,
+        error: error.message || "Account deletion failed.",
+      };
+    }
+  };
   return (
     <AuthContext.Provider
       value={{
@@ -191,6 +383,10 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
+
+  if (!ctx) {
+    throw new Error("useAuth must be used inside AuthProvider");
+  }
+
   return ctx;
 }

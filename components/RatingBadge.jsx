@@ -1,11 +1,7 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  getRatingSummary,
-  subscribeToReviews,
-} from "../utils/reviews";
+import { fetchReviews } from "../utils/reviewsApi";
 
 export default function RatingBadge({
   targetType = "destination",
@@ -16,18 +12,45 @@ export default function RatingBadge({
   const [summary, setSummary] = useState(null);
 
   useEffect(() => {
-    function refreshRating() {
-      setSummary(
-        getRatingSummary(targetType, targetSlug)
-      );
+    let active = true;
+
+    async function refreshRating() {
+      if (!targetSlug) {
+        setSummary({ average: 0, count: 0 });
+        return;
+      }
+
+      try {
+        const reviews = await fetchReviews(targetType, targetSlug);
+
+        if (!active) return;
+
+        const count = reviews.length;
+
+        const average = count
+          ? reviews.reduce(
+              (total, review) => total + Number(review.rating),
+              0
+            ) / count
+          : 0;
+
+        setSummary({ average, count });
+      } catch (error) {
+        console.error("Failed to load rating:", error);
+
+        if (active) {
+          setSummary({ average: 0, count: 0 });
+        }
+      }
     }
 
     refreshRating();
 
-    return subscribeToReviews(refreshRating);
+    return () => {
+      active = false;
+    };
   }, [targetType, targetSlug]);
 
-  // Prevent hydration mismatch.
   if (!summary) {
     return null;
   }

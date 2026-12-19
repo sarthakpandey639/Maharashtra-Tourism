@@ -6,17 +6,17 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
 
 import {
-  getReviewsFor,
-  getRatingSummary,
-  getUserReviewFor,
-  saveReview,
-  deleteReview,
-  toggleHelpful,
   validateReview,
-  subscribeToReviews,
   getCurrentMonth,
   TRAVELLED_WITH_OPTIONS,
 } from "../utils/reviews";
+
+import {
+  fetchReviews,
+  saveReviewApi,
+  deleteReviewApi,
+  toggleHelpfulApi,
+} from "../utils/reviewsApi";
 
 const EMPTY_FORM = {
   rating: 0,
@@ -32,12 +32,6 @@ const RATING_LABELS = {
   4: "Very good",
   5: "Excellent",
 };
-
-function normalizeEmail(email) {
-  return typeof email === "string"
-    ? email.trim().toLowerCase()
-    : "";
-}
 
 // Format the visit month for display.
 function formatVisitMonth(value) {
@@ -105,9 +99,7 @@ function formatRelativeDate(value) {
 
 // Get the number of helpful votes.
 function getHelpfulCount(review) {
-  return Array.isArray(review.helpfulBy)
-    ? review.helpfulBy.length
-    : 0;
+  return Number(review.helpfulCount) || 0;
 }
 
 // Reusable star display.
@@ -253,27 +245,69 @@ export default function ReviewSection({
   const [confirmEdit, setConfirmEdit] =
     useState(false);
 
-  const currentEmail = normalizeEmail(user?.email);
+  const currentEmail =
+  typeof user?.email === "string"
+    ? user.email.trim().toLowerCase()
+    : "";
 
   const formId = `review-${targetType}-${targetSlug}`;
 
-  // Load localStorage data only after mounting.
+  // Load reviews from MySQL after mounting.
   useEffect(() => {
-    function refreshReviews() {
-      setReviews(
-        getReviewsFor(targetType, targetSlug)
-      );
+    let active = true;
 
-      setSummary(
-        getRatingSummary(targetType, targetSlug)
-      );
+    async function refreshReviews() {
+      try {
+        const data = await fetchReviews(
+          targetType,
+          targetSlug
+        );
+
+        if (!active) return;
+
+        setReviews(data);
+
+        const distribution = {
+          5: 0,
+          4: 0,
+          3: 0,
+          2: 0,
+          1: 0,
+        };
+
+        data.forEach((review) => {
+          distribution[review.rating]++;
+        });
+
+        const total = data.length;
+
+        const average = total
+          ? data.reduce(
+            (sum, review) => sum + review.rating,
+            0
+          ) / total
+          : 0;
+
+        setSummary({
+          average,
+          count: total,
+          distribution,
+        });
+      } catch (error) {
+        console.error("Unable to load reviews:", error);
+      } finally {
+        if (active) {
+          setMounted(true);
+        }
+      }
     }
 
+    setMounted(false);
     refreshReviews();
 
-    setMounted(true);
-
-    return subscribeToReviews(refreshReviews);
+    return () => {
+      active = false;
+    };
   }, [targetType, targetSlug]);
 
   // Reset form when switching targets or accounts.
@@ -288,13 +322,9 @@ export default function ReviewSection({
     setHoverRating(0);
   }, [targetType, targetSlug, currentEmail]);
 
-  const ownReview = currentEmail
-    ? reviews.find(
-        (review) =>
-          normalizeEmail(review.userEmail) ===
-          currentEmail
-      )
-    : null;
+  const ownReview = reviews.find(
+    (review) => String(review.userId) === String(user?.id)
+  );
 
   // Redirect logged-out users to login.
   function requireLogin() {
@@ -330,32 +360,23 @@ export default function ReviewSection({
 
   // Open the form for a new review or existing review.
   function openReviewForm() {
-    if (!requireLogin()) return;
+    if (!user) {
+      router.push("/login");
+      return;
+    }
 
-    const existing = getUserReviewFor(
-      currentEmail,
-      targetType,
-      targetSlug
-    );
-
-    setErrors({});
-    setNotice(null);
-    setConfirmEdit(false);
-    setConfirmDeleteId(null);
-    setHoverRating(0);
-
-    if (existing) {
-      setEditing(true);
-
+    if (ownReview) {
       setForm({
-        rating: existing.rating,
-        text: existing.text,
-        visitMonth: existing.visitMonth,
-        travelledWith: existing.travelledWith,
+        rating: Number(ownReview.rating),
+        text: ownReview.text || "",
+        visitMonth: ownReview.visitMonth || getCurrentMonth(),
+        travelledWith: ownReview.travelledWith || "",
       });
+
+      setEditing(true);
     } else {
-      setEditing(false);
       setForm({ ...EMPTY_FORM });
+      setEditing(false);
     }
 
     setShowForm(true);
@@ -410,69 +431,166 @@ export default function ReviewSection({
     persistReview();
   }
 
-  function persistReview() {
+  async function persistReview() {
     if (!requireLogin()) return;
 
-    const result = saveReview(buildReviewData());
+    try {
+      await saveReviewApi(buildReviewData());
 
-    if (!result.success) {
+      setNotice({
+        type: "success",
+        text: editing
+          ? "Your review has been updated."
+          : "Thank you! Your review has been published.",
+      });
+
+      closeReviewForm();
+
+      // Reload reviews from MySQL
+      const updatedReviews = await fetchReviews(
+        targetType,
+        targetSlug
+      );
+
+      setReviews(updatedReviews);
+
+      const distribution = {
+        5: 0,
+        4: 0,
+        3: 0,
+        2: 0,
+        1: 0,
+      };
+
+      updatedReviews.forEach((review) => {
+        distribution[review.rating]++;
+      });
+
+      const total = updatedReviews.length;
+
+      const average = total
+        ? updatedReviews.reduce(
+          (sum, review) => sum + Number(review.rating),
+          0
+        ) / total
+        : 0;
+
+      setSummary({
+        average,
+        count: total,
+        distribution,
+      });
+    } catch (error) {
       setErrors({
-        ...(result.errors || {}),
-        general:
-          result.error || "Unable to save your review.",
+        general: error.message || "Unable to save your review.",
       });
 
       setConfirmEdit(false);
-      return;
     }
-
-    setNotice({
-      type: "success",
-      text: editing
-        ? "Your review has been updated."
-        : "Thank you! Your review has been published.",
-    });
-
-    closeReviewForm();
   }
-
   // Delete only the current user's own review.
-  function handleDelete(id) {
+  async function handleDelete(id) {
     if (!requireLogin()) return;
 
-    const result = deleteReview(id, currentEmail);
+    try {
+      await deleteReviewApi(id);
 
-    setConfirmDeleteId(null);
+      setConfirmDeleteId(null);
+      closeReviewForm();
 
-    if (!result.success) {
       setNotice({
-        type: "error",
-        text: result.error,
+        type: "success",
+        text: "Your review has been deleted.",
       });
 
-      return;
-    }
+      // Reload reviews from MySQL
+      const updatedReviews = await fetchReviews(
+        targetType,
+        targetSlug
+      );
 
-    closeReviewForm();
+      setReviews(updatedReviews);
 
-    setNotice({
-      type: "success",
-      text: "Your review has been deleted.",
-    });
-  }
+      const distribution = {
+        5: 0,
+        4: 0,
+        3: 0,
+        2: 0,
+        1: 0,
+      };
 
-  function handleHelpful(id) {
-    if (!requireLogin()) return;
+      updatedReviews.forEach((review) => {
+        distribution[review.rating]++;
+      });
 
-    const result = toggleHelpful(
-      id,
-      currentEmail
-    );
+      const total = updatedReviews.length;
 
-    if (!result.success) {
+      const average = total
+        ? updatedReviews.reduce(
+          (sum, review) => sum + Number(review.rating),
+          0
+        ) / total
+        : 0;
+
+      setSummary({
+        average,
+        count: total,
+        distribution,
+      });
+    } catch (error) {
+      setConfirmDeleteId(null);
+
       setNotice({
         type: "error",
-        text: result.error,
+        text: error.message || "Unable to delete your review.",
+      });
+    }
+  }
+
+  async function handleHelpful(id) {
+    if (!requireLogin()) return;
+
+    try {
+      await toggleHelpfulApi(id);
+
+      // Reload reviews from MySQL
+      const updatedReviews = await fetchReviews(
+        targetType,
+        targetSlug
+      );
+
+      setReviews(updatedReviews);
+
+      const distribution = {
+        5: 0,
+        4: 0,
+        3: 0,
+        2: 0,
+        1: 0,
+      };
+
+      updatedReviews.forEach((review) => {
+        distribution[review.rating]++;
+      });
+
+      const total = updatedReviews.length;
+
+      const average = total
+        ? updatedReviews.reduce(
+          (sum, review) => sum + Number(review.rating),
+          0
+        ) / total
+        : 0;
+
+      setSummary({
+        average,
+        count: total,
+        distribution,
+      });
+    } catch (error) {
+      setNotice({
+        type: "error",
+        text: error.message || "Unable to update helpful vote.",
       });
     }
   }
@@ -493,7 +611,7 @@ export default function ReviewSection({
       case "helpful":
         return (
           getHelpfulCount(b) -
-            getHelpfulCount(a) ||
+          getHelpfulCount(a) ||
           newest
         );
 
@@ -678,11 +796,10 @@ export default function ReviewSection({
               ? "alert"
               : "status"
           }
-          className={`mt-5 flex items-center justify-between gap-3 rounded-xl border p-4 text-sm ${
-            notice.type === "success"
-              ? "border-green-200 bg-green-50 text-green-800"
-              : "border-red-200 bg-red-50 text-red-700"
-          }`}
+          className={`mt-5 flex items-center justify-between gap-3 rounded-xl border p-4 text-sm ${notice.type === "success"
+            ? "border-green-200 bg-green-50 text-green-800"
+            : "border-red-200 bg-red-50 text-red-700"
+            }`}
         >
           <span>{notice.text}</span>
 
@@ -739,12 +856,11 @@ export default function ReviewSection({
                   }
                   aria-label={`Rate ${star} out of 5 stars`}
                   aria-pressed={form.rating === star}
-                  className={`rounded-md px-1 text-4xl leading-none transition hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
-                    star <=
+                  className={`rounded-md px-1 text-4xl leading-none transition hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${star <=
                     (hoverRating || form.rating)
-                      ? "text-amber-500"
-                      : "text-forest/15"
-                  }`}
+                    ? "text-amber-500"
+                    : "text-forest/15"
+                    }`}
                 >
                   ★
                 </button>
@@ -1029,18 +1145,11 @@ export default function ReviewSection({
         <div className="space-y-4">
           {sortedReviews.map((review) => {
             const isAuthor =
-              Boolean(currentEmail) &&
-              normalizeEmail(review.userEmail) ===
-                currentEmail;
+              Boolean(user?.id) &&
+              String(review.userId) === String(user.id);
 
             const hasVoted =
-              Boolean(currentEmail) &&
-              Array.isArray(review.helpfulBy) &&
-              review.helpfulBy.some(
-                (email) =>
-                  normalizeEmail(email) ===
-                  currentEmail
-              );
+              Boolean(user?.id) && Boolean(review.hasVoted);
 
             return (
               <article
@@ -1125,11 +1234,10 @@ export default function ReviewSection({
                         ? "You cannot vote on your own review"
                         : "Mark this review as helpful"
                     }
-                    className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                      hasVoted
-                        ? "border-forest bg-leaf/40 text-forest"
-                        : "border-forest/15 text-forest/70 hover:bg-cream"
-                    }`}
+                    className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${hasVoted
+                      ? "border-forest bg-leaf/40 text-forest"
+                      : "border-forest/15 text-forest/70 hover:bg-cream"
+                      }`}
                   >
                     <span aria-hidden="true">
                       ♡

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useAuth } from "../context/AuthContext";
 
 const popularDestinations = [
   { name: "Ellora Caves", slug: "ellora-caves" },
@@ -70,24 +71,31 @@ const faqs = [
 
 export default function Footer() {
   const [lang, setLang] = useState("en");
+  const { user } = useAuth();
 
   useEffect(() => {
     const syncLang = () => {
-      const current =
-        document.documentElement.lang ||
-        localStorage.getItem("vizitorz_lang") ||
-        "en";
+      const current = user
+        ? user.language || "en"
+        : localStorage.getItem("vizitorz_lang") ||
+          document.documentElement.lang ||
+          "en";
+
       setLang(current);
     };
 
     syncLang();
+
     const observer = new MutationObserver(syncLang);
+
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["lang"],
     });
+
     return () => observer.disconnect();
-  }, []);
+  }, [user?.id, user?.language]);
+
   return (
     <footer
       style={{

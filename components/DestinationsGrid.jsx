@@ -1,31 +1,44 @@
-
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import BookmarkButton from "./BookmarkButton";
 import RatingBadge from "./RatingBadge";
+import { fetchReviews } from "../utils/reviewsApi";
 
-import {
-  getAllReviews,
-  subscribeToReviews,
-} from "../utils/reviews";
-
-export default function DestinationsGrid({
-  destinations,
-}) {
+export default function DestinationsGrid({ destinations }) {
   const [sortBy, setSortBy] = useState("default");
   const [reviews, setReviews] = useState([]);
 
   useEffect(() => {
-    function refreshReviews() {
-      setReviews(getAllReviews());
+    let active = true;
+
+    async function refreshReviews() {
+      try {
+        const results = await Promise.all(
+          destinations.map((destination) =>
+            fetchReviews("destination", destination.slug)
+          )
+        );
+
+        if (active) {
+          setReviews(results.flat());
+        }
+      } catch (error) {
+        console.error("Failed to load destination reviews:", error);
+
+        if (active) {
+          setReviews([]);
+        }
+      }
     }
 
     refreshReviews();
 
-    return subscribeToReviews(refreshReviews);
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [destinations]);
 
   // Calculate rating statistics in one pass.
   const ratingMap = useMemo(() => {
@@ -41,7 +54,7 @@ export default function DestinationsGrid({
         count: 0,
       };
 
-      current.total += review.rating;
+      current.total += Number(review.rating);
       current.count += 1;
 
       map.set(review.targetSlug, current);
@@ -53,9 +66,7 @@ export default function DestinationsGrid({
   function getRating(slug) {
     const stats = ratingMap.get(slug);
 
-    return stats
-      ? stats.total / stats.count
-      : 0;
+    return stats ? stats.total / stats.count : 0;
   }
 
   function getReviewCount(slug) {
@@ -74,18 +85,13 @@ export default function DestinationsGrid({
         return ratingDifference;
       }
 
-      return (
-        getReviewCount(b.slug) -
-        getReviewCount(a.slug)
-      );
+      return getReviewCount(b.slug) - getReviewCount(a.slug);
     });
   }
 
   if (sortBy === "most-reviewed") {
     sortedDestinations.sort(
-      (a, b) =>
-        getReviewCount(b.slug) -
-        getReviewCount(a.slug)
+      (a, b) => getReviewCount(b.slug) - getReviewCount(a.slug)
     );
   }
 
@@ -110,8 +116,7 @@ export default function DestinationsGrid({
           aria-live="polite"
           className="text-sm text-forest/65"
         >
-          Showing {sortedDestinations.length}{" "}
-          destinations
+          Showing {sortedDestinations.length} destinations
         </p>
 
         <div className="flex items-center gap-3">
@@ -130,37 +135,21 @@ export default function DestinationsGrid({
             }
             className="rounded-full border border-forest/20 bg-cream px-4 py-2.5 text-sm font-medium text-forest outline-none focus:ring-2 focus:ring-leaf"
           >
-            <option value="default">
-              Default
-            </option>
-
-            <option value="top-rated">
-              Top Rated
-            </option>
-
-            <option value="most-reviewed">
-              Most Reviewed
-            </option>
-
-            <option value="name-asc">
-              Name: A–Z
-            </option>
-
-            <option value="name-desc">
-              Name: Z–A
-            </option>
+            <option value="default">Default</option>
+            <option value="top-rated">Top Rated</option>
+            <option value="most-reviewed">Most Reviewed</option>
+            <option value="name-asc">Name: A–Z</option>
+            <option value="name-desc">Name: Z–A</option>
           </select>
         </div>
       </div>
 
-      {sortBy === "top-rated" &&
-        ratingMap.size === 0 && (
-          <p className="mb-5 rounded-xl bg-leaf/20 px-4 py-3 text-sm text-forest/70">
-            No destinations have been reviewed yet.
-            Ratings will appear as travellers submit
-            their reviews.
-          </p>
-        )}
+      {sortBy === "top-rated" && ratingMap.size === 0 && (
+        <p className="mb-5 rounded-xl bg-leaf/20 px-4 py-3 text-sm text-forest/70">
+          No destinations have been reviewed yet.
+          Ratings will appear as travellers submit their reviews.
+        </p>
+      )}
 
       {/* Original destination card layout */}
 
@@ -171,9 +160,7 @@ export default function DestinationsGrid({
             className="group overflow-hidden rounded-2xl border border-forest/10 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
           >
             <div className="relative h-56 overflow-hidden">
-              <Link
-                href={`/destinations/${destination.slug}`}
-              >
+              <Link href={`/destinations/${destination.slug}`}>
                 <img
                   src={`/images/${encodeURIComponent(destination.image)}`}
                   alt={destination.name}
@@ -193,9 +180,7 @@ export default function DestinationsGrid({
             </div>
 
             <div className="p-5">
-              <Link
-                href={`/destinations/${destination.slug}`}
-              >
+              <Link href={`/destinations/${destination.slug}`}>
                 <h3 className="font-display text-2xl font-semibold text-forest hover:text-leaf">
                   {destination.name}
                 </h3>

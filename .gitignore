@@ -1,7 +1,39 @@
+# Dependencies
 node_modules/
+
+# Next.js build files
 .next/
 out/
 coverage/
+
+# Logs
 npm-debug.log*
+
+# Large map data
 data/osm/*.pbf
 public/data/maharashtra-districts.geojson
+
+# Environment variables and private credentials
+.env
+.env.*
+!.env.example
+
+# PHP backend private configuration
+backend/config/database.php
+php-api/db.php
+
+# Uploaded user files
+backend/uploads/profiles/*
+!backend/uploads/profiles/.gitkeep
+
+# MySQL backups and exported data
+*.sql
+*.sql.zip
+database/backups/
+
+# Allow the database structure schema
+!backend/database/schema.sql
+
+# Temporary files
+eh
+project-tree.txt
