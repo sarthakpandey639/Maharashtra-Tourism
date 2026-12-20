@@ -225,7 +225,7 @@ const additionalDestinations = [
   {
     slug: "shaniwar-wada",
     name: "Shaniwar Wada",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "ShanivarWada.jpg",
     district: "Pune",
     description: "A historic Peshwa-era fortification and an important landmark of Maratha history.",
     category: "Heritage",
@@ -235,7 +235,7 @@ const additionalDestinations = [
   {
     slug: "aga-khan-palace",
     name: "Aga Khan Palace",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "aga khan palace.jpg",
     district: "Pune",
     description: "A historic palace associated with the Indian freedom movement and Mahatma Gandhi.",
     category: "Heritage",
@@ -245,7 +245,7 @@ const additionalDestinations = [
   {
     slug: "lal-mahal",
     name: "Lal Mahal",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "lal mahal.jpg",
     district: "Pune",
     description: "A historic site associated with the early life of Chhatrapati Shivaji Maharaj.",
     category: "Heritage",
@@ -255,7 +255,7 @@ const additionalDestinations = [
   {
     slug: "shivneri-fort",
     name: "Shivneri Fort",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "shivneri.jpg",
     district: "Pune",
     description: "A hill fort near Junnar traditionally recognised as the birthplace of Chhatrapati Shivaji Maharaj.",
     category: "Heritage",
@@ -265,7 +265,7 @@ const additionalDestinations = [
   {
     slug: "rajgad-fort",
     name: "Rajgad Fort",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "rajgad.jpg",
     district: "Pune",
     description: "A major Maratha hill fort that served as an important capital of Shivaji Maharaj.",
     category: "Heritage",
@@ -275,7 +275,7 @@ const additionalDestinations = [
   {
     slug: "torna-fort",
     name: "Torna Fort",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "torna fort.jpg",
     district: "Pune",
     description: "A historically significant Sahyadri fort associated with the early Maratha kingdom.",
     category: "Heritage",
@@ -285,7 +285,7 @@ const additionalDestinations = [
   {
     slug: "purandar-fort",
     name: "Purandar Fort",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "purandar.jpg",
     district: "Pune",
     description: "A historic hill fort known for its strategic role in Deccan and Maratha history.",
     category: "Heritage",
@@ -295,7 +295,7 @@ const additionalDestinations = [
   {
     slug: "lohagad-fort",
     name: "Lohagad Fort",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "lohagad.jpg",
     district: "Pune",
     description: "A hill fort near Lonavala known for its historic fortifications and scenic surroundings.",
     category: "Heritage",
@@ -415,7 +415,7 @@ const additionalDestinations = [
   {
     slug: "panshet-dam",
     name: "Panshet Dam",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "panshet dam.jpg",
     district: "Pune",
     description: "A reservoir and scenic area in the Sahyadri hills near Pune.",
     category: "Nature",
@@ -425,7 +425,7 @@ const additionalDestinations = [
   {
     slug: "pavana-lake",
     name: "Pawna Lake",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "pawna lake.jpg",
     district: "Pune",
     description: "A reservoir near Lonavala surrounded by hills and open landscapes.",
     category: "Nature",
@@ -435,7 +435,7 @@ const additionalDestinations = [
   {
     slug: "bhigwan-bird-sanctuary",
     name: "Bhigwan Bird Sanctuary",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "bhigwan.jpg",
     district: "Pune",
     description: "A wetland area on Ujani backwaters known for migratory birds, including flamingos.",
     category: "Nature",
@@ -445,7 +445,7 @@ const additionalDestinations = [
   {
     slug: "morachi-chincholi",
     name: "Morachi Chincholi",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "morachi chincholi.jpg",
     district: "Pune",
     description: "A rural eco-tourism destination known for peacocks and traditional village surroundings.",
     category: "Nature",
@@ -455,7 +455,7 @@ const additionalDestinations = [
   {
     slug: "naneghat",
     name: "Naneghat",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "naneghat.jpg",
     district: "Pune",
     description: "An ancient mountain pass with historic inscriptions and trade-route significance.",
     category: "Heritage",
@@ -465,7 +465,7 @@ const additionalDestinations = [
   {
     slug: "mumbai-csmt",
     name: "Chhatrapati Shivaji Maharaj Terminus",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "csmt.jpeg",
     district: "Mumbai City",
     description: "A UNESCO World Heritage railway terminus celebrated for Victorian Gothic architecture.",
     category: "Heritage",
