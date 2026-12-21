@@ -4,6 +4,7 @@ import { AuthProvider } from "../context/AuthContext";
 import "leaflet/dist/leaflet.css";
 import RouteHistoryTracker from "../components/RouteHistoryTracker";
 import GoogleTranslate from "../components/GoogleTranslate";
+import "leaflet/dist/leaflet.css";
 
 export const metadata = {
   title: {

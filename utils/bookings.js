@@ -1,4 +1,5 @@
-const API_ROOT = "http://localhost/vizitorz-api/api";
+﻿import { API_ROOT } from "./apiConfig";
+
 
 export const BOOKINGS_KEY = "vizitorz_bookings";
 

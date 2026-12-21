@@ -1,10 +1,9 @@
 "use client";
 
+
+import { API_ROOT, resolveBackendAsset } from "../utils/apiConfig";
 import { createContext, useContext, useEffect, useState } from "react";
-
 const AuthContext = createContext(null);
-
-const API_ROOT = "http://localhost/vizitorz-api/api";
 const API_URL = `${API_ROOT}/auth`;
 
 const DEFAULT_PREFS = {
@@ -25,9 +24,7 @@ function formatUser(data) {
     name: data.name,
     email: data.email,
     phone: data.phone || "",
-    avatar: profileImage.startsWith("/vizitorz-api/")
-      ? `http://localhost${profileImage}`
-      : profileImage,
+    avatar: resolveBackendAsset(profileImage),
 
     banner: data.banner_image || "",
     bio: data.bio || "",

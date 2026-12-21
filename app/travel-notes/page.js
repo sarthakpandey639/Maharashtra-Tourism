@@ -231,6 +231,36 @@ function getBookingDestinations(booking) {
 function getDestinationLocationInfo(destination, booking) {
   const place = destination.data || {};
 
+  // Fallback coordinates for destinations
+  // that may not have coordinates in destinations.js.
+  const WEATHER_LOCATION_OVERRIDES = {
+    "raigad fort": {
+      latitude: 18.2333,
+      longitude: 73.4333,
+    },
+
+    "gateway of india": {
+      latitude: 18.9220,
+      longitude: 72.8347,
+    },
+
+    "alibaug beach": {
+      latitude: 18.6414,
+      longitude: 72.8722,
+    },
+  };
+
+  const normalize = (value) =>
+    String(value || "")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, " ");
+
+  const destinationName = normalize(destination.name);
+
+  const override =
+    WEATHER_LOCATION_OVERRIDES[destinationName];
+
   const city =
     place.city ||
     place.town ||
@@ -245,6 +275,7 @@ function getDestinationLocationInfo(destination, booking) {
     place.districtName ||
     booking.district ||
     "";
+
   const state =
     place.state ||
     place.stateName ||
@@ -263,6 +294,7 @@ function getDestinationLocationInfo(destination, booking) {
     place.lat ??
     place.coordinates?.latitude ??
     place.coordinates?.lat ??
+    override?.latitude ??
     null;
 
   const longitude =
@@ -271,6 +303,7 @@ function getDestinationLocationInfo(destination, booking) {
     place.lon ??
     place.coordinates?.longitude ??
     place.coordinates?.lng ??
+    override?.longitude ??
     null;
 
   return {
@@ -331,190 +364,19 @@ async function findWeatherLocation(destination, booking, signal) {
     };
   }
 
-  // -----------------------------------------
-  // 2. DYNAMIC SEARCH QUERIES
-  // -----------------------------------------
 
-  const queries = [
-    [
-      destinationName,
-      info.city,
-      info.district,
-      state,
-      country,
-    ],
 
-    [
-      destinationName,
-      info.district,
-      state,
-      country,
-    ],
 
-    [
-      destinationName,
-      state,
-      country,
-    ],
-
-    [
-      info.city,
-      state,
-      country,
-    ],
-
-    [
-      info.district,
-      state,
-      country,
-    ],
-  ]
-    .map((parts) =>
-      parts.filter(Boolean).join(", ")
-    )
-    .filter(Boolean);
-
-  const uniqueQueries = [...new Set(queries)];
-
-  // -----------------------------------------
-  // 3. PHOTON GEOCODING
-  // -----------------------------------------
-
-  for (const query of uniqueQueries) {
-
-    try {
-
-      const url = new URL(
-        "https://photon.komoot.io/api/"
-      );
-
-      url.search = new URLSearchParams({
-        q: query,
-        limit: "10",
-        lang: "en",
-      }).toString();
-
-      const response = await fetch(url.toString(), {
-        signal,
-        cache: "no-store",
-      });
-
-      if (!response.ok) continue;
-
-      const result = await response.json();
-
-      const features = Array.isArray(result.features)
-        ? result.features
-        : [];
-
-      // -------------------------------------
-      // FILTER INDIAN LOCATIONS
-      // -------------------------------------
-
-      const validLocations = features.filter((item) => {
-
-        const properties = item.properties || {};
-
-        const coordinates = item.geometry?.coordinates;
-
-        if (
-          !Array.isArray(coordinates) ||
-          coordinates.length < 2
-        ) {
-          return false;
-        }
-
-        const [lon, lat] = coordinates;
-
-        if (
-          !Number.isFinite(lat) ||
-          !Number.isFinite(lon) ||
-          lat < -90 ||
-          lat > 90 ||
-          lon < -180 ||
-          lon > 180
-        ) {
-          return false;
-        }
-
-        const resultCountry = normalize(
-          properties.country
-        );
-
-        const resultState = normalize(
-          properties.state
-        );
-
-        return (
-          resultCountry === "india" &&
-          (
-            !state ||
-            resultState === normalize(state)
-          )
-        );
-      });
-
-      if (!validLocations.length) continue;
-
-      // -------------------------------------
-      // PREFER EXACT DESTINATION MATCH
-      // -------------------------------------
-
-      const exactMatch = validLocations.find((item) => {
-
-        const properties = item.properties || {};
-
-        return (
-          normalize(properties.name) ===
-          normalize(destinationName)
-        );
-
-      });
-
-      const bestMatch = exactMatch || validLocations[0];
-
-      const [lon, lat] =
-        bestMatch.geometry.coordinates;
-
-      return {
-        latitude: lat,
-        longitude: lon,
-
-        name:
-          bestMatch.properties.name ||
-          destinationName,
-
-        country:
-          bestMatch.properties.country || country,
-
-        admin1:
-          bestMatch.properties.state || state,
-
-        source: "photon",
-      };
-
-    } catch (error) {
-
-      if (error.name === "AbortError") {
-        throw error;
-      }
-
-      console.error(
-        "Photon geocoding error:",
-        error
-      );
-
-    }
-
-  }
 
   // -----------------------------------------
   // 4. OPEN-METEO GEOCODING FALLBACK
   // -----------------------------------------
 
   const fallbackQueries = [
+    destinationName,
     info.city,
     info.district,
+    state,
   ].filter(Boolean);
 
   for (const query of [...new Set(fallbackQueries)]) {
@@ -535,9 +397,12 @@ async function findWeatherLocation(destination, booking, signal) {
 
       const response = await fetch(url.toString(), {
         signal,
+        cache: "no-store",
       });
 
-      if (!response.ok) continue;
+      if (!response.ok) {
+        continue;
+      }
 
       const result = await response.json();
 
@@ -545,32 +410,58 @@ async function findWeatherLocation(destination, booking, signal) {
         ? result.results
         : [];
 
-      const bestMatch = locations.find((item) => {
+      const validLocations = locations.filter((item) => {
+
+        const lat = Number(item.latitude);
+        const lon = Number(item.longitude);
 
         return (
           item.country_code === "IN" &&
-          normalize(item.admin1) === normalize(state)
+          Number.isFinite(lat) &&
+          Number.isFinite(lon) &&
+          lat >= -90 &&
+          lat <= 90 &&
+          lon >= -180 &&
+          lon <= 180
         );
 
       });
 
-      if (!bestMatch) continue;
+      if (!validLocations.length) {
+        continue;
+      }
+
+      // Prefer exact destination match.
+      const bestMatch =
+        validLocations.find((item) =>
+          normalize(item.name) === normalize(destinationName) &&
+          normalize(item.admin1) === normalize(state)
+        ) ||
+
+        validLocations.find((item) =>
+          normalize(item.name) === normalize(info.city) &&
+          normalize(item.admin1) === normalize(state)
+        ) ||
+
+        validLocations.find((item) =>
+          normalize(item.admin1) === normalize(state)
+        );
+
+      if (!bestMatch) {
+        continue;
+      }
 
       return {
-        success: true,
+        latitude: Number(bestMatch.latitude),
+        longitude: Number(bestMatch.longitude),
 
-        name: destination.name,
+        name: destinationName,
 
-        locationName:
-          location.name || destination.name,
+        country: bestMatch.country || "India",
 
-        country: location.country || "",
+        admin1: bestMatch.admin1 || state,
 
-        current: result.current,
-
-        timezone: result.timezone,
-
-        fetchedAt: new Date().toISOString(),
+        source: "open-meteo-geocoding",
       };
 
     } catch (error) {
@@ -579,9 +470,9 @@ async function findWeatherLocation(destination, booking, signal) {
         throw error;
       }
 
-      console.error(
-        "Open-Meteo geocoding error:",
-        error
+      console.warn(
+        "Open-Meteo geocoding fallback:",
+        error.message
       );
 
     }
@@ -602,6 +493,7 @@ async function findWeatherLocation(destination, booking, signal) {
 
 // =============================================
 // GET CURRENT WEATHER FOR ONE DESTINATION
+// WITH RETRY HANDLING
 // =============================================
 
 async function getCurrentDestinationWeather(
@@ -616,13 +508,29 @@ async function getCurrentDestinationWeather(
       signal
     );
 
+    const latitude = Number(location.latitude);
+    const longitude = Number(location.longitude);
+
+    if (
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      longitude < -180 ||
+      longitude > 180
+    ) {
+      throw new Error(
+        `Invalid coordinates for ${destination.name}`
+      );
+    }
+
     const url = new URL(
       "https://api.open-meteo.com/v1/forecast"
     );
 
     url.search = new URLSearchParams({
-      latitude: String(location.latitude),
-      longitude: String(location.longitude),
+      latitude: String(latitude),
+      longitude: String(longitude),
 
       current:
         "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m",
@@ -630,21 +538,102 @@ async function getCurrentDestinationWeather(
       timezone: "auto",
     }).toString();
 
-    const response = await fetch(url.toString(), {
-      signal,
-      cache: "no-store",
-    });
+    let result = null;
+    let lastError = null;
 
-    if (!response.ok) {
-      throw new Error(
-        `Weather API failed: ${response.status}`
-      );
+    // Try maximum 3 times.
+    for (let attempt = 1; attempt <= 3; attempt++) {
+
+      if (signal?.aborted) {
+        throw new DOMException(
+          "Request aborted",
+          "AbortError"
+        );
+      }
+
+      try {
+        const response = await fetch(url.toString(), {
+          signal,
+          cache: "no-store",
+        });
+
+        if (!response.ok) {
+          const errorDetails = await response.text();
+
+          const error = new Error(
+            `Weather API failed: ${response.status} - ${errorDetails}`
+          );
+
+          error.status = response.status;
+
+          // Retry temporary server errors and rate limits.
+          if (
+            response.status === 429 ||
+            response.status >= 500
+          ) {
+            throw error;
+          }
+
+          // Do not retry permanent client errors.
+          throw error;
+        }
+
+        result = await response.json();
+
+        if (!result.current) {
+          throw new Error("Weather data not available");
+        }
+
+        // Successful response.
+        break;
+
+      } catch (error) {
+        if (error.name === "AbortError") {
+          throw error;
+        }
+
+        lastError = error;
+
+        const retryable =
+          !error.status ||
+          error.status === 429 ||
+          error.status >= 500;
+
+        if (!retryable || attempt === 3) {
+          throw error;
+        }
+
+        // Wait before retrying:
+        // 1 second, then 2 seconds.
+        const delay = attempt * 1000;
+
+        await new Promise((resolve, reject) => {
+          const timeout = setTimeout(resolve, delay);
+
+          const abortHandler = () => {
+            clearTimeout(timeout);
+
+            reject(
+              new DOMException(
+                "Request aborted",
+                "AbortError"
+              )
+            );
+          };
+
+          signal?.addEventListener(
+            "abort",
+            abortHandler,
+            { once: true }
+          );
+        });
+      }
     }
 
-    const result = await response.json();
-
-    if (!result.current) {
-      throw new Error("Weather data not available");
+    if (!result?.current) {
+      throw lastError || new Error(
+        "Weather data not available"
+      );
     }
 
     return {
@@ -671,7 +660,7 @@ async function getCurrentDestinationWeather(
 
     console.error(
       `Weather error for ${destination.name}:`,
-      error
+      error.message
     );
 
     return {
@@ -729,48 +718,60 @@ export default function TravelNotesPage() {
   // =============================================
 
   useEffect(() => {
-    let cancelled = false;
+  let cancelled = false;
 
-    async function loadPlanner() {
-      try {
-        // Load general planner and personal notes from MySQL.
-        const [savedPlanner, savedNotes] = await Promise.all([
-          getGeneralPlanner(),
-          getPersonalNotes(),
-        ]);
+  async function loadPlanner() {
+    // Wait until authentication status is known.
+    if (authLoading) return;
 
-        if (cancelled) return;
-
-        const plannerData = {
-          ...initialData,
-          ...(savedPlanner || {}),
-          notes: (savedNotes || []).map((note) => ({
-            id: Number(note.id),
-            title: note.title,
-            content: note.content,
-            date: note.updated_at
-              ? new Date(note.updated_at).toLocaleDateString("en-IN")
-              : "",
-          })),
-        };
-
-        setData(plannerData);
-        setPlannerReady(true);
-      } catch (error) {
-        console.error("Unable to load planner from MySQL:", error);
-      } finally {
-        if (!cancelled) {
-          setLoaded(true);
-        }
-      }
+    // Logged-out users should not call protected APIs.
+    if (!user?.email) {
+      setData(initialData);
+      setPlannerReady(false);
+      setLoaded(true);
+      return;
     }
 
-    loadPlanner();
+    try {
+      const [savedPlanner, savedNotes] = await Promise.all([
+        getGeneralPlanner(),
+        getPersonalNotes(),
+      ]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+      if (cancelled) return;
+
+      const plannerData = {
+        ...initialData,
+        ...(savedPlanner || {}),
+        notes: (savedNotes || []).map((note) => ({
+          id: Number(note.id),
+          title: note.title,
+          content: note.content,
+          date: note.updated_at
+            ? new Date(note.updated_at).toLocaleDateString("en-IN")
+            : "",
+        })),
+      };
+
+      setData(plannerData);
+      setPlannerReady(true);
+    } catch (error) {
+      if (!cancelled) {
+        console.error("Unable to load planner from MySQL:", error);
+      }
+    } finally {
+      if (!cancelled) {
+        setLoaded(true);
+      }
+    }
+  }
+
+  loadPlanner();
+
+  return () => {
+    cancelled = true;
+  };
+}, [user?.email, authLoading]);
 
   // =============================================
   // SAVE TRAVEL PLANNER DATA
@@ -904,9 +905,9 @@ export default function TravelNotesPage() {
       );
     };
   }, [refreshBookings, authLoading]);
-
   // =============================================
   // DYNAMIC WEATHER FOR ALL BOOKED DESTINATIONS
+  // CONTROLLED CONCURRENCY
   // =============================================
 
   useEffect(() => {
@@ -931,22 +932,46 @@ export default function TravelNotesPage() {
           return;
         }
 
-        const results = await Promise.all(
-          selectedDestinations.map((destination) =>
-            getCurrentDestinationWeather(
-              destination,
-              weatherBooking,
-              controller.signal
-            )
-          )
+        const results = new Array(
+          selectedDestinations.length
         );
+
+        let currentIndex = 0;
+
+        // Maximum two destinations at a time.
+        async function worker() {
+          while (
+            currentIndex < selectedDestinations.length &&
+            !controller.signal.aborted
+          ) {
+            const index = currentIndex++;
+
+            const destination = selectedDestinations[index];
+
+            results[index] =
+              await getCurrentDestinationWeather(
+                destination,
+                weatherBooking,
+                controller.signal
+              );
+          }
+        }
+
+        await Promise.all([
+          worker(),
+          worker(),
+        ]);
 
         if (!controller.signal.aborted) {
           setWeatherResults(results);
         }
+
       } catch (error) {
         if (error.name !== "AbortError") {
-          console.error("Weather loading error:", error);
+          console.error(
+            "Weather loading error:",
+            error
+          );
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -958,8 +983,8 @@ export default function TravelNotesPage() {
     fetchAllDestinationWeather();
 
     return () => controller.abort();
-  }, [weatherBooking]);
 
+  }, [weatherBooking]);
 
   // =============================================
   // STATISTICS
@@ -1565,14 +1590,18 @@ export default function TravelNotesPage() {
 
               <div className="flex flex-wrap items-center justify-between gap-4">
 
-                <div>
-                  <p className="text-sm font-semibold text-emerald-200">
-                    CURRENT DESTINATION WEATHER
-                  </p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
 
-                  <h2 className="mt-2 text-3xl font-black">
-                    🌤️ Weather Information
-                  </h2>
+                    <p className="text-sm font-semibold tracking-wider text-emerald-200">
+                      CURRENT DESTINATION WEATHER
+                    </p>
+
+                    <h2 className="text-2xl font-black md:text-3xl">
+                      🌤️ Weather Information
+                    </h2>
+
+                  </div>
 
                   <p className="mt-2 text-sm text-emerald-100">
                     Current weather for every destination in your booking.
@@ -1585,7 +1614,7 @@ export default function TravelNotesPage() {
                     setWeatherBooking(null);
                     setWeatherResults([]);
                   }}
-                  className="rounded-xl border border-white/30 px-4 py-2 text-sm font-bold hover:bg-white/10"
+                  className="shrink-0 rounded-xl border border-white/30 px-4 py-2 text-sm font-bold hover:bg-white/10"
                 >
                   Close ✕
                 </button>
@@ -1621,7 +1650,14 @@ export default function TravelNotesPage() {
 
               {!weatherLoading && weatherResults.length > 0 && (
 
-                <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3">
+                <div
+                  className={`grid items-stretch gap-6 ${weatherResults.length === 1
+                    ? "grid-cols-1"
+                    : weatherResults.length === 2
+                      ? "grid-cols-1 md:grid-cols-2"
+                      : "grid-cols-1 md:grid-cols-2 xl:grid-cols-3"
+                    }`}
+                >
 
                   {weatherResults.map((item, index) => (
 
@@ -1630,18 +1666,18 @@ export default function TravelNotesPage() {
                       className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                     >
 
-                      <div className="flex min-h-[115px] flex-col justify-center bg-emerald-50 p-5">
+                      <div className="flex min-h-[125px] flex-col justify-center bg-emerald-50 px-5 py-5">
 
                         <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
                           DESTINATION {index + 1}
                         </p>
 
-                        <h3 className="mt-2 text-xl font-black text-[#153d32]">
+                        <h3 className="mt-2 break-words text-xl font-black leading-tight text-[#153d32]">
                           📍 {item.name}
                         </h3>
 
                         {item.success && (
-                          <p className="mt-1 text-sm text-slate-500">
+                          <p className="mt-2 text-sm leading-relaxed text-slate-500">
                             {item.locationName}
                             {item.country ? `, ${item.country}` : ""}
                           </p>
@@ -1649,36 +1685,45 @@ export default function TravelNotesPage() {
 
                       </div>
 
-                      <div className="flex flex-1 flex-col justify-between p-5">
+                      <div
+                        className={`flex flex-1 p-5 ${weatherResults.length === 1
+                          ? "flex-col gap-6 lg:flex-row lg:items-center"
+                          : "flex-col justify-between"
+                          }`}
+                      >
 
                         {item.success ? (
 
                           <>
-                            <div className="flex min-h-[110px] items-center gap-5">
+                            <div
+                              className={`flex items-center gap-5 ${weatherResults.length === 1
+                                ? "min-h-[150px] flex-1 justify-center"
+                                : "min-h-[110px]"
+                                }`}
+                            >
 
                               <span className="flex h-20 w-20 shrink-0 items-center justify-center text-6xl">
-                                {getWeatherIcon(
-                                  item.current.weather_code
-                                )}
+                                {getWeatherIcon(item.current.weather_code)}
                               </span>
 
-                              <div>
+                              <div className="min-w-0">
                                 <p className="text-5xl font-black leading-none tracking-tight text-[#153d32]">
-                                  {Math.round(
-                                    item.current.temperature_2m
-                                  )}°C
+                                  {Math.round(item.current.temperature_2m)}°C
                                 </p>
 
-                                <p className="mt-1 font-semibold text-emerald-800">
-                                  {getWeatherDescription(
-                                    item.current.weather_code
-                                  )}
+                                <p className="mt-2 text-sm font-semibold text-emerald-800">
+                                  {getWeatherDescription(item.current.weather_code)}
                                 </p>
                               </div>
 
                             </div>
 
-                            <div className="mt-6 grid grid-cols-2 gap-3">
+                            <div
+                              className={`grid flex-1 grid-cols-2 gap-4 ${weatherResults.length === 1
+                                ? "mt-0 lg:grid-cols-4"
+                                : "mt-6"
+                                }`}
+                            >
 
                               <WeatherInfo
                                 icon="💧"
@@ -2649,19 +2694,21 @@ function BookingCard({ booking, onWeather, onTakeNotes, onDelete, }) {
 
 function WeatherInfo({ icon, label, value }) {
   return (
-    <div className="flex min-h-[112px] flex-col justify-center rounded-2xl border border-slate-200 bg-[#FAF5EB] p-4 transition-colors hover:bg-emerald-50">
+    <div className="flex min-h-[105px] flex-col justify-center rounded-2xl border border-slate-200 bg-[#FAF5EB] p-4 transition-all hover:border-emerald-300 hover:bg-emerald-50">
 
       <div className="flex items-center gap-2">
-        <span className="text-2xl">
+
+        <span className="text-xl">
           {icon}
         </span>
 
         <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
           {label}
         </p>
+
       </div>
 
-      <p className="mt-3 break-words text-xl font-black text-[#153d32]">
+      <p className="mt-3 break-words text-xl font-black leading-tight text-[#153d32]">
         {value}
       </p>
 
@@ -2728,6 +2775,645 @@ function StatCard({ icon, title, value, subtitle }) {
       <p className="mt-1 text-xs text-slate-400">
         {subtitle}
       </p>
+    </div>
+  );
+}
+// =============================================
+// PROFESSIONAL BOOKING VOUCHER
+// =============================================
+
+function BookingVoucher({ booking }) {
+  const bookedDestinations = getBookingDestinations(booking);
+
+  const formatDate = (date) => {
+    if (!date) return "Not available";
+
+    const parsed = new Date(date);
+
+    if (Number.isNaN(parsed.getTime())) return date;
+
+    return parsed.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
+  };
+
+  const formatDateTime = (date) => {
+    if (!date) return "Not available";
+
+    const parsed = new Date(date);
+
+    if (Number.isNaN(parsed.getTime())) return date;
+
+    return parsed.toLocaleString("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  };
+
+  const formatAmount = (amount) => {
+    if (amount === null || amount === undefined) {
+      return "Not available";
+    }
+
+    return `₹${Number(amount).toLocaleString("en-IN")}`;
+  };
+
+  const status = String(booking.status || "pending").toLowerCase();
+
+  const statusClass =
+    status === "confirmed"
+      ? "bg-emerald-100 text-emerald-800"
+      : status === "cancelled"
+        ? "bg-red-100 text-red-700"
+        : "bg-amber-100 text-amber-800";
+
+  const downloadPDF = async () => {
+    try {
+      const { jsPDF } = await import("jspdf");
+
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+      });
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      const margin = 16;
+      const contentWidth = pageWidth - margin * 2;
+
+      let y = 18;
+
+      const addText = (text, options = {}) => {
+        const {
+          size = 10,
+          bold = false,
+          color = [45, 55, 55],
+          gap = 7,
+        } = options;
+
+        pdf.setFont("helvetica", bold ? "bold" : "normal");
+        pdf.setFontSize(size);
+        pdf.setTextColor(...color);
+
+        const lines = pdf.splitTextToSize(
+          String(text || "Not available"),
+          contentWidth
+        );
+
+        const requiredHeight = lines.length * (size * 0.45) + gap;
+
+        if (y + requiredHeight > pageHeight - 18) {
+          pdf.addPage();
+          y = 18;
+        }
+
+        pdf.text(lines, margin, y);
+
+        y += requiredHeight;
+      };
+
+      const addSection = (title) => {
+        y += 3;
+
+        if (y > pageHeight - 30) {
+          pdf.addPage();
+          y = 18;
+        }
+
+        pdf.setFillColor(21, 61, 50);
+        pdf.roundedRect(
+          margin,
+          y - 5,
+          contentWidth,
+          10,
+          2,
+          2,
+          "F"
+        );
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(10);
+        pdf.setTextColor(255, 255, 255);
+        pdf.text(title, margin + 3, y + 1);
+
+        y += 13;
+      };
+
+      // HEADER
+      pdf.setFillColor(21, 61, 50);
+      pdf.rect(0, 0, pageWidth, 42, "F");
+
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(19);
+
+      pdf.text("VIZITORZ", margin, 17);
+
+      pdf.setFontSize(11);
+      pdf.text("MAHARASHTRA TOURISM", margin, 25);
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(9);
+
+      pdf.text("TRAVEL BOOKING VOUCHER", margin, 33);
+
+      y = 53;
+
+      // BOOKING INFORMATION
+      addSection("BOOKING CONFIRMATION");
+
+      addText(`Booking ID: ${booking.id || "Not available"}`, {
+        bold: true,
+        size: 12,
+      });
+
+      addText(`Status: ${status.toUpperCase()}`);
+      addText(`Booking Date: ${formatDateTime(booking.createdAt)}`);
+      addText(`Travel Date: ${formatDate(booking.travelDate)}`);
+      addText(`Departure Time: ${booking.travelTime || "Not available"}`);
+
+      // TRAVELLER
+      addSection("TRAVELLER INFORMATION");
+
+      addText(`Passenger: ${booking.passengerName || "Not available"}`);
+      addText(`Phone: ${booking.phone || "Not available"}`);
+      addText(`Travellers: ${booking.travelers ?? "Not available"}`);
+      addText(
+        `Booking For: ${booking.bookedFor === "other" ? "Someone else" : "Self"
+        }`
+      );
+
+      // JOURNEY
+      addSection("JOURNEY INFORMATION");
+
+      addText(`Starting Point: ${booking.from || "Not available"}`);
+      addText(`Transport: ${booking.mode || "Not available"}`);
+      addText(`Travel Category: ${booking.tier || "Not available"}`);
+      addText(`Trip Duration: ${booking.days || "Not available"} days`);
+      addText(
+        `Journey Type: ${booking.roundTrip ? "Round Trip" : "One Way"
+        }`
+      );
+
+      // DESTINATIONS
+      addSection("DESTINATION-WISE DETAILS");
+
+      bookedDestinations.forEach((place, index) => {
+        addText(`${index + 1}. ${place.name}`, {
+          bold: true,
+          size: 11,
+        });
+
+        addText(`Category: ${place.data?.category || "Not available"}`);
+        addText(`District: ${place.data?.district || "Not available"}`);
+
+        addText(
+          `Opening Hours: ${place.data?.openingHours || "Check official source"
+          }`
+        );
+
+        addText(
+          `Entry Fee: ${place.data?.entryFee || "Check official source"
+          }`
+        );
+
+        addText("Visit timings should be confirmed before travel.", {
+          size: 9,
+          color: [110, 110, 110],
+        });
+      });
+
+      // PAYMENT
+      addSection("PAYMENT INFORMATION");
+
+      addText(`Amount Paid: ${formatAmount(booking.amountPaid)}`, {
+        bold: true,
+        size: 12,
+      });
+
+      // FOOTER
+      if (y > pageHeight - 35) {
+        pdf.addPage();
+        y = 18;
+      }
+
+      y += 8;
+
+      pdf.setDrawColor(210, 220, 215);
+      pdf.line(margin, y, pageWidth - margin, y);
+
+      y += 8;
+
+      addText("Thank you for choosing Vizitorz Maharashtra Tourism.", {
+        bold: true,
+        size: 10,
+      });
+
+      addText(
+        "Please verify destination timings, entry fees and local travel instructions with official authorities before your visit.",
+        {
+          size: 9,
+          color: [100, 100, 100],
+        }
+      );
+
+      const safeBookingId = String(booking.id || "booking")
+        .replace(/[^a-zA-Z0-9-_]/g, "");
+
+      pdf.save(`Vizitorz-Booking-${safeBookingId}.pdf`);
+    } catch (error) {
+      console.error("PDF generation failed:", error);
+      alert("Unable to generate booking voucher. Please try again.");
+    }
+  };
+
+  return (
+    <div className="mt-8 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg">
+
+      {/* HEADER */}
+      <div className="bg-[#153d32] p-6 text-white md:p-8">
+
+        <div className="flex flex-wrap items-center justify-between gap-4">
+
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-200">
+              VIZITORZ MAHARASHTRA TOURISM
+            </p>
+
+            <h3 className="mt-2 text-2xl font-black md:text-3xl">
+              Travel Booking Voucher
+            </h3>
+
+            <p className="mt-2 text-sm text-emerald-100">
+              Your booking details and journey information
+            </p>
+          </div>
+
+          <span
+            className={`rounded-full px-4 py-2 text-xs font-black uppercase ${statusClass}`}
+          >
+            {status}
+          </span>
+
+        </div>
+
+        <div className="mt-7 border-t border-white/20 pt-5">
+
+          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200">
+            Booking Reference
+          </p>
+
+          <p className="mt-2 break-all text-xl font-black md:text-2xl">
+            {booking.id || "Not available"}
+          </p>
+
+        </div>
+
+      </div>
+
+      <div className="space-y-8 p-5 md:p-8">
+
+        {/* BOOKING SUMMARY */}
+        <section>
+
+          <h4 className="mb-4 text-lg font-black text-[#153d32]">
+            Booking Summary
+          </h4>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+            <VoucherDetail
+              label="Booking Date"
+              value={formatDateTime(booking.createdAt)}
+              icon="📅"
+            />
+
+            <VoucherDetail
+              label="Travel Date"
+              value={formatDate(booking.travelDate)}
+              icon="🗓️"
+            />
+
+            <VoucherDetail
+              label="Departure Time"
+              value={booking.travelTime || "Not available"}
+              icon="⏰"
+            />
+
+            <VoucherDetail
+              label="Number of Travellers"
+              value={booking.travelers ?? "Not available"}
+              icon="👥"
+            />
+
+            <VoucherDetail
+              label="Travel Category"
+              value={booking.tier || "Not available"}
+              icon="⭐"
+            />
+
+            <VoucherDetail
+              label="Trip Duration"
+              value={
+                booking.days
+                  ? `${booking.days} Days`
+                  : "Not available"
+              }
+              icon="⌛"
+            />
+
+          </div>
+
+        </section>
+
+        {/* JOURNEY DETAILS */}
+        <section>
+
+          <h4 className="mb-4 text-lg font-black text-[#153d32]">
+            Journey Information
+          </h4>
+
+          <div className="rounded-2xl border border-slate-200 bg-[#FAF8F2] p-5">
+
+            <div className="grid gap-5 sm:grid-cols-2">
+
+              <VoucherDetail
+                label="Starting Point"
+                value={booking.from || "Not available"}
+                icon="📍"
+              />
+
+              <VoucherDetail
+                label="Transportation"
+                value={booking.mode || "Not available"}
+                icon="🚍"
+              />
+
+              <VoucherDetail
+                label="Journey Type"
+                value={
+                  booking.roundTrip
+                    ? "Round Trip"
+                    : "One Way"
+                }
+                icon="🔄"
+              />
+
+              <VoucherDetail
+                label="Booking For"
+                value={
+                  booking.bookedFor === "other"
+                    ? "Someone else"
+                    : "Self"
+                }
+                icon="🎫"
+              />
+
+            </div>
+
+          </div>
+
+        </section>
+
+        {/* PASSENGER DETAILS */}
+        <section>
+
+          <h4 className="mb-4 text-lg font-black text-[#153d32]">
+            Traveller Information
+          </h4>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+
+            <VoucherDetail
+              label="Passenger Name"
+              value={booking.passengerName || "Not available"}
+              icon="👤"
+            />
+
+            <VoucherDetail
+              label="Contact Number"
+              value={booking.phone || "Not available"}
+              icon="📞"
+            />
+
+          </div>
+
+        </section>
+
+        {/* DESTINATION DETAILS */}
+        <section>
+
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+
+            <h4 className="text-lg font-black text-[#153d32]">
+              Destination-wise Journey
+            </h4>
+
+            <span className="rounded-full bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800">
+              {bookedDestinations.length} Destinations
+            </span>
+
+          </div>
+
+          <div className="space-y-4">
+
+            {bookedDestinations.length > 0 ? (
+              bookedDestinations.map((place, index) => (
+
+                <div
+                  key={`${place.slug}-${index}`}
+                  className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white"
+                >
+
+                  <div className="flex items-center gap-4 bg-[#FAF8F2] p-5">
+
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#153d32] text-lg font-black text-white">
+                      {index + 1}
+                    </div>
+
+                    <div className="min-w-0">
+
+                      <h5 className="text-lg font-black text-[#153d32]">
+                        {place.name}
+                      </h5>
+
+                      <p className="mt-1 text-sm text-slate-500">
+                        {place.data?.district || "District not available"}
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                  <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+
+                    <VoucherDetail
+                      label="Destination Category"
+                      value={place.data?.category || "Not available"}
+                      icon="🏛️"
+                    />
+
+                    <VoucherDetail
+                      label="District"
+                      value={place.data?.district || "Not available"}
+                      icon="📍"
+                    />
+
+                    <VoucherDetail
+                      label="Best Season"
+                      value={
+                        Array.isArray(place.data?.bestSeason)
+                          ? place.data.bestSeason.join(", ")
+                          : "Not available"
+                      }
+                      icon="🌤️"
+                    />
+
+                    <VoucherDetail
+                      label="Opening Hours"
+                      value={
+                        place.data?.openingHours ||
+                        "Check official source"
+                      }
+                      icon="🕒"
+                    />
+
+                    <VoucherDetail
+                      label="Entry Fee"
+                      value={
+                        place.data?.entryFee ??
+                        "Check official source"
+                      }
+                      icon="🎟️"
+                    />
+
+                  </div>
+
+                </div>
+
+              ))
+            ) : (
+              <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-500">
+                Destination information is not available.
+              </p>
+            )}
+
+          </div>
+
+        </section>
+
+        {/* PAYMENT DETAILS */}
+        <section>
+
+          <h4 className="mb-4 text-lg font-black text-[#153d32]">
+            Payment Summary
+          </h4>
+
+          <div className="rounded-2xl bg-[#153d32] p-6 text-white">
+
+            <p className="text-sm text-emerald-100">
+              Total Amount Paid
+            </p>
+
+            <p className="mt-2 text-3xl font-black">
+              {formatAmount(booking.amountPaid)}
+            </p>
+
+            <p className="mt-3 text-xs text-emerald-200">
+              Amount shown as recorded in your booking.
+            </p>
+
+          </div>
+
+        </section>
+
+        {/* IMPORTANT INFORMATION */}
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+
+          <h4 className="font-black text-amber-900">
+            Important Travel Information
+          </h4>
+
+          <ul className="mt-3 space-y-2 text-sm leading-6 text-amber-900">
+
+            <li>
+              • Verify destination opening hours before departure.
+            </li>
+
+            <li>
+              • Confirm current entry fees and ticket availability.
+            </li>
+
+            <li>
+              • Carry valid identification documents.
+            </li>
+
+            <li>
+              • Follow local authority instructions and visitor guidelines.
+            </li>
+
+          </ul>
+
+        </div>
+
+        {/* DOWNLOAD */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6">
+
+          <div>
+            <p className="font-black text-[#153d32]">
+              Your travel voucher is ready
+            </p>
+
+            <p className="mt-1 text-xs text-slate-500">
+              Download a PDF copy for your records.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={downloadPDF}
+            className="rounded-xl bg-[#153d32] px-6 py-3 font-bold text-white shadow-md transition hover:bg-emerald-800"
+          >
+            📄 Download Booking PDF
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+  );
+}
+
+
+// =============================================
+// VOUCHER DETAIL ITEM
+// =============================================
+
+function VoucherDetail({ label, value, icon }) {
+  return (
+    <div className="flex min-w-0 items-start gap-3">
+
+      <span className="text-xl">
+        {icon}
+      </span>
+
+      <div className="min-w-0">
+
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+          {label}
+        </p>
+
+        <p className="mt-1 break-words text-sm font-bold text-slate-800">
+          {String(value ?? "Not available")}
+        </p>
+
+      </div>
+
     </div>
   );
 }
@@ -2815,14 +3501,17 @@ function DestinationNotesView({
       (city) => city.id === booking.originId
     ) || ORIGIN_CITIES[0];
 
+  const bookedDestinations = getBookingDestinations(booking);
+
   const routeLegs = bookedSlugs.map((slug, index) => {
+    const place = bookedDestinations.find(
+      (item) => item.slug === slug
+    );
 
     return {
       legNumber: index + 1,
       toSlug: slug,
-      toName: slug
-        .replace(/-/g, " ")
-        .replace(/\b\w/g, (letter) => letter.toUpperCase()),
+      toName: place?.name || slug,
       roadKm: 0,
       roadEta: "Route distance",
     };
@@ -3162,11 +3851,7 @@ function DestinationNotesView({
             {destination}
           </h1>
 
-          <p className="mt-5 max-w-2xl leading-7 text-white/90">
-            Your personal travel guide for {destination}.
-            Explore important information, prepare your trip
-            and save your destination-specific notes.
-          </p>
+
 
           <div className="mt-7 flex flex-wrap gap-3 text-sm">
             <span className="rounded-full border border-white/30 bg-black/30 px-4 py-2">
@@ -3217,38 +3902,90 @@ function DestinationNotesView({
 
       <section className="mx-auto max-w-7xl px-5 py-12 md:px-8">
 
-
         {activeTab === "route" && (
           <div>
             <SectionHeading
               eyebrow="YOUR TRAVEL ROUTE"
               title="Your Journey Map"
-              description={`Starting from ${routeOrigin.name} to ${destination}.`}
+              description={`Starting from ${routeOrigin.name} to ${bookedDestinations
+                .map((place) => place.name)
+                .join(" → ")}.`}
             />
+
             {routeLegs.length > 0 ? (
-              <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg">
+
+                {/* MAP HEADER */}
+                <div className="flex flex-wrap items-center justify-between gap-3 p-5">
                   <div>
                     <h3 className="text-xl font-bold text-[#153d32]">
                       🗺️ Your Route
                     </h3>
+
                     <p className="mt-1 text-sm text-slate-500">
                       Starting Point: {routeOrigin.name}
                     </p>
                   </div>
+
+                  <span className="rounded-full bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800">
+                    {routeLegs.length} Destinations
+                  </span>
+                </div>
+
+
+                {/* EXISTING PLAN MY TRIP MAP */}
+                <div className="relative">
+
+                  <TripRouteMap
+                    tripPlan={notesTripPlan}
+                    selectedMode={booking.modeId || "roadways"}
+                  />
+
+                  {/* GOOGLE MAPS BUTTON - TOP LEFT */}
                   <a
-                    href={`https://www.google.com/maps/dir/${encodeURIComponent(routeOrigin.name)}/${bookedSlugs.map(encodeURIComponent).join("/")}`}
+                    href={`https://www.google.com/maps/dir/${encodeURIComponent(
+                      routeOrigin.name
+                    )}/${bookedDestinations
+                      .map((place) => encodeURIComponent(place.name))
+                      .join("/")}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-xl bg-[#153d32] px-5 py-3 text-sm font-bold text-white"
+                    className="absolute left-3 top-3 z-[1000] rounded-xl bg-white px-4 py-3 text-sm font-bold text-[#153d32] shadow-lg transition hover:bg-[#153d32] hover:text-white"
                   >
                     Open Google Maps ↗
                   </a>
+
                 </div>
-                <TripRouteMap
-                  tripPlan={notesTripPlan}
-                  selectedMode={booking.modeId || "roadways"}
-                />
+
+                {/* ROUTE DESTINATIONS */}
+                <div className="border-t border-slate-200 p-5">
+
+                  <h4 className="mb-4 font-bold text-[#153d32]">
+                    Your Selected Route
+                  </h4>
+
+                  <div className="flex flex-wrap items-center gap-2">
+
+                    <span className="rounded-full bg-[#153d32] px-4 py-2 text-sm font-bold text-white">
+                      {routeOrigin.name}
+                    </span>
+
+                    {bookedDestinations.map((place, index) => (
+                      <div
+                        key={`${place.slug}-${index}`}
+                        className="flex items-center gap-2"
+                      >
+                        <span className="text-slate-400">→</span>
+
+                        <span className="rounded-full bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-900">
+                          {place.name}
+                        </span>
+                      </div>
+                    ))}
+
+                  </div>
+
+                </div>
 
               </div>
             ) : (
@@ -3266,36 +4003,9 @@ function DestinationNotesView({
         {activeTab === "overview" && (
           <div>
 
-            <SectionHeading
-              eyebrow="YOUR SELECTED PLACE"
-              title={`Explore ${destination}`}
-              description={`Everything you need to organise your visit to ${destination}.`}
-            />
+            <BookingVoucher booking={booking} />
 
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
 
-              <StatCard
-                icon="📍"
-                title="Destination"
-                value={destination}
-                subtitle="Your selected place"
-              />
-
-              <StatCard
-                icon="📅"
-                title="Travel Date"
-                value={booking.travelDate || "Not selected"}
-                subtitle="Your booked travel date"
-              />
-
-              <StatCard
-                icon="👥"
-                title="Travellers"
-                value={booking.travelers ?? "N/A"}
-                subtitle="Number of travellers"
-              />
-
-            </div>
 
             <div className="mt-8 rounded-3xl bg-[#153d32] p-8 text-white">
 

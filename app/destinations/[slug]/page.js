@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import destinations from "../../../data/destinations";
 import tourismPlaces from "../../../data/tourismPlaces";
+
 import BookmarkButton from "../../../components/BookmarkButton";
 import destinationDetails from "../../../data/destinationDetails";
 import RatingBadge from "../../../components/RatingBadge";
@@ -67,22 +68,7 @@ export default async function DestinationDetailPage({ params }) {
   const { latitude, longitude, hasExactCoords } =
     getCoords(destination);
 
-  let details = destinationDetails[destination.slug] ?? {};
-
-  try {
-    const apiRes = await fetch(
-      `http://localhost:8080/vizitorz-api/destination.php?slug=${encodeURIComponent(
-        destination.slug
-      )}`,
-      { cache: "no-store" }
-    );
-
-    if (apiRes.ok) {
-      details = await apiRes.json();
-    }
-  } catch {
-    // Falls back cleanly to data/destinationDetails.js if Apache is off
-  }
+  const details = destinationDetails[destination.slug] ?? {};
 
   const district = destination.district ?? "Maharashtra";
 
@@ -94,12 +80,12 @@ export default async function DestinationDetailPage({ params }) {
   const duration =
     destination.duration ??
     details.duration ??
-    "1–2 Days";
+    "1â€“2 Days";
 
   const budget =
     destination.budget ??
     details.budget ??
-    "₹2,000 – ₹6,000";
+    "â‚¹2,000 â€“ â‚¹6,000";
 
   const about =
     destination.about ??
@@ -418,7 +404,7 @@ export default async function DestinationDetailPage({ params }) {
 
               <div className="flex items-start gap-3.5">
                 <span className="mt-0.5 font-semibold text-[#d9f99d]">
-                  ✈
+                  âœˆ
                 </span>
 
                 <p className="text-white/80">
@@ -431,7 +417,7 @@ export default async function DestinationDetailPage({ params }) {
 
               <div className="flex items-start gap-3.5">
                 <span className="mt-0.5 font-semibold text-[#d9f99d]">
-                  🚆
+                  ðŸš†
                 </span>
 
                 <p className="text-white/80">
@@ -444,7 +430,7 @@ export default async function DestinationDetailPage({ params }) {
 
               <div className="flex items-start gap-3.5">
                 <span className="mt-0.5 font-semibold text-[#d9f99d]">
-                  🚗
+                  ðŸš—
                 </span>
 
                 <p className="text-white/80">
@@ -485,8 +471,8 @@ export default async function DestinationDetailPage({ params }) {
 
               {hasExactCoords && (
                 <p className="mt-1 font-mono text-xs text-[#d9f99d]/80">
-                  {latitude.toFixed(4)}° N,{" "}
-                  {longitude.toFixed(4)}° E
+                  {latitude.toFixed(4)}Â° N,{" "}
+                  {longitude.toFixed(4)}Â° E
                 </p>
               )}
 

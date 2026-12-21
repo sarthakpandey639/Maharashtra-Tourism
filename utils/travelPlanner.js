@@ -1,4 +1,5 @@
-const API_ROOT = "http://localhost/vizitorz-api/api";
+﻿import { API_ROOT } from "./apiConfig";
+
 
 async function apiRequest(endpoint, options = {}) {
   const response = await fetch(`${API_ROOT}/${endpoint}`, {

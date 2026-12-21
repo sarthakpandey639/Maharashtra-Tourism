@@ -477,7 +477,7 @@ const additionalDestinations = [
   {
     slug: "elephanta-caves",
     name: "Elephanta Caves",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "elephanta caves.png",
     district: "Mumbai City",
     description: "A UNESCO World Heritage Site featuring rock-cut cave temples on Elephanta Island.",
     category: "Heritage",
@@ -488,7 +488,7 @@ const additionalDestinations = [
   {
     slug: "haji-ali",
     name: "Haji Ali Dargah",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Haji Ali Dargah.png",
     district: "Mumbai City",
     description: "A well-known mosque and dargah located on an islet off the Mumbai coast.",
     category: "Spiritual",
@@ -498,7 +498,7 @@ const additionalDestinations = [
   {
     slug: "siddhivinayak",
     name: "Siddhivinayak Temple",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Siddhivinayak Temple.png",
     district: "Mumbai City",
     description: "A prominent Mumbai temple dedicated to Lord Ganesha.",
     category: "Spiritual",
@@ -508,7 +508,7 @@ const additionalDestinations = [
   {
     slug: "marine-drive",
     name: "Marine Drive",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Marine Drive.png",
     district: "Mumbai City",
     description: "A famous seaside boulevard overlooking the Arabian Sea.",
     category: "Coast",
@@ -518,7 +518,7 @@ const additionalDestinations = [
   {
     slug: "girgaon-chowpatty",
     name: "Girgaon Chowpatty",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Girgaon Chowpatty.png",
     district: "Mumbai City",
     description: "A popular urban beach along Mumbai's Back Bay.",
     category: "Coast",
@@ -528,7 +528,7 @@ const additionalDestinations = [
   {
     slug: "asiatic-society-mumbai",
     name: "Asiatic Society of Mumbai",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Asiatic Society of Mumbai.png",
     district: "Mumbai City",
     description: "A historic institution housed in the Town Hall, known for its library and architecture.",
     category: "Heritage",
@@ -538,7 +538,7 @@ const additionalDestinations = [
   {
     slug: "mani-bhavan",
     name: "Mani Bhavan Gandhi Sangrahalaya",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Mani Bhavan Gandhi Sangrahalaya.png",
     district: "Mumbai City",
     description: "A museum and memorial associated with Mahatma Gandhi's work in Mumbai.",
     category: "Heritage",
@@ -548,7 +548,7 @@ const additionalDestinations = [
   {
     slug: "global-vipassana-pagoda",
     name: "Global Vipassana Pagoda",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Global Vipassana Pagoda.png",
     district: "Mumbai Suburban",
     description: "A large meditation monument and Vipassana centre near Gorai.",
     category: "Spiritual",
@@ -558,7 +558,7 @@ const additionalDestinations = [
   {
     slug: "juhu-beach",
     name: "Juhu Beach",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Juhu Beach.png",
     district: "Mumbai Suburban",
     description: "A well-known Mumbai beach popular for its broad shoreline and seaside atmosphere.",
     category: "Coast",
@@ -568,7 +568,7 @@ const additionalDestinations = [
   {
     slug: "kanheri-caves",
     name: "Kanheri Caves",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Kanheri Caves.png",
     district: "Mumbai Suburban",
     description: "An extensive Buddhist cave complex within Sanjay Gandhi National Park.",
     category: "Heritage",
@@ -578,7 +578,7 @@ const additionalDestinations = [
   {
     slug: "sanjay-gandhi-national-park",
     name: "Sanjay Gandhi National Park",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Sanjay Gandhi National Park.png",
     district: "Mumbai Suburban",
     description: "A large protected green space in Mumbai with forests, lakes and wildlife.",
     category: "Nature",
@@ -588,7 +588,7 @@ const additionalDestinations = [
   {
     slug: "vasai-fort",
     name: "Vasai Fort",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Vasai Fort.png",
     district: "Palghar",
     description: "A coastal fort complex containing Portuguese-era ruins and historic churches.",
     category: "Heritage",
@@ -598,7 +598,7 @@ const additionalDestinations = [
   {
     slug: "arnala-fort",
     name: "Arnala Fort",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Arnala Fort.png",
     district: "Palghar",
     description: "A historic island fort located off the Arnala coast.",
     category: "Heritage",
@@ -608,7 +608,7 @@ const additionalDestinations = [
   {
     slug: "kelva-beach",
     name: "Kelva Beach",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Kelva Beach.png",
     district: "Palghar",
     description: "A long sandy beach on the Palghar coast.",
     category: "Coast",
@@ -618,7 +618,7 @@ const additionalDestinations = [
   {
     slug: "bordi-beach",
     name: "Bordi Beach",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Bordi Beach.png",
     district: "Palghar",
     description: "A quiet coastal destination known for its beach and chikoo orchards.",
     category: "Coast",
@@ -628,7 +628,7 @@ const additionalDestinations = [
   {
     slug: "dahanu-beach",
     name: "Dahanu Beach",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Dahanu Beach.png",
     district: "Palghar",
     description: "A coastal stretch known for its shoreline and nearby chikoo-growing region.",
     category: "Coast",
@@ -638,7 +638,7 @@ const additionalDestinations = [
   {
     slug: "jawhar-palace",
     name: "Jai Vilas Palace, Jawhar",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Jai Vilas Palace, Jawhar.png",
     district: "Palghar",
     description: "A former royal residence associated with the princely state of Jawhar.",
     category: "Heritage",
@@ -648,7 +648,7 @@ const additionalDestinations = [
   {
     slug: "dabhosa-waterfall",
     name: "Dabhosa Waterfall",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Dabhosa Waterfall.png",
     district: "Palghar",
     description: "A notable waterfall near Jawhar in the Sahyadri region.",
     category: "Waterfall",
@@ -658,7 +658,7 @@ const additionalDestinations = [
   {
     slug: "yeoor-hills",
     name: "Yeoor Hills",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Yeoor Hills.png",
     district: "Thane",
     description: "A forested hill area on the edge of Thane, known for green surroundings.",
     category: "Nature",
@@ -668,7 +668,7 @@ const additionalDestinations = [
   {
     slug: "upvan-lake",
     name: "Upvan Lake",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Upvan Lake.png",
     district: "Thane",
     description: "A popular lake and recreation area in Thane.",
     category: "Nature",
@@ -678,7 +678,7 @@ const additionalDestinations = [
   {
     slug: "tansa-wildlife-sanctuary",
     name: "Tansa Wildlife Sanctuary",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Tansa Wildlife Sanctuary.png",
     district: "Thane",
     description: "A protected forest landscape around the Tansa reservoir.",
     category: "Nature",
@@ -688,7 +688,7 @@ const additionalDestinations = [
   {
     slug: "mahabaleshwar-temple",
     name: "Mahabaleshwar Temple",
-    image: "FirstPageSceneryImage.jpg.jpeg",
+    image: "Mahabaleshwar Temple.png",
     district: "Satara",
     description: "An ancient Shiva temple in the hill station of Mahabaleshwar.",
     category: "Spiritual",

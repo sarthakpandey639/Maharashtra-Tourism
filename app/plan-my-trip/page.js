@@ -134,53 +134,25 @@ function PlanMyTripContent() {
     }
   }, [searchParams]);
 
-  // Fetch destination_details from PHP API with destinationDetails.js fallback
-  useEffect(() => {
-    if (selectedSlugs.length === 0) return;
+  // Load destination details from local dataset
+useEffect(() => {
+  const entries = selectedSlugs.map((slug) => {
+    const info = destinationDetails[slug] ?? null;
+    return [slug, info];
+  });
 
-    let cancelled = false;
+  setDbDetailsBySlug((prev) => {
+    const next = {};
 
-    async function loadStopDetails() {
-      const entries = await Promise.all(
-        selectedSlugs.map(async (slug) => {
-          const fallback = destinationDetails[slug] ?? null;
-          try {
-            const res = await fetch(
-              `http://localhost:8080/vizitorz-api/destination.php?slug=${encodeURIComponent(
-                slug,
-              )}`,
-              { cache: "no-store" },
-            );
-            if (res.ok) {
-              const data = await res.json();
-              return [slug, { ...fallback, ...data, _source: "mysql" }];
-            }
-          } catch {
-            // Apache/PHP offline; fall back to local module
-          }
-          return [
-            slug,
-            fallback ? { ...fallback, _source: "local-fallback" } : null,
-          ];
-        }),
-      );
-
-      if (!cancelled) {
-        setDbDetailsBySlug((prev) => {
-          const next = { ...prev };
-          for (const [slug, info] of entries) {
-            if (info) next[slug] = info;
-          }
-          return next;
-        });
+    for (const [slug, info] of entries) {
+      if (info) {
+        next[slug] = info;
       }
     }
 
-    loadStopDetails();
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedSlugs]);
+    return next;
+  });
+}, [selectedSlugs]);
 
   useEffect(() => {
     if (!user) return;
@@ -492,7 +464,7 @@ function PlanMyTripContent() {
                     className="rounded-full bg-forest px-5 py-2 text-xs font-semibold text-white transition hover:bg-forest/90"
                   >
                     Continue with {selectedDestinations.length} Stop
-                    {selectedDestinations.length > 1 ? "s" : ""} →
+                    {selectedDestinations.length > 1 ? "s" : ""} â†’
                   </button>
                 </div>
               </div>
@@ -516,7 +488,7 @@ function PlanMyTripContent() {
                           className="px-1 text-forest/70 hover:text-forest disabled:opacity-30"
                           title="Move earlier"
                         >
-                          ←
+                          â†
                         </button>
                         <button
                           type="button"
@@ -525,7 +497,7 @@ function PlanMyTripContent() {
                           className="px-1 text-forest/70 hover:text-forest disabled:opacity-30"
                           title="Move later"
                         >
-                          →
+                          â†’
                         </button>
                       </span>
                     )}
@@ -535,7 +507,7 @@ function PlanMyTripContent() {
                       className="ml-1 text-forest/60 hover:text-red-600"
                       title="Remove stop"
                     >
-                      ✕
+                      âœ•
                     </button>
                   </div>
                 ))}
@@ -557,7 +529,7 @@ function PlanMyTripContent() {
                         </span>
                       </div>
                       <p className="mt-1 text-forest/80">
-                        <strong>Best Time:</strong> {info.bestTime} ·{" "}
+                        <strong>Best Time:</strong> {info.bestTime} Â·{" "}
                         <strong>Duration:</strong> {info.duration}
                       </p>
                       <p className="mt-0.5 text-forest/80">
@@ -566,7 +538,7 @@ function PlanMyTripContent() {
                       {Array.isArray(info.highlights) &&
                         info.highlights.length > 0 && (
                           <p className="mt-1 line-clamp-1 text-[11px] text-forest/70">
-                            {info.highlights.slice(0, 3).join(" · ")}
+                            {info.highlights.slice(0, 3).join(" Â· ")}
                           </p>
                         )}
                     </div>
@@ -636,7 +608,7 @@ function PlanMyTripContent() {
                   </h2>
                   <p className="mt-1 text-sm text-white/85">
                     Stops saved:{" "}
-                    {selectedDestinations.map((d) => d.name).join(" → ")}. Log
+                    {selectedDestinations.map((d) => d.name).join(" â†’ ")}. Log
                     in and we'll bring you straight back with your selections
                     intact.
                   </p>
@@ -678,7 +650,7 @@ function PlanMyTripContent() {
             <p className="mt-1 text-sm text-forest/70">
               Planning for{" "}
               <strong>
-                {selectedDestinations.map((d) => d.name).join(" → ")}
+                {selectedDestinations.map((d) => d.name).join(" â†’ ")}
               </strong>
               .
             </p>
@@ -825,13 +797,13 @@ function PlanMyTripContent() {
             {plannerConflicts.length > 0 && (
               <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
                 <p className="font-bold">
-                  ⚠️ Schedule Conflict: You already have a trip on {travelDate}{" "}
+                  âš ï¸ Schedule Conflict: You already have a trip on {travelDate}{" "}
                   at {travelTime}
                 </p>
                 <p className="mt-1 text-amber-900">
                   Conflicts with:{" "}
                   {plannerConflicts
-                    .map((c) => `${c.id} (${c.from} → ${c.to})`)
+                    .map((c) => `${c.id} (${c.from} â†’ ${c.to})`)
                     .join(", ")}
                   . Choose a different date or time to avoid overlap.
                 </p>
@@ -843,7 +815,7 @@ function PlanMyTripContent() {
               onClick={handleGenerateTrip}
               className="mt-6 rounded-full bg-forest px-8 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-forest/90"
             >
-              Generate {selectedDestinations.length}-Stop Trip Plan →
+              Generate {selectedDestinations.length}-Stop Trip Plan â†’
             </button>
           </section>
         )}
@@ -881,14 +853,14 @@ function PlanMyTripContent() {
                       rel="noopener noreferrer"
                       className="rounded-full bg-forest px-4 py-2 text-xs font-semibold text-white transition hover:bg-forest/90"
                     >
-                      Open Route in Google Maps ↗
+                      Open Route in Google Maps â†—
                     </a>
                     <button
                       type="button"
                       onClick={handleCopyShareLink}
                       className="rounded-full border border-forest/30 bg-white px-4 py-2 text-xs font-semibold text-forest transition hover:bg-forest/5"
                     >
-                      {copiedLink ? "Link Copied ✓" : "Share Trip Link"}
+                      {copiedLink ? "Link Copied âœ“" : "Share Trip Link"}
                     </button>
                   </div>
                 </div>
@@ -897,7 +869,7 @@ function PlanMyTripContent() {
 
             <section>
               <h2 className="font-display text-2xl font-bold text-forest">
-                Travel Modes & ETAs ({tripPlan.origin.name} →{" "}
+                Travel Modes & ETAs ({tripPlan.origin.name} â†’{" "}
                 {tripPlan.stopNamesChain})
               </h2>
               <p className="mt-1 text-sm text-forest/75">
@@ -954,7 +926,7 @@ function PlanMyTripContent() {
                             Est. Total Trip Cost
                           </span>
                           <span className="text-lg font-bold text-forest">
-                            ₹{mode.breakdown.total.toLocaleString("en-IN")}
+                            â‚¹{mode.breakdown.total.toLocaleString("en-IN")}
                           </span>
                         </div>
                         <button
@@ -1022,7 +994,7 @@ function PlanMyTripContent() {
                             {act.highlights.length > 0 && (
                               <p className="mt-1 text-forest/85">
                                 <strong>Key Highlights:</strong>{" "}
-                                {act.highlights.join(" · ")}
+                                {act.highlights.join(" Â· ")}
                               </p>
                             )}
                           </div>
@@ -1069,14 +1041,14 @@ function PlanMyTripContent() {
                         </span>
                       </div>
                       <p className="mt-2 text-sm font-bold text-forest">
-                        {leg.fromName} → {leg.toName}
+                        {leg.fromName} â†’ {leg.toName}
                       </p>
                       <p className="mt-1 text-forest/75">
-                        Road: {leg.roadKm} km · Rail approx: {leg.railKm} km
+                        Road: {leg.roadKm} km Â· Rail approx: {leg.railKm} km
                       </p>
                       {stopInfo && (
                         <p className="mt-1 text-forest/75">
-                          <strong>Best Time:</strong> {stopInfo.bestTime} ·{" "}
+                          <strong>Best Time:</strong> {stopInfo.bestTime} Â·{" "}
                           <strong>Budget:</strong> {stopInfo.budget}
                         </p>
                       )}
@@ -1107,7 +1079,7 @@ function PlanMyTripContent() {
                   rel="noopener noreferrer"
                   className="self-start rounded-full border border-forest/25 bg-cream px-4 py-1.5 text-xs font-semibold text-forest transition hover:bg-forest hover:text-white"
                 >
-                  Open Turn-by-Turn in Google Maps ↗
+                  Open Turn-by-Turn in Google Maps â†—
                 </a>
               </div>
               <TripRouteMap tripPlan={tripPlan} selectedMode={activeModeId} />
@@ -1121,11 +1093,11 @@ function PlanMyTripContent() {
                 <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                   <div>
                     <h3 className="font-display text-2xl font-bold text-forest">
-                      Expected Price Breakdown — {activeMode.title}
+                      Expected Price Breakdown â€” {activeMode.title}
                     </h3>
                     <p className="text-xs text-forest/75">
-                      {tripPlan.destinations.length} destination(s) ·{" "}
-                      {tripPlan.travelers} traveler(s) · {tripPlan.days} day(s)
+                      {tripPlan.destinations.length} destination(s) Â·{" "}
+                      {tripPlan.travelers} traveler(s) Â· {tripPlan.days} day(s)
                       ({tripPlan.roundTrip ? "Round Trip" : "One Way"})
                     </p>
                   </div>
@@ -1157,20 +1129,20 @@ function PlanMyTripContent() {
                             {item.label}
                           </td>
                           <td className="px-4 py-3 text-right font-semibold text-forest">
-                            ₹{item.amount.toLocaleString("en-IN")}
+                            â‚¹{item.amount.toLocaleString("en-IN")}
                           </td>
                         </tr>
                       ))}
                       <tr className="bg-leaf/35 font-bold text-forest">
                         <td className="px-4 py-3.5 text-base">
-                          Total Expected Trip Expense (₹
+                          Total Expected Trip Expense (â‚¹
                           {activeMode.breakdown.perPerson.toLocaleString(
                             "en-IN",
                           )}{" "}
                           / person)
                         </td>
                         <td className="px-4 py-3.5 text-right text-lg">
-                          ₹{activeMode.breakdown.total.toLocaleString("en-IN")}
+                          â‚¹{activeMode.breakdown.total.toLocaleString("en-IN")}
                         </td>
                       </tr>
                     </tbody>
@@ -1211,7 +1183,7 @@ function PlanMyTripContent() {
                             className="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-950"
                             title="Overlaps with another active booking at the same date & time"
                           >
-                            ⚠️ Conflict
+                            âš ï¸ Conflict
                           </span>
                         )}
                         <span
@@ -1226,11 +1198,11 @@ function PlanMyTripContent() {
                     </div>
 
                     <p className="mt-1.5 font-semibold text-forest">
-                      {b.from} → {b.to}
+                      {b.from} â†’ {b.to}
                     </p>
                     <p className="mt-1 text-forest/75">
-                      {b.travelDate} at {b.travelTime || "07:00"} ·{" "}
-                      {b.travelers} Traveler(s) · {b.tier}
+                      {b.travelDate} at {b.travelTime || "07:00"} Â·{" "}
+                      {b.travelers} Traveler(s) Â· {b.tier}
                     </p>
                     {b.bookedFor === "other" && b.passengerName && (
                       <p className="mt-0.5 text-[11px] font-medium text-forest/80">
@@ -1242,7 +1214,7 @@ function PlanMyTripContent() {
                     )}
                     <div className="mt-2 flex items-center justify-between">
                       <span className="font-bold text-forest">
-                        ₹{Number(b.amountPaid || 0).toLocaleString("en-IN")}
+                        â‚¹{Number(b.amountPaid || 0).toLocaleString("en-IN")}
                       </span>
                       {!isCancelled && (
                         <button
