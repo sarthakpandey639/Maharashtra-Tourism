@@ -122,7 +122,7 @@ export default function TripRouteMap({ tripPlan, selectedMode }) {
         L.tileLayer(
           "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
           {
-            attribution: "Â© OpenStreetMap contributors",
+            attribution: "© OpenStreetMap contributors",
           }
         ).addTo(map);
 

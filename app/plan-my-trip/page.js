@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import destinations from "../../data/destinations";
@@ -9,8 +8,11 @@ import destinationDetails from "../../data/destinationDetails";
 import { useAuth } from "../../context/AuthContext";
 import {
   ORIGIN_CITIES,
+  formatDuration,
   generateMultiDestinationTripPlan,
 } from "../../data/tripPlannerData";
+import { API_ROOT } from "../../utils/apiConfig";
+import { getUserHotelBookings } from "../../utils/hotelBookings";
 import BookingModal from "../../components/BookingModal";
 import {
   cancelBookingById,
@@ -19,20 +21,16 @@ import {
   getUserBookings,
 } from "../../utils/bookings";
 
-const TripRouteMap = dynamic(() => import("../../components/TripRouteMap"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-[400px] items-center justify-center rounded-2xl border border-forest/15 bg-white/70 text-sm text-forest/70">
-      Loading multi-stop route map...
-    </div>
-  ),
-});
-
 function PlanMyTripContent() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  const [liveDestinations, setLiveDestinations] = useState(destinations);
+  const [originQuery, setOriginQuery] = useState("");
+  const [originResults, setOriginResults] = useState([]);
+  const [customOrigin, setCustomOrigin] = useState(null);
+  const [hotelBookings, setHotelBookings] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [selectedSlugs, setSelectedSlugs] = useState([]);
@@ -134,25 +132,50 @@ function PlanMyTripContent() {
     }
   }, [searchParams]);
 
-  // Load destination details from local dataset
-useEffect(() => {
-  const entries = selectedSlugs.map((slug) => {
-    const info = destinationDetails[slug] ?? null;
-    return [slug, info];
-  });
-
-  setDbDetailsBySlug((prev) => {
-    const next = {};
-
-    for (const [slug, info] of entries) {
-      if (info) {
-        next[slug] = info;
+  // Load destinations dynamically from MySQL backend
+  useEffect(() => {
+    let active = true;
+    async function loadDestinationsFromDb() {
+      try {
+        const res = await fetch(`${API_ROOT}/destinations/list.php`);
+        const json = await res.json();
+        if (
+          active &&
+          json.success &&
+          Array.isArray(json.data?.destinations) &&
+          json.data.destinations.length > 0
+        ) {
+          setLiveDestinations(json.data.destinations);
+        }
+      } catch (err) {
+        console.warn("Falling back to local destinations:", err.message);
       }
     }
+    loadDestinationsFromDb();
+    return () => {
+      active = false;
+    };
+  }, []);
 
-    return next;
-  });
-}, [selectedSlugs]);
+  // Load destination details from local dataset
+  useEffect(() => {
+    const entries = selectedSlugs.map((slug) => {
+      const info = destinationDetails[slug] ?? null;
+      return [slug, info];
+    });
+
+    setDbDetailsBySlug((prev) => {
+      const next = {};
+
+      for (const [slug, info] of entries) {
+        if (info) {
+          next[slug] = info;
+        }
+      }
+
+      return next;
+    });
+  }, [selectedSlugs]);
 
   useEffect(() => {
     if (!user) return;
@@ -169,10 +192,14 @@ useEffect(() => {
 
     async function loadBookings() {
       try {
-        const bookings = await getUserBookings();
+        const [bookings, hBookings] = await Promise.all([
+          getUserBookings(),
+          getUserHotelBookings().catch(() => []),
+        ]);
 
         if (active) {
           setRecentBookings(bookings);
+          setHotelBookings(hBookings);
         }
       } catch (error) {
         console.error("Unable to load bookings:", error.message);
@@ -187,29 +214,34 @@ useEffect(() => {
   }, [user, searchParams]);
 
   const categories = useMemo(
-    () => ["All", ...Array.from(new Set(destinations.map((d) => d.category)))],
-    [],
+    () => [
+      "All",
+      ...Array.from(
+        new Set(liveDestinations.map((d) => d.category).filter(Boolean)),
+      ),
+    ],
+    [liveDestinations],
   );
 
   const filteredDestinations = useMemo(() => {
     const q = searchQuery.toLowerCase();
-    return destinations.filter((d) => {
+    return liveDestinations.filter((d) => {
       const matchesCat =
         categoryFilter === "All" || d.category === categoryFilter;
       const matchesQuery =
-        d.name.toLowerCase().includes(q) ||
-        d.description.toLowerCase().includes(q) ||
+        (d.name || "").toLowerCase().includes(q) ||
+        (d.description || "").toLowerCase().includes(q) ||
         (d.district || "").toLowerCase().includes(q);
       return matchesCat && matchesQuery;
     });
-  }, [categoryFilter, searchQuery]);
+  }, [liveDestinations, categoryFilter, searchQuery]);
 
   const selectedDestinations = useMemo(
     () =>
       selectedSlugs
-        .map((slug) => destinations.find((d) => d.slug === slug))
+        .map((slug) => liveDestinations.find((d) => d.slug === slug))
         .filter(Boolean),
-    [selectedSlugs],
+    [liveDestinations, selectedSlugs],
   );
 
   const plannerConflicts = useMemo(
@@ -300,14 +332,33 @@ useEffect(() => {
     );
   };
 
-  const handleGenerateTrip = () => {
+  const handleSearchOrigin = async (q) => {
+    setOriginQuery(q);
+    if (q.trim().length < 2) {
+      setOriginResults([]);
+      return;
+    }
+    try {
+      const res = await fetch(
+        `/api/travel-data?type=search&q=${encodeURIComponent(q + ", Maharashtra")}`,
+      );
+      const data = await res.json();
+      setOriginResults(Array.isArray(data) ? data : []);
+    } catch {
+      setOriginResults([]);
+    }
+  };
+
+  const handleGenerateTrip = async () => {
     if (selectedDestinations.length === 0 || !user) return;
 
     const origin =
       originMode === "gps" && gpsOrigin
         ? gpsOrigin
-        : ORIGIN_CITIES.find((c) => c.id === selectedCityId) ||
-        ORIGIN_CITIES[0];
+        : originMode === "custom" && customOrigin
+          ? customOrigin
+          : ORIGIN_CITIES.find((c) => c.id === selectedCityId) ||
+            ORIGIN_CITIES[0];
 
     const plan = generateMultiDestinationTripPlan({
       origin,
@@ -319,6 +370,39 @@ useEffect(() => {
       travelDate,
       detailsBySlug: dbDetailsBySlug,
     });
+
+    try {
+      const points = [
+        `${origin.lng},${origin.lat}`,
+        ...plan.legs.map((leg) => `${leg.meta.lng},${leg.meta.lat}`),
+      ];
+      if (roundTrip) points.push(`${origin.lng},${origin.lat}`);
+
+      const res = await fetch(
+        `/api/travel-data?type=route&coords=${encodeURIComponent(points.join(";"))}`,
+      );
+      if (res.ok) {
+        const liveRoute = await res.json();
+        plan.totalRoadKm = liveRoute.totalDistanceKm;
+        plan.allLegs = plan.allLegs.map((leg, i) =>
+          liveRoute.legs[i]
+            ? {
+                ...leg,
+                roadKm: liveRoute.legs[i].distanceKm,
+                roadHours: liveRoute.legs[i].durationHours,
+                roadEta: formatDuration(liveRoute.legs[i].durationHours),
+              }
+            : leg,
+        );
+        const roadMode = plan.modes.find((m) => m.id === "roadways");
+        if (roadMode) {
+          roadMode.eta = formatDuration(liveRoute.totalDurationHours);
+          roadMode.distanceLabel = `${liveRoute.totalDistanceKm} km live road route (${plan.allLegs.length} legs)`;
+        }
+      }
+    } catch (err) {
+      console.warn("Using estimated route fallback:", err.message);
+    }
 
     setTripPlan(plan);
     const preferred = activeModeId || user?.preferredTransport || "roadways";
@@ -374,18 +458,20 @@ useEffect(() => {
               1. Pick 1+ Destinations ({selectedSlugs.length} selected)
             </span>
             <span
-              className={`rounded-full px-3.5 py-1.5 ${confirmedSelection && user
-                ? "bg-leaf text-forest"
-                : "border border-white/25 bg-white/10 text-white/80"
-                }`}
+              className={`rounded-full px-3.5 py-1.5 ${
+                confirmedSelection && user
+                  ? "bg-leaf text-forest"
+                  : "border border-white/25 bg-white/10 text-white/80"
+              }`}
             >
               2. Sign In & Starting Point
             </span>
             <span
-              className={`rounded-full px-3.5 py-1.5 ${tripPlan
-                ? "bg-leaf text-forest"
-                : "border border-white/25 bg-white/10 text-white/80"
-                }`}
+              className={`rounded-full px-3.5 py-1.5 ${
+                tripPlan
+                  ? "bg-leaf text-forest"
+                  : "border border-white/25 bg-white/10 text-white/80"
+              }`}
             >
               3. Day-by-Day Itinerary, Route & Booking
             </span>
@@ -419,10 +505,11 @@ useEffect(() => {
               <button
                 key={cat}
                 onClick={() => setCategoryFilter(cat)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${categoryFilter === cat
-                  ? "bg-forest text-white"
-                  : "border border-forest/20 bg-cream text-forest hover:bg-forest/10"
-                  }`}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  categoryFilter === cat
+                    ? "bg-forest text-white"
+                    : "border border-forest/20 bg-cream text-forest hover:bg-forest/10"
+                }`}
               >
                 {cat}
               </button>
@@ -464,7 +551,7 @@ useEffect(() => {
                     className="rounded-full bg-forest px-5 py-2 text-xs font-semibold text-white transition hover:bg-forest/90"
                   >
                     Continue with {selectedDestinations.length} Stop
-                    {selectedDestinations.length > 1 ? "s" : ""} â†’
+                    {selectedDestinations.length > 1 ? "s" : ""} →
                   </button>
                 </div>
               </div>
@@ -488,7 +575,7 @@ useEffect(() => {
                           className="px-1 text-forest/70 hover:text-forest disabled:opacity-30"
                           title="Move earlier"
                         >
-                          â†
+                          ←
                         </button>
                         <button
                           type="button"
@@ -497,7 +584,7 @@ useEffect(() => {
                           className="px-1 text-forest/70 hover:text-forest disabled:opacity-30"
                           title="Move later"
                         >
-                          â†’
+                          →
                         </button>
                       </span>
                     )}
@@ -507,7 +594,7 @@ useEffect(() => {
                       className="ml-1 text-forest/60 hover:text-red-600"
                       title="Remove stop"
                     >
-                      âœ•
+                      ✕
                     </button>
                   </div>
                 ))}
@@ -529,7 +616,7 @@ useEffect(() => {
                         </span>
                       </div>
                       <p className="mt-1 text-forest/80">
-                        <strong>Best Time:</strong> {info.bestTime} Â·{" "}
+                        <strong>Best Time:</strong> {info.bestTime} ·{" "}
                         <strong>Duration:</strong> {info.duration}
                       </p>
                       <p className="mt-0.5 text-forest/80">
@@ -538,7 +625,7 @@ useEffect(() => {
                       {Array.isArray(info.highlights) &&
                         info.highlights.length > 0 && (
                           <p className="mt-1 line-clamp-1 text-[11px] text-forest/70">
-                            {info.highlights.slice(0, 3).join(" Â· ")}
+                            {info.highlights.slice(0, 3).join(" · ")}
                           </p>
                         )}
                     </div>
@@ -559,10 +646,11 @@ useEffect(() => {
                     key={dest.slug}
                     type="button"
                     onClick={() => toggleDestination(dest.slug)}
-                    className={`group relative flex flex-col overflow-hidden rounded-2xl border text-left transition ${isSelected
-                      ? "border-forest bg-leaf/25 ring-2 ring-forest"
-                      : "border-forest/15 bg-cream/60 hover:border-forest/40"
-                      }`}
+                    className={`group relative flex flex-col overflow-hidden rounded-2xl border text-left transition ${
+                      isSelected
+                        ? "border-forest bg-leaf/25 ring-2 ring-forest"
+                        : "border-forest/15 bg-cream/60 hover:border-forest/40"
+                    }`}
                   >
                     {isSelected && (
                       <span className="absolute right-2.5 top-2.5 z-10 rounded-full bg-forest px-2.5 py-0.5 text-xs font-bold text-leaf shadow">
@@ -608,7 +696,7 @@ useEffect(() => {
                   </h2>
                   <p className="mt-1 text-sm text-white/85">
                     Stops saved:{" "}
-                    {selectedDestinations.map((d) => d.name).join(" â†’ ")}. Log
+                    {selectedDestinations.map((d) => d.name).join(" → ")}. Log
                     in and we'll bring you straight back with your selections
                     intact.
                   </p>
@@ -650,7 +738,7 @@ useEffect(() => {
             <p className="mt-1 text-sm text-forest/70">
               Planning for{" "}
               <strong>
-                {selectedDestinations.map((d) => d.name).join(" â†’ ")}
+                {selectedDestinations.map((d) => d.name).join(" → ")}
               </strong>
               .
             </p>
@@ -659,10 +747,11 @@ useEffect(() => {
               <button
                 type="button"
                 onClick={handleDetectLocation}
-                className={`rounded-2xl border p-4 text-left transition ${originMode === "gps"
-                  ? "border-forest bg-leaf/25 ring-2 ring-forest"
-                  : "border-forest/20 bg-cream/60 hover:border-forest/40"
-                  }`}
+                className={`rounded-2xl border p-4 text-left transition ${
+                  originMode === "gps"
+                    ? "border-forest bg-leaf/25 ring-2 ring-forest"
+                    : "border-forest/20 bg-cream/60 hover:border-forest/40"
+                }`}
               >
                 <p className="font-display text-lg font-bold text-forest">
                   Use My Current Location
@@ -679,10 +768,11 @@ useEffect(() => {
 
               <div
                 onClick={() => setOriginMode("city")}
-                className={`cursor-pointer rounded-2xl border p-4 transition ${originMode === "city"
-                  ? "border-forest bg-leaf/25 ring-2 ring-forest"
-                  : "border-forest/20 bg-cream/60 hover:border-forest/40"
-                  }`}
+                className={`cursor-pointer rounded-2xl border p-4 transition ${
+                  originMode === "city"
+                    ? "border-forest bg-leaf/25 ring-2 ring-forest"
+                    : "border-forest/20 bg-cream/60 hover:border-forest/40"
+                }`}
               >
                 <p className="font-display text-lg font-bold text-forest">
                   Select a Starting City
@@ -690,6 +780,44 @@ useEffect(() => {
                 <p className="mt-1 text-xs text-forest/75">
                   Pick any major Maharashtra hub as your departure point.
                 </p>
+                <input
+                  type="search"
+                  value={originQuery}
+                  onChange={(e) => handleSearchOrigin(e.target.value)}
+                  placeholder="Search any city or town in Maharashtra..."
+                  className="mt-2.5 w-full rounded-xl border border-forest/25 bg-white px-3 py-2 text-sm text-forest"
+                />
+                {originResults.length > 0 && (
+                  <ul className="mt-1 max-h-36 overflow-y-auto rounded-xl border border-forest/15 bg-white text-xs shadow">
+                    {originResults.map((place) => (
+                      <li key={place.id}>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOriginMode("custom");
+                            setCustomOrigin({
+                              id: `custom-${place.id}`,
+                              name: place.name,
+                              lat: place.latitude,
+                              lng: place.longitude,
+                              airport: "Nearest Airport",
+                              rail: "Nearest Railway Station",
+                            });
+                            setOriginQuery(place.name);
+                            setOriginResults([]);
+                          }}
+                          className="w-full px-3 py-2 text-left hover:bg-leaf/25"
+                        >
+                          <strong>{place.name}</strong> —{" "}
+                          <span className="text-forest/65">
+                            {place.address}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <select
                   value={selectedCityId}
                   onChange={(e) => {
@@ -797,13 +925,13 @@ useEffect(() => {
             {plannerConflicts.length > 0 && (
               <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
                 <p className="font-bold">
-                  âš ï¸ Schedule Conflict: You already have a trip on {travelDate}{" "}
+                  ⚠️ Schedule Conflict: You already have a trip on {travelDate}{" "}
                   at {travelTime}
                 </p>
                 <p className="mt-1 text-amber-900">
                   Conflicts with:{" "}
                   {plannerConflicts
-                    .map((c) => `${c.id} (${c.from} â†’ ${c.to})`)
+                    .map((c) => `${c.id} (${c.from} → ${c.to})`)
                     .join(", ")}
                   . Choose a different date or time to avoid overlap.
                 </p>
@@ -815,7 +943,7 @@ useEffect(() => {
               onClick={handleGenerateTrip}
               className="mt-6 rounded-full bg-forest px-8 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-forest/90"
             >
-              Generate {selectedDestinations.length}-Stop Trip Plan â†’
+              Generate {selectedDestinations.length}-Stop Trip Plan →
             </button>
           </section>
         )}
@@ -825,10 +953,11 @@ useEffect(() => {
             {/* Season & Weather Fit Banner */}
             {tripPlan.seasonFit && (
               <section
-                className={`rounded-2xl border p-5 shadow-sm ${tripPlan.seasonFit.overall === "ideal"
-                  ? "border-forest/20 bg-leaf/25"
-                  : "border-amber-300 bg-amber-50"
-                  }`}
+                className={`rounded-2xl border p-5 shadow-sm ${
+                  tripPlan.seasonFit.overall === "ideal"
+                    ? "border-forest/20 bg-leaf/25"
+                    : "border-amber-300 bg-amber-50"
+                }`}
               >
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
@@ -853,14 +982,14 @@ useEffect(() => {
                       rel="noopener noreferrer"
                       className="rounded-full bg-forest px-4 py-2 text-xs font-semibold text-white transition hover:bg-forest/90"
                     >
-                      Open Route in Google Maps â†—
+                      Open Route in Google Maps ↗
                     </a>
                     <button
                       type="button"
                       onClick={handleCopyShareLink}
                       className="rounded-full border border-forest/30 bg-white px-4 py-2 text-xs font-semibold text-forest transition hover:bg-forest/5"
                     >
-                      {copiedLink ? "Link Copied âœ“" : "Share Trip Link"}
+                      {copiedLink ? "Link Copied ✓" : "Share Trip Link"}
                     </button>
                   </div>
                 </div>
@@ -869,7 +998,7 @@ useEffect(() => {
 
             <section>
               <h2 className="font-display text-2xl font-bold text-forest">
-                Travel Modes & ETAs ({tripPlan.origin.name} â†’{" "}
+                Travel Modes & ETAs ({tripPlan.origin.name} →{" "}
                 {tripPlan.stopNamesChain})
               </h2>
               <p className="mt-1 text-sm text-forest/75">
@@ -879,12 +1008,13 @@ useEffect(() => {
               </p>
 
               <div
-                className={`mt-5 grid grid-cols-1 gap-5 ${tripPlan.modes.length >= 3
-                  ? "lg:grid-cols-3"
-                  : tripPlan.modes.length === 2
-                    ? "lg:grid-cols-2"
-                    : "lg:grid-cols-1"
-                  }`}
+                className={`mt-5 grid grid-cols-1 gap-5 ${
+                  tripPlan.modes.length >= 3
+                    ? "lg:grid-cols-3"
+                    : tripPlan.modes.length === 2
+                      ? "lg:grid-cols-2"
+                      : "lg:grid-cols-1"
+                }`}
               >
                 {tripPlan.modes.map((mode) => {
                   const isActive = activeModeId === mode.id;
@@ -892,10 +1022,11 @@ useEffect(() => {
                     <div
                       key={mode.id}
                       onClick={() => setActiveModeId(mode.id)}
-                      className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-5 transition ${isActive
-                        ? "border-forest bg-white shadow-md ring-2 ring-forest"
-                        : "border-forest/15 bg-white/80 hover:border-forest/40"
-                        }`}
+                      className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-5 transition ${
+                        isActive
+                          ? "border-forest bg-white shadow-md ring-2 ring-forest"
+                          : "border-forest/15 bg-white/80 hover:border-forest/40"
+                      }`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
@@ -926,7 +1057,7 @@ useEffect(() => {
                             Est. Total Trip Cost
                           </span>
                           <span className="text-lg font-bold text-forest">
-                            â‚¹{mode.breakdown.total.toLocaleString("en-IN")}
+                            ₹{mode.breakdown.total.toLocaleString("en-IN")}
                           </span>
                         </div>
                         <button
@@ -994,7 +1125,7 @@ useEffect(() => {
                             {act.highlights.length > 0 && (
                               <p className="mt-1 text-forest/85">
                                 <strong>Key Highlights:</strong>{" "}
-                                {act.highlights.join(" Â· ")}
+                                {act.highlights.join(" · ")}
                               </p>
                             )}
                           </div>
@@ -1041,16 +1172,32 @@ useEffect(() => {
                         </span>
                       </div>
                       <p className="mt-2 text-sm font-bold text-forest">
-                        {leg.fromName} â†’ {leg.toName}
+                        {leg.fromName} → {leg.toName}
                       </p>
                       <p className="mt-1 text-forest/75">
-                        Road: {leg.roadKm} km Â· Rail approx: {leg.railKm} km
+                        Road: {leg.roadKm} km · Rail approx: {leg.railKm} km
                       </p>
                       {stopInfo && (
                         <p className="mt-1 text-forest/75">
-                          <strong>Best Time:</strong> {stopInfo.bestTime} Â·{" "}
+                          <strong>Best Time:</strong> {stopInfo.bestTime} ·{" "}
                           <strong>Budget:</strong> {stopInfo.budget}
                         </p>
+                      )}
+                      {!leg.isReturnLeg && leg.meta && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <Link
+                            href={`/dining?slug=${leg.toSlug}&name=${encodeURIComponent(leg.toName)}&lat=${leg.meta.lat}&lng=${leg.meta.lng}`}
+                            className="rounded-full border border-forest/25 bg-white px-3 py-1 text-[11px] font-semibold text-forest hover:bg-forest hover:text-white"
+                          >
+                            🍽️ Breakfast / Lunch / Dining
+                          </Link>
+                          <Link
+                            href={`/hotels?slug=${leg.toSlug}&name=${encodeURIComponent(leg.toName)}&lat=${leg.meta.lat}&lng=${leg.meta.lng}&checkIn=${travelDate}&days=${days}&guests=${travelers}`}
+                            className="rounded-full bg-forest px-3 py-1 text-[11px] font-semibold text-leaf hover:bg-forest/90"
+                          >
+                            🏨 View & Book Hotels
+                          </Link>
+                        </div>
                       )}
                     </div>
                   );
@@ -1059,30 +1206,30 @@ useEffect(() => {
             </section>
 
             {/* Full-Width Multi-Stop Route Map */}
+            {/* Turn-by-Turn Google Maps Navigation */}
             <section
               id="route-map"
               className="scroll-mt-6 rounded-2xl border border-forest/15 bg-white p-5 shadow-sm"
             >
-              <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
                   <h3 className="font-display text-xl font-bold text-forest">
-                    Multi-Stop Route Map ({activeMode?.title})
+                    Turn-by-Turn Navigation ({activeMode?.title})
                   </h3>
                   <p className="mt-0.5 text-xs text-forest/75">
-                    Numbered pins show your optimized stop sequence from{" "}
-                    {tripPlan.origin.name}.
+                    Follow your optimized multi-stop route from{" "}
+                    {tripPlan.origin.name} directly in Google Maps.
                   </p>
                 </div>
                 <a
                   href={tripPlan.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="self-start rounded-full border border-forest/25 bg-cream px-4 py-1.5 text-xs font-semibold text-forest transition hover:bg-forest hover:text-white"
+                  className="self-start rounded-full bg-forest px-5 py-2.5 text-xs font-semibold text-leaf transition hover:bg-forest/90 sm:self-auto"
                 >
-                  Open Turn-by-Turn in Google Maps â†—
+                  Open Turn-by-Turn in Google Maps {"\u2197"}
                 </a>
               </div>
-              <TripRouteMap tripPlan={tripPlan} selectedMode={activeModeId} />
             </section>
 
             {activeMode && (
@@ -1093,11 +1240,11 @@ useEffect(() => {
                 <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                   <div>
                     <h3 className="font-display text-2xl font-bold text-forest">
-                      Expected Price Breakdown â€” {activeMode.title}
+                      Expected Price Breakdown — {activeMode.title}
                     </h3>
                     <p className="text-xs text-forest/75">
-                      {tripPlan.destinations.length} destination(s) Â·{" "}
-                      {tripPlan.travelers} traveler(s) Â· {tripPlan.days} day(s)
+                      {tripPlan.destinations.length} destination(s) ·{" "}
+                      {tripPlan.travelers} traveler(s) · {tripPlan.days} day(s)
                       ({tripPlan.roundTrip ? "Round Trip" : "One Way"})
                     </p>
                   </div>
@@ -1129,20 +1276,20 @@ useEffect(() => {
                             {item.label}
                           </td>
                           <td className="px-4 py-3 text-right font-semibold text-forest">
-                            â‚¹{item.amount.toLocaleString("en-IN")}
+                            ₹{item.amount.toLocaleString("en-IN")}
                           </td>
                         </tr>
                       ))}
                       <tr className="bg-leaf/35 font-bold text-forest">
                         <td className="px-4 py-3.5 text-base">
-                          Total Expected Trip Expense (â‚¹
+                          Total Expected Trip Expense (₹
                           {activeMode.breakdown.perPerson.toLocaleString(
                             "en-IN",
                           )}{" "}
                           / person)
                         </td>
                         <td className="px-4 py-3.5 text-right text-lg">
-                          â‚¹{activeMode.breakdown.total.toLocaleString("en-IN")}
+                          ₹{activeMode.breakdown.total.toLocaleString("en-IN")}
                         </td>
                       </tr>
                     </tbody>
@@ -1168,12 +1315,13 @@ useEffect(() => {
                 return (
                   <div
                     key={b.id}
-                    className={`rounded-xl border p-4 text-xs ${isCancelled
-                      ? "border-red-200 bg-red-50/50 opacity-80"
-                      : hasTripConflict
-                        ? "border-amber-300 bg-amber-50/60"
-                        : "border-forest/15 bg-cream/60"
-                      }`}
+                    className={`rounded-xl border p-4 text-xs ${
+                      isCancelled
+                        ? "border-red-200 bg-red-50/50 opacity-80"
+                        : hasTripConflict
+                          ? "border-amber-300 bg-amber-50/60"
+                          : "border-forest/15 bg-cream/60"
+                    }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-bold text-forest">{b.id}</span>
@@ -1183,14 +1331,15 @@ useEffect(() => {
                             className="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-950"
                             title="Overlaps with another active booking at the same date & time"
                           >
-                            âš ï¸ Conflict
+                            ⚠️ Conflict
                           </span>
                         )}
                         <span
-                          className={`rounded-full px-2 py-0.5 font-semibold ${isCancelled
-                            ? "bg-red-100 text-red-800"
-                            : "bg-leaf text-forest"
-                            }`}
+                          className={`rounded-full px-2 py-0.5 font-semibold ${
+                            isCancelled
+                              ? "bg-red-100 text-red-800"
+                              : "bg-leaf text-forest"
+                          }`}
                         >
                           {isCancelled ? "Cancelled" : b.mode}
                         </span>
@@ -1198,11 +1347,11 @@ useEffect(() => {
                     </div>
 
                     <p className="mt-1.5 font-semibold text-forest">
-                      {b.from} â†’ {b.to}
+                      {b.from} → {b.to}
                     </p>
                     <p className="mt-1 text-forest/75">
-                      {b.travelDate} at {b.travelTime || "07:00"} Â·{" "}
-                      {b.travelers} Traveler(s) Â· {b.tier}
+                      {b.travelDate} at {b.travelTime || "07:00"} ·{" "}
+                      {b.travelers} Traveler(s) · {b.tier}
                     </p>
                     {b.bookedFor === "other" && b.passengerName && (
                       <p className="mt-0.5 text-[11px] font-medium text-forest/80">
@@ -1214,7 +1363,7 @@ useEffect(() => {
                     )}
                     <div className="mt-2 flex items-center justify-between">
                       <span className="font-bold text-forest">
-                        â‚¹{Number(b.amountPaid || 0).toLocaleString("en-IN")}
+                        ₹{Number(b.amountPaid || 0).toLocaleString("en-IN")}
                       </span>
                       {!isCancelled && (
                         <button
@@ -1229,6 +1378,47 @@ useEffect(() => {
                   </div>
                 );
               })}
+            </div>
+          </section>
+        )}
+        {user && hotelBookings.length > 0 && (
+          <section className="rounded-2xl border border-forest/15 bg-white p-6 shadow-sm">
+            <h3 className="font-display text-xl font-bold text-forest">
+              Your Booked Hotels
+            </h3>
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {hotelBookings.map((hb) => (
+                <div
+                  key={hb.bookingReference}
+                  className="rounded-xl border border-forest/15 bg-cream/60 p-4 text-xs"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-forest">
+                      {hb.bookingReference}
+                    </span>
+                    <span className="rounded-full bg-leaf px-2 py-0.5 font-semibold text-forest">
+                      {hb.roomType}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-sm font-bold text-forest">
+                    {hb.hotelName}
+                  </p>
+                  <p className="text-forest/75">
+                    Near {hb.destinationName} ({hb.distanceKm} km from
+                    viewpoint)
+                  </p>
+                  <p className="mt-1 text-forest/75">
+                    {hb.checkIn} → {hb.checkOut} · ₹
+                    {hb.totalAmount.toLocaleString("en-IN")}
+                  </p>
+                  <Link
+                    href={`/hotel-bookings/${hb.bookingReference}`}
+                    className="mt-3 inline-block rounded-full bg-forest px-4 py-1.5 font-semibold text-white hover:bg-forest/90"
+                  >
+                    View Full Hotel & Dining Details →
+                  </Link>
+                </div>
+              ))}
             </div>
           </section>
         )}

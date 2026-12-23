@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getAllBookings } from "../../utils/bookings";
+import { getUserHotelBookings } from "../../utils/hotelBookings";
 import { useRouter } from "next/navigation";
 import ProtectedRoute from "../../components/ProtectedRoute";
 import PasswordInput from "../../components/PasswordInput";
@@ -70,6 +71,7 @@ function ProfileContent() {
   const [editing, setEditing] = useState(false);
   const [tripTab, setTripTab] = useState("upcoming");
   const [bookings, setBookings] = useState([]);
+  const [hotelBookings, setHotelBookings] = useState([]);
   const [prevVizitorzPath, setPrevVizitorzPath] = useState("/");
 
   // Edit profile form state
@@ -134,10 +136,14 @@ function ProfileContent() {
       }
 
       try {
-        const allBookings = await getAllBookings();
+        const [allBookings, allHotels] = await Promise.all([
+          getAllBookings(),
+          getUserHotelBookings().catch(() => []),
+        ]);
 
         if (active) {
           setBookings(allBookings);
+          setHotelBookings(allHotels);
         }
       } catch (error) {
         console.error("Failed to load profile bookings:", error);
@@ -905,6 +911,36 @@ function ProfileContent() {
                     </div>
                   )}
                 </section>
+
+                {/* Hotel Bookings with Post-Booking Details Link */}
+                {hotelBookings.length > 0 && (
+                  <section className="border-t border-forest/15 pt-6">
+                    <h2 className="font-display text-2xl font-semibold text-forest">
+                      Your Hotel Bookings ({hotelBookings.length})
+                    </h2>
+                    <div className="mt-4 space-y-3">
+                      {hotelBookings.map((hb) => (
+                        <div key={hb.bookingReference} className="rounded-xl border border-forest/15 bg-cream/50 p-4">
+                          <span className="text-xs font-bold text-forest/60">
+                            {hb.bookingReference} · {hb.checkIn} → {hb.checkOut}
+                          </span>
+                          <h3 className="font-display text-lg font-semibold text-forest">
+                            {hb.hotelName} ({hb.destinationName})
+                          </h3>
+                          <p className="text-xs text-forest/75">
+                            {hb.distanceKm} km from viewpoint · {hb.roomType} · ₹{hb.totalAmount?.toLocaleString("en-IN")}
+                          </p>
+                          <Link
+                            href={`/hotel-bookings/${hb.bookingReference}`}
+                            className="mt-3 inline-block rounded-full bg-forest px-4 py-1.5 text-xs font-semibold text-white hover:bg-forest/90"
+                          >
+                            View Hotel, Map & Nearby Dining →
+                          </Link>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
 
                 {/* Feature 2: Bookmarked Places -> 1-Click Multi-Stop Trip */}
                 <section className="border-t border-forest/15 pt-6">

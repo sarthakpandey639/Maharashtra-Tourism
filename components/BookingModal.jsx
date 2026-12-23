@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   findConflictingBookings,
   getUserBookings,
@@ -87,6 +88,21 @@ export default function BookingModal({
   const hasConflict = conflictingTrips.length > 0;
 
   if (!isOpen || !mode || !tripPlan) return null;
+
+  const firstLeg = tripPlan.legs?.[0];
+  const primaryDest = tripPlan.destinations?.[0];
+  const primaryLat = firstLeg?.meta?.lat ?? primaryDest?.latitude;
+  const primaryLng = firstLeg?.meta?.lng ?? primaryDest?.longitude;
+
+  const diningUrl =
+    primaryDest && primaryLat && primaryLng
+      ? `/dining?slug=${primaryDest.slug}&name=${encodeURIComponent(primaryDest.name)}&lat=${primaryLat}&lng=${primaryLng}`
+      : "/dining";
+
+  const hotelUrl =
+    primaryDest && primaryLat && primaryLng
+      ? `/hotels?slug=${primaryDest.slug}&name=${encodeURIComponent(primaryDest.name)}&lat=${primaryLat}&lng=${primaryLng}&checkIn=${travelDate}&days=${tripPlan.days}&guests=${tripPlan.travelers}${confirmedBooking ? `&tripRef=${confirmedBooking.id}` : ""}`
+      : "/hotels";
 
   const tierMultiplier = tier === "Comfort" ? 1.15 : tier === "Budget" ? 0.9 : 1;
   const finalFare = Math.round(mode.breakdown.items[0].amount * tierMultiplier);
@@ -217,6 +233,21 @@ export default function BookingModal({
               </p>
             </div>
 
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <Link
+                href={diningUrl}
+                className="rounded-full border border-forest/30 bg-white px-4 py-2 text-xs font-semibold text-forest hover:bg-forest/5"
+              >
+                🍽️ Explore Dining Map
+              </Link>
+              <Link
+                href={hotelUrl}
+                className="rounded-full bg-leaf px-4 py-2 text-xs font-semibold text-forest hover:bg-leaf/90"
+              >
+                🏨 Book Hotel for This Trip →
+              </Link>
+            </div>
+
             <button
               onClick={handleClose}
               className="w-full rounded-full bg-forest px-6 py-2.5 font-semibold text-white transition hover:bg-forest/90"
@@ -308,14 +339,15 @@ export default function BookingModal({
                       </label>
                       <input
                         type="tel"
-                        inputMode="tel"
+                        inputMode="numeric"
                         required
-                        pattern="^\+?[0-9\s\-]{10,15}$"
-                        title="Enter a valid 10–15 digit phone number"
-                        placeholder="+91 98XXXXXXXX"
+                        maxLength={10}
+                        pattern="[0-9]{10}"
+                        title="Enter a valid 10-digit phone number"
+                        placeholder="98XXXXXXXX"
                         value={guestPhone}
-                        onChange={(e) => setGuestPhone(e.target.value)}
-                        className="w-full rounded-xl border border-forest/25 bg-cream/40 px-3 py-2 text-sm"
+                        onChange={(e) => setGuestPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                        className="w-full rounded-xl border border-forest/25 bg-white px-3 py-2 text-sm"
                       />
                     </div>
                   </div>
@@ -395,13 +427,14 @@ export default function BookingModal({
                   </label>
                   <input
                     type="tel"
-                    inputMode="tel"
+                    inputMode="numeric"
                     required
-                    pattern="^\+?[0-9\s\-]{10,15}$"
-                    title="Enter a valid 10–15 digit phone number"
-                    placeholder="+91 98XXXXXXXX"
+                    maxLength={10}
+                    pattern="[0-9]{10}"
+                    title="Enter a valid 10-digit phone number"
+                    placeholder="98XXXXXXXX"
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                     className="w-full rounded-xl border border-forest/25 bg-white px-3 py-2 text-sm"
                   />
                 </div>
@@ -453,6 +486,31 @@ export default function BookingModal({
                       {option}
                     </button>
                   ))}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-forest/20 bg-white p-3.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-forest/70">
+                  Plan Food & Stay Near {primaryDest?.name}
+                </p>
+                <p className="mt-0.5 text-[11px] text-forest/70">
+                  Explore live breakfast/lunch/dining spots or compare hotels with distance from the main viewpoint.
+                </p>
+                <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <Link
+                    href={diningUrl}
+                    target="_blank"
+                    className="rounded-xl border border-forest/25 bg-cream px-3 py-2 text-center text-xs font-semibold text-forest transition hover:bg-forest hover:text-white"
+                  >
+                    🍽️ Check Dining & Breakfast
+                  </Link>
+                  <Link
+                    href={hotelUrl}
+                    target="_blank"
+                    className="rounded-xl bg-forest px-3 py-2 text-center text-xs font-semibold text-leaf transition hover:bg-forest/90"
+                  >
+                    🏨 View Hotels & Book Stay
+                  </Link>
                 </div>
               </div>
 

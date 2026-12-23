@@ -610,6 +610,39 @@ ALTER TABLE `travel_notes`
 --
 ALTER TABLE `user_preferences`
   ADD CONSTRAINT `fk_user_preferences_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+CREATE TABLE IF NOT EXISTS `hotel_bookings` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `booking_reference` varchar(100) NOT NULL,
+  `trip_booking_ref` varchar(100) DEFAULT NULL,
+  `destination_slug` varchar(190) NOT NULL,
+  `destination_name` varchar(255) NOT NULL,
+  `viewpoint_lat` decimal(10,7) NOT NULL,
+  `viewpoint_lng` decimal(10,7) NOT NULL,
+  `hotel_osm_id` varchar(100) DEFAULT NULL,
+  `hotel_name` varchar(255) NOT NULL,
+  `hotel_lat` decimal(10,7) NOT NULL,
+  `hotel_lng` decimal(10,7) NOT NULL,
+  `distance_from_viewpoint_km` decimal(6,2) DEFAULT NULL,
+  `hotel_details` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`hotel_details`)),
+  `guest_name` varchar(150) NOT NULL,
+  `guest_phone` varchar(30) NOT NULL,
+  `check_in` date NOT NULL,
+  `check_out` date NOT NULL,
+  `nights` int(10) UNSIGNED NOT NULL DEFAULT 1,
+  `rooms` int(10) UNSIGNED NOT NULL DEFAULT 1,
+  `guests` int(10) UNSIGNED NOT NULL DEFAULT 2,
+  `room_type` varchar(80) NOT NULL DEFAULT 'Deluxe',
+  `price_per_night` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `total_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `status` varchar(40) NOT NULL DEFAULT 'confirmed',
+  `created_at` timestamp NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_hotel_booking_ref` (`booking_reference`),
+  KEY `idx_hotel_bookings_user` (`user_id`),
+  CONSTRAINT `fk_hotel_bookings_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
